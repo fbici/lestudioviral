@@ -9,7 +9,7 @@
 
 ### Cloudflare Worker — variables de production
 
-Les valeurs de `web/.env.local` servent au développement local uniquement. Dans Cloudflare, ouvrir le Worker `lestudioviral` → **Settings → Variables and Secrets**, puis ajouter `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` comme variables et `SUPABASE_SERVICE_ROLE_KEY` comme secret chiffré. Le code Worker lit désormais ces valeurs depuis les bindings runtime Cloudflare. Après toute modification, créer une nouvelle version/déployer le Worker avant de retester la connexion sur `/bureau-prive-lsv-7c2a91e4f683b6d0/login`.
+Les valeurs de `web/.env.local` servent au développement local uniquement. Dans Cloudflare, ouvrir le Worker `lestudioviral` → **Settings → Variables and Secrets**, puis ajouter `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` comme variables et `SUPABASE_SERVICE_ROLE_KEY` comme secret chiffré. Les secrets sont déclarés comme bindings requis dans `web/cloudflare.config.ts`; toute nouvelle clé secrète utilisée par le Worker doit aussi y être déclarée avec `bindings.secret()`. Après toute modification, créer une nouvelle version/déployer le Worker avant de retester la connexion sur `/bureau-prive-lsv-7c2a91e4f683b6d0/login`.
 
 Si l'écran indique encore que la configuration est absente après ce déploiement, vérifier que les trois noms sont ajoutés à l'environnement **Production** du Worker réellement servi par le domaine, qu'aucune valeur n'est vide et que le déploiement actif inclut les bindings. Ne jamais publier ni envoyer `SUPABASE_SERVICE_ROLE_KEY`.
 

@@ -17,6 +17,8 @@ export default defineConfig({
       MEDIA: bindings.r2({ name: "lsv-media" }),
       CONTACT_LIMIT: bindings.rateLimit({ namespace: "2026120601", simple: { limit: 5, period: 60 } }),
       ADMIN_LOGIN_LIMIT: bindings.rateLimit({ namespace: "2026120602", simple: { limit: 10, period: 60 } }),
+      SUPABASE_SERVICE_ROLE_KEY: bindings.secret(),
+      TURNSTILE_SECRET_KEY: bindings.secret(),
     },
   }),
 });
