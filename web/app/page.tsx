@@ -18,22 +18,22 @@ export default async function Home() {
     <div>
       <a className="skip-link" href="#contenu">Aller au contenu</a>
       <header className="site-header">
-        <a className="brand" href="#accueil" aria-label="Le Studio Viral, accueil">
-          <span className="brand__symbol" aria-hidden="true">L<span>S</span>V</span>
+        <a className="brand" href="/" aria-label="Le Studio Viral, accueil">
+          <img className="brand__crest" src="/brand/lsv-crest.jpg" alt="" aria-hidden="true" /><span className="brand__symbol" aria-hidden="true">LSV</span>
           <span className="brand__name">LE STUDIO<br />VIRAL</span>
         </a>
         <nav className="site-nav" aria-label="Navigation principale">
-          <a href="#studio">Le studio</a>
-          <a href="#expertises">Expertises</a>
+          <Link href="/a-propos">Le studio</Link>
+          <Link href="/expertises">Expertises</Link>
           <Link href="/projets">Projets</Link>
-          <a href="#produits">Produits</a>
+          <Link href="/produits">Produits</Link>
           <Link href="/studio">Studio</Link>
           <Link href="/boutique">Boutique</Link>
           <Link href="/blog">Journal</Link>
         </nav>
         <details className="mobile-menu"><summary>Menu</summary><nav aria-label="Navigation mobile"><Link href="/a-propos">Le studio</Link><Link href="/expertises">Expertises</Link><Link href="/projets">Projets</Link><Link href="/produits">Produits</Link><Link href="/studio">Studio créatif</Link><Link href="/boutique">Boutique</Link><Link href="/blog">Journal</Link><Link href="/contact">Contact</Link></nav></details>
-        <a className="header-contact" href="https://github.com/fbici/lestudioviral">Suivre le projet <span aria-hidden="true">↗</span></a>
-        <a className="mobile-contact" href="https://github.com/fbici/lestudioviral" aria-label="Suivre le projet sur GitHub">↗</a>
+        <Link className="header-contact" href="/contact">Parlons de votre projet <span aria-hidden="true">↗</span></Link>
+        <Link className="mobile-contact" href="/contact" aria-label="Nous contacter">↗</Link>
       </header>
 
       <section className="hero" id="accueil" aria-labelledby="hero-title">
@@ -84,8 +84,8 @@ export default async function Home() {
         <section className="products-section section-wrap" id="produits">
           <div className="section-kicker"><span>04 / OBJETS NUMÉRIQUES</span><span>DES IDÉES QUI PRENNENT FORME</span></div>
           <div className="products-layout">
-            <div className="product-stamp" aria-hidden="true"><span>LSV</span><i>LAB / 001</i></div>
-            <div className="products-copy"><p className="products-copy__eyebrow">PRODUITS &amp; PLATEFORMES</p><h2>Conçus pour<br /><em>être utiles.</em></h2><p>Le studio développe ses propres produits numériques. Les premières présentations seront publiées ici dès qu’elles seront prêtes.</p><Link className="text-link" href="/produits">Découvrir les produits <span>↗</span></Link></div>
+            <div className="product-stamp" aria-hidden="true"><span>LSV</span><i>CREATORS / 001</i></div>
+            <div className="products-copy"><p className="products-copy__eyebrow">BOUTIQUES &amp; CRÉATEURS</p><h2>Leurs idées.<br /><em>Leurs boutiques.</em></h2><p>Une sélection de créateurs et de leurs produits numériques. Chaque achat se fait directement dans leur boutique officielle sur Chariow.</p><Link className="text-link" href="/boutique">Explorer les boutiques <span>↗</span></Link></div>
           </div>
         </section>
 
@@ -124,8 +124,8 @@ export default async function Home() {
       </main>
 
       <footer className="site-footer">
-        <a className="brand brand--footer" href="#accueil" aria-label="Retour en haut">
-          <span className="brand__symbol" aria-hidden="true">L<span>S</span>V</span>
+        <a className="brand brand--footer" href="/" aria-label="Retour en haut">
+          <img className="brand__crest" src="/brand/lsv-crest.jpg" alt="" aria-hidden="true" /><span className="brand__symbol" aria-hidden="true">LSV</span>
           <span className="brand__name">LE STUDIO<br />VIRAL</span>
         </a>
         <p>L’innovation prend vie.<br /><span>Studio indépendant · Abidjan</span></p>

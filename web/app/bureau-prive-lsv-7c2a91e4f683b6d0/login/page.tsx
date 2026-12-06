@@ -16,7 +16,7 @@ export default function AdminLoginPage() {
       const response = await fetch("/api/admin/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: data.get("email"), password: data.get("password") }) });
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error || "Connexion impossible.");
-      router.push("/admin"); router.refresh();
+      router.push("/bureau-prive-lsv-7c2a91e4f683b6d0"); router.refresh();
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Connexion impossible."); }
     finally { setBusy(false); }
   }

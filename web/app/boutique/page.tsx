@@ -1,16 +1,25 @@
 import Link from "next/link";
-import { listProducts } from "../../features/offers/repository";
 import styles from "../../features/catalog/catalog.module.css";
 
-export const metadata = { title: "Boutique — Le Studio Viral", description: "Guides, éditions et ressources numériques publiés par Le Studio Viral." };
+export const metadata = { title: "Boutiques des créateurs — Le Studio Viral", description: "Découvrez Le Studio Viral et Academi Digital, leurs produits numériques et leurs boutiques officielles sur Chariow." };
 
-export default async function ShopPage() {
-  const { configured, items } = await listProducts("fr");
-  const resources = items.filter((item) => ["digital_resource", "ebook", "course", "edition"].includes(item.productType));
-  return <main className={styles.page}>
+const shops = [
+  { name: "Le Studio Viral", mark: "LSV", label: "CRÉATION · DESIGN · NUMÉRIQUE", description: "Les créations et ressources numériques du Studio Viral, entre idées, technologie et univers créatif.", url: "https://rxorzera.mychariow.shop", number: "01" },
+  { name: "Academi Digital", mark: "AD", label: "APPRENTISSAGE · COMPÉTENCES", description: "Des ressources digitales pour apprendre, progresser et développer de nouvelles compétences.", url: "https://blgbiwds.mychariow.shop", number: "02" },
+];
+
+export default function ShopPage() {
+  return <main className={`${styles.page} creator-shops-page`}>
     <header className={styles.header}><Link className={styles.brand} href="/">LE STUDIO VIRAL</Link><Link className={styles.back} href="/">← Accueil</Link></header>
-    <section className={styles.intro}><p className={styles.eyebrow}>GUIDES · ÉDITIONS · RESSOURCES</p><h1>La boutique.</h1><p>Des ressources numériques disponibles à l’achat via les liens de vente configurés pour chaque produit. Aucun paiement n’est traité sur ce site.</p></section>
-    {resources.length ? <section className={styles.shopGrid} aria-label="Ressources numériques">{resources.map((item) => <article className={styles.shopCard} key={item.id}><p className={styles.eyebrow}>{item.availability === "available" ? "DISPONIBLE" : item.availability === "coming_soon" ? "BIENTÔT" : "NON DISPONIBLE"}</p><h2>{item.title}</h2>{item.excerpt && <p>{item.excerpt}</p>}{item.price && <p className={styles.shopPrice}>{new Intl.NumberFormat("fr-FR", { style: "currency", currency: item.price.currency }).format(item.price.amount)}</p>}<Link href={`/produits/${encodeURIComponent(item.slug)}`}>Détails du produit ↗</Link>{item.purchaseUrl && item.availability === "available" && <a href={item.purchaseUrl} target="_blank" rel="noreferrer">Acheter via le lien officiel ↗</a>}</article>)}</section> : <div className={styles.empty}><h2>{configured ? "Aucune ressource en vente" : "Boutique en préparation"}</h2><p>Les ressources apparaîtront lorsqu’elles auront été vérifiées et publiées avec leurs conditions de vente.</p></div>}
-    <aside className={styles.shopCommunity}><h2>Suivre les nouvelles du studio</h2><p>Le canal officiel de la communauté est sur WhatsApp.</p><a href="https://whatsapp.com/channel/0029Vb6JfD1KwqSN8kqw8F1f" target="_blank" rel="noreferrer">Rejoindre le canal WhatsApp ↗</a></aside>
+    <section className={styles.intro}><p className={styles.eyebrow}>SÉLECTION LSV · CRÉATEURS INDÉPENDANTS</p><h1>Deux univers.<br/>Une même envie de créer.</h1><p>Explore les produits numériques de nos deux boutiques. Chaque lien t’emmène directement sur la boutique officielle du créateur, hébergée par Chariow.</p></section>
+    <section className={`${styles.shopGrid} creator-shop-grid`} aria-label="Boutiques Chariow">
+      {shops.map((shop) => <article className={`${styles.shopCard} creator-shop-card creator-shop-card--feature`} key={shop.number}>
+        <p className={styles.eyebrow}>BOUTIQUE · {shop.number}</p><span className="creator-shop-card__seal" aria-hidden="true">{shop.mark}</span>
+        <p className="creator-shop-card__label">{shop.label}</p><h2>{shop.name}</h2><p>{shop.description}</p>
+        <a className="creator-shop-card__link" href={shop.url} target="_blank" rel="noopener noreferrer">Visiter la boutique <span aria-hidden="true">↗</span></a>
+        <span className="creator-shop-card__host">BOUTIQUE OFFICIELLE · CHARIOW</span>
+      </article>)}
+    </section>
+    <aside className={styles.shopCommunity}><h2>Suivre les nouvelles du studio</h2><p>Le canal officiel de la communauté est sur WhatsApp.</p><a href="https://whatsapp.com/channel/0029Vb6JfD1KwqSN8kqw8F1f" target="_blank" rel="noopener noreferrer">Rejoindre le canal WhatsApp ↗</a></aside>
   </main>;
 }

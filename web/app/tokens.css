@@ -2,22 +2,22 @@
   color-scheme: dark;
 
   /* Brand colors */
-  --color-bg: #08080d;
-  --color-bg-secondary: #101019;
-  --color-surface: #171722;
-  --color-surface-raised: #1e1b2b;
-  --color-violet: #7c3aed;
-  --color-violet-bright: #9b5cff;
-  --color-magenta: #ff3d81;
+  --color-bg: #090909;
+  --color-bg-secondary: #121211;
+  --color-surface: #191918;
+  --color-surface-raised: #22211e;
+  --color-violet: #b88b45;
+  --color-violet-bright: #edce83;
+  --color-magenta: #c69c58;
   --color-text: #fff;
   --color-text-muted: #a1a1b5;
-  --color-border: #292938;
+  --color-border: #38332a;
   --color-success: #22c55e;
   --color-warning: #f59e0b;
   --color-error: #ef4444;
 
   /* Typography */
-  --font-display: "Space Grotesk Variable", "Avenir Next", Avenir, sans-serif;
+  --font-display: "Bodoni MT", "Didot", "Times New Roman", serif;
   --font-body: "Inter Variable", Inter, "Segoe UI", sans-serif;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -43,7 +43,7 @@
   --radius-md: 0.875rem;
   --radius-lg: 1.5rem;
   --radius-pill: 999px;
-  --shadow-violet: 0 8px 28px rgb(124 58 237 / 24%);
+  --shadow-violet: 0 8px 28px rgb(198 156 88 / 22%);
   --duration-fast: 140ms;
   --duration-normal: 200ms;
   --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
