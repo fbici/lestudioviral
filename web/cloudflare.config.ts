@@ -2,7 +2,7 @@ import { bindings, defineConfig, defineWorker } from "cf/config";
 
 export default defineConfig({
   worker: defineWorker({
-    name: "web",
+    name: "lestudioviral",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-05",
     compatibilityFlags: ["nodejs_compat"],
@@ -15,8 +15,8 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       IMAGES: bindings.images(),
       MEDIA: bindings.r2({ name: "lsv-media" }),
-      CONTACT_LIMIT: bindings.rateLimit({ namespace: "lsv-contact-v1", simple: { limit: 5, period: 60 } }),
-      ADMIN_LOGIN_LIMIT: bindings.rateLimit({ namespace: "lsv-admin-v1", simple: { limit: 10, period: 60 } }),
+      CONTACT_LIMIT: bindings.rateLimit({ namespace: "2026120601", simple: { limit: 5, period: 60 } }),
+      ADMIN_LOGIN_LIMIT: bindings.rateLimit({ namespace: "2026120602", simple: { limit: 10, period: 60 } }),
     },
   }),
 });
