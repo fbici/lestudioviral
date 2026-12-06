@@ -3,10 +3,10 @@ import { listCatalog } from "../features/catalog/repository";
 import { listBlogPosts } from "../features/content/repository";
 
 const expertise = [
-  { number: "01", title: "Produits numériques", copy: "Des applications et plateformes pensées pour résoudre de vrais usages.", mark: "↗" },
-  { number: "02", title: "Expériences web", copy: "Des interfaces singulières, accessibles et conçues pour durer.", mark: "⌘" },
-  { number: "03", title: "Création visuelle", copy: "Identités, images et univers visuels au service d’une idée claire.", mark: "◌" },
-  { number: "04", title: "Studio créatif", copy: "Audiovisuel, animation 3D, musique et formats éditoriaux.", mark: "✳" },
+  { number: "01", title: "Développement créatif", copy: "Sites et plateformes numériques conçus autour des usages.", mark: "⌘", slug: "developpement-web" },
+  { number: "02", title: "Expériences mobiles", copy: "Des produits mobiles simples, utiles et conçus avec soin.", mark: "◉", slug: "applications-mobiles" },
+  { number: "03", title: "Stratégie & intelligence artificielle", copy: "Des outils et automatisations pensés pour aider les équipes.", mark: "✳", slug: "intelligence-artificielle" },
+  { number: "04", title: "Production visuelle", copy: "Direction artistique, image, mouvement et univers de marque.", mark: "◌", slug: "production-visuelle" },
 ];
 
 const principles = ["Technologie utile", "Création exigeante", "Vision durable"];
@@ -23,16 +23,15 @@ export default async function Home() {
           <span className="brand__name">LE STUDIO<br />VIRAL</span>
         </a>
         <nav className="site-nav" aria-label="Navigation principale">
-          <Link href="/a-propos">Le studio</Link>
+          <Link href="/">Accueil</Link>
           <Link href="/expertises">Expertises</Link>
           <Link href="/projets">Projets</Link>
-          <Link href="/produits">Produits</Link>
-          <Link href="/studio">Studio</Link>
+          <Link href="/a-propos">À propos</Link>
           <Link href="/boutique">Boutique</Link>
-          <Link href="/blog">Journal</Link>
+          <Link href="/contact">Contact</Link>
         </nav>
-        <details className="mobile-menu"><summary>Menu</summary><nav aria-label="Navigation mobile"><Link href="/a-propos">Le studio</Link><Link href="/expertises">Expertises</Link><Link href="/projets">Projets</Link><Link href="/produits">Produits</Link><Link href="/studio">Studio créatif</Link><Link href="/boutique">Boutique</Link><Link href="/blog">Journal</Link><Link href="/contact">Contact</Link></nav></details>
-        <Link className="header-contact" href="/contact">Parlons de votre projet <span aria-hidden="true">↗</span></Link>
+        <details className="mobile-menu"><summary>Menu</summary><nav aria-label="Navigation mobile"><Link href="/">Accueil</Link><Link href="/expertises">Expertises</Link><Link href="/projets">Projets</Link><Link href="/a-propos">À propos</Link><Link href="/boutique">Boutique</Link><Link href="/blog">Journal</Link><Link href="/contact">Contact</Link></nav></details>
+        <Link className="header-contact" href="/contact">Démarrer un projet <span aria-hidden="true">↗</span></Link>
         <Link className="mobile-contact" href="/contact" aria-label="Nous contacter">↗</Link>
       </header>
 
@@ -41,11 +40,11 @@ export default async function Home() {
         <div className="hero__orb hero__orb--one" aria-hidden="true" />
         <div className="hero__orb hero__orb--two" aria-hidden="true" />
         <div className="hero__content">
-          <p className="eyebrow"><span /> STUDIO TECHNOLOGIQUE &amp; CRÉATIF <span className="eyebrow__place">— ABIDJAN · PARTOUT</span></p>
+          <p className="eyebrow"><span /> STUDIO CRÉATIF INDÉPENDANT <span className="eyebrow__place">— ABIDJAN · PARTOUT</span></p>
           <h1 id="hero-title">L’innovation<br />prend <span>vie.</span></h1>
           <div className="hero__bottom">
-            <p>Nous transformons les idées en expériences numériques, en produits utiles et en créations qui marquent.</p>
-          <Link className="round-link" href="/projets" aria-label="Explorer les projets"><span>↓</span></Link>
+            <p>À la rencontre du design, de la technologie et du récit visuel. Nous donnons forme aux idées qui méritent d’exister.</p>
+            <div className="hero__actions"><Link className="hero__primary" href="/projets">Explorer nos projets <span>↗</span></Link><Link className="hero__secondary" href="/a-propos">Découvrir le studio</Link></div>
           </div>
         </div>
         <p className="hero__index" aria-hidden="true">01 <i /> 04</p>
@@ -71,21 +70,21 @@ export default async function Home() {
             <div className="expertise-heading"><h2>Faire mieux.<br /><em>Faire ressentir.</em></h2><p>Un écosystème de compétences pour donner forme aux idées ambitieuses.</p></div>
             <div className="expertise-list">
               {expertise.map((item) => (
-                <article className="expertise-item" key={item.number}>
+                <Link className="expertise-item" href={`/expertises/${item.slug}`} key={item.number}>
                   <span className="expertise-item__number">{item.number}</span>
                   <div><h3>{item.title}</h3><p>{item.copy}</p></div>
                   <span className="expertise-item__mark" aria-hidden="true">{item.mark}</span>
-                </article>
+                </Link>
               ))}
             </div>
           </div>
         </section>
 
         <section className="products-section section-wrap" id="produits">
-          <div className="section-kicker"><span>04 / OBJETS NUMÉRIQUES</span><span>DES IDÉES QUI PRENNENT FORME</span></div>
+          <div className="section-kicker"><span>04 / BOUTIQUES</span><span>LES CRÉATIONS DE NOS DEUX MAISONS</span></div>
           <div className="products-layout">
-            <div className="product-stamp" aria-hidden="true"><span>LSV</span><i>CREATORS / 001</i></div>
-            <div className="products-copy"><p className="products-copy__eyebrow">BOUTIQUES &amp; CRÉATEURS</p><h2>Leurs idées.<br /><em>Leurs boutiques.</em></h2><p>Une sélection de créateurs et de leurs produits numériques. Chaque achat se fait directement dans leur boutique officielle sur Chariow.</p><Link className="text-link" href="/boutique">Explorer les boutiques <span>↗</span></Link></div>
+            <div className="product-stamp"><span>LSV</span><i>CRÉATION / DESIGN / DIGITAL</i><a href="https://rxorzera.mychariow.shop" target="_blank" rel="noreferrer">LE STUDIO VIRAL <b>↗</b></a></div>
+            <div className="products-copy"><p className="products-copy__eyebrow">BOUTIQUE · 02</p><h2>Apprendre.<br /><em>Créer la suite.</em></h2><p>Academi Digital rassemble des ressources pour développer ses compétences et passer à l’action. Chaque produit est présenté et vendu sur sa boutique Chariow.</p><a className="text-link" href="https://blgbiwds.mychariow.shop" target="_blank" rel="noreferrer">Découvrir Academi Digital <span>↗</span></a><Link className="text-link boutique-index" href="/boutique">Voir les deux boutiques <span>↗</span></Link></div>
           </div>
         </section>
 
@@ -104,7 +103,12 @@ export default async function Home() {
         <section className="work-section section-wrap" id="projets">
           <div className="section-kicker"><span>06 / CARNET DE CRÉATION</span><span>PROJETS &amp; EXPÉRIMENTATIONS</span></div>
           <div className="work-heading"><h2>Les idées<br />en <em>mouvement.</em></h2><p>Projets, produits et expérimentations publiés par le studio.</p></div>
-          {featuredProjects.items.length ? <div className="home-projects">{featuredProjects.items.map((item) => <Link className="home-project" href={`/projets/${encodeURIComponent(item.translation.slug)}`} key={item.id}><span>{item.item_type.toUpperCase()} / À LA UNE</span><h3>{item.translation.title}</h3><p>{item.translation.excerpt}</p><b>Voir le projet ↗</b></Link>)}</div> : <div className="work-placeholder"><div className="work-placeholder__art" aria-hidden="true"><span className="work-placeholder__orbit" /><span className="work-placeholder__core">LSV</span><span className="work-placeholder__caption">LES PROJETS PUBLIÉS APPARAÎTRONT ICI</span></div><div className="work-placeholder__label"><span>CATALOGUE EN PRÉPARATION</span><Link href="/projets">Explorer les projets <span>↗</span></Link></div></div>}
+          {featuredProjects.items.length ? <div className="home-projects home-projects--editorial">{featuredProjects.items.map((item, index) => <Link className={`home-project home-project--${index + 1}`} href={`/projets/${encodeURIComponent(item.translation.slug)}`} key={item.id}><span>{item.item_type.toUpperCase()} / À LA UNE</span><div className="home-project__art" aria-hidden="true"><i /><i /><i /></div><h3>{item.translation.title}</h3><p>{item.translation.excerpt}</p><b>Voir le projet ↗</b></Link>)}</div> : <div className="home-projects home-projects--editorial home-projects--concepts">{[
+            { number: "01", title: "Identités vivantes", label: "DIRECTION ARTISTIQUE", style: "identity" },
+            { number: "02", title: "Matière & lumière", label: "IMAGE · 3D", style: "material" },
+            { number: "03", title: "Objets connectés", label: "EXPÉRIENCE NUMÉRIQUE", style: "digital" },
+            { number: "04", title: "Récits en mouvement", label: "FILM · ANIMATION", style: "motion" },
+          ].map((item) => <Link className={`home-project home-project--concept home-project--${item.style}`} href="/projets" key={item.number}><span>{item.number} <i /> {item.label}</span><div className="home-project__art" aria-hidden="true"><i /><i /><i /></div><h3>{item.title}</h3><b>Explorer le portfolio ↗</b></Link>)}</div>}
         </section>
 
         <section className="journal-section section-wrap" id="journal">
@@ -115,9 +119,9 @@ export default async function Home() {
 
         <section className="manifesto" id="communaute">
           <div className="manifesto__inner section-wrap">
-            <p className="section-kicker"><span>04 / LA SUITE</span><span>TOUT COMMENCE PAR UNE CONVERSATION</span></p>
+            <p className="section-kicker"><span>08 / LA SUITE</span><span>TOUT COMMENCE PAR UNE CONVERSATION</span></p>
             <h2>Une idée en tête ?<br /><em>Faisons-la exister.</em></h2>
-            <a className="manifesto__cta" href="https://whatsapp.com/channel/0029Vb6JfD1KwqSN8kqw8F1f" target="_blank" rel="noreferrer">Rejoindre la communauté <span>↗</span></a>
+            <Link className="manifesto__cta" href="/contact">Démarrer un projet <span>↗</span></Link>
             <span className="manifesto__glow" aria-hidden="true" />
           </div>
         </section>

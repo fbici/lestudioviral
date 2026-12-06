@@ -2,15 +2,14 @@ import Link from "next/link";
 import { ContactForm } from "../../features/contact/contact-form";
 import styles from "../../features/catalog/catalog.module.css";
 
-export const metadata = { title: "Contact — Le Studio Viral", description: "Contactez Le Studio Viral à propos d’un projet, d’un produit ou d’une collaboration." };
+export const metadata = { title: "Contact — Le Studio Viral", description: "Parlons de votre prochain projet créatif ou numérique." };
 
 export default function ContactPage() {
-  return <main className={styles.page}>
-    <header className={styles.header}><Link className={styles.brand} href="/">LE STUDIO VIRAL</Link><Link className={styles.back} href="/">← Accueil</Link></header>
-    <section className={styles.intro}><p className={styles.eyebrow}>CONTACT / COLLABORATIONS</p><h1>Parlons<br />de ton idée.</h1><p>Décris-nous ce que tu souhaites construire. Le formulaire enregistre ta demande pour le suivi du studio.</p></section>
-    <section className={styles.contactLayout} aria-label="Formulaire de contact">
-      <div><p className={styles.eyebrow}>UNE DEMANDE EN TÊTE ?</p><p className={styles.contactAside}>Projet, produit, partenariat ou autre sujet : choisis le type de demande et donne-nous assez de contexte pour comprendre le besoin.</p><a className={styles.contactChannel} href="https://whatsapp.com/channel/0029Vb6JfD1KwqSN8kqw8F1f" target="_blank" rel="noreferrer">Suivre le canal WhatsApp ↗</a></div>
-      <ContactForm />
+  return <main className={`${styles.page} lsv-contact-page`}>
+    <header className={styles.header}><Link className={styles.brand} href="/">LE STUDIO VIRAL</Link><nav aria-label="Navigation"><Link href="/projets">Projets</Link><Link href="/a-propos">Le studio</Link><Link className={styles.back} href="/">Accueil</Link></nav></header>
+    <section className={`${styles.contactLayout} lsv-contact-layout`} aria-label="Formulaire de contact">
+      <div className="lsv-contact-visual" aria-hidden="true"><div className="lsv-lens"><i /><i /><i /><b>LSV</b></div><span>UNE VISION. UNE HISTOIRE.</span></div>
+      <div className="lsv-contact-form-side"><p className={styles.eyebrow}>CONTACT / COLLABORATIONS</p><h1>Créons<br /><em>ensemble.</em></h1><p className="lsv-contact-intro">Parle-nous de ton projet et de la vision que tu veux faire exister.</p><ContactForm /><a className={styles.contactChannel} href="https://whatsapp.com/channel/0029Vb6JfD1KwqSN8kqw8F1f" target="_blank" rel="noreferrer">Suivre le canal WhatsApp ↗</a></div>
     </section>
   </main>;
 }

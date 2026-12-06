@@ -7,6 +7,12 @@
 3. Créer le compte admin dans Supabase Auth et son profil `admin_users` actif lié par `auth_user_id`. Conserver la clé `SUPABASE_SERVICE_ROLE_KEY` uniquement dans les secrets serveur/Worker.
 4. N'importer les seeds qu'en connaissance de cause : ils créent des brouillons privés, pas des projets publiés.
 
+### Cloudflare Worker — variables de production
+
+Les valeurs de `web/.env.local` servent au développement local uniquement. Dans Cloudflare, ouvrir le Worker `lestudioviral` → **Settings → Variables and Secrets**, puis ajouter `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` comme variables et `SUPABASE_SERVICE_ROLE_KEY` comme secret chiffré. Le code Worker lit désormais ces valeurs depuis les bindings runtime Cloudflare. Après toute modification, créer une nouvelle version/déployer le Worker avant de retester la connexion sur `/bureau-prive-lsv-7c2a91e4f683b6d0/login`.
+
+Si l'écran indique encore que la configuration est absente après ce déploiement, vérifier que les trois noms sont ajoutés à l'environnement **Production** du Worker réellement servi par le domaine, qu'aucune valeur n'est vide et que le déploiement actif inclut les bindings. Ne jamais publier ni envoyer `SUPABASE_SERVICE_ROLE_KEY`.
+
 ## Turnstile et contact
 
 - Créer un widget Cloudflare Turnstile pour les domaines de test et de production.

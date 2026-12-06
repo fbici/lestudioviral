@@ -29,18 +29,19 @@ export async function POST(request: Request) {
   if (name.length < 2 || name.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || organization.length > 160 || subject.length < 2 || subject.length > 180 || message.length < 10 || message.length > 5000 || !allowedTypes.has(requestType) || !consent) {
     return json({ error: "Vérifie les champs du formulaire." }, 400);
   }
-  if (!token || !process.env.TURNSTILE_SECRET_KEY) return json({ error: "La vérification anti-spam est indisponible. Réessaie plus tard." }, 503);
+  const turnstileSecret = env.TURNSTILE_SECRET_KEY ?? process.env.TURNSTILE_SECRET_KEY;
+  if (!token || !turnstileSecret) return json({ error: "La vérification anti-spam est indisponible. Réessaie plus tard." }, 503);
 
   const verification = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ secret: process.env.TURNSTILE_SECRET_KEY, response: token, remoteip: ip }),
+    body: new URLSearchParams({ secret: turnstileSecret, response: token, remoteip: ip }),
   }).then((response) => response.json() as Promise<{ success?: boolean; hostname?: string }>).catch(() => null);
   const host = new URL(request.url).hostname;
   if (!verification?.success || (verification.hostname && verification.hostname !== host)) return json({ error: "La vérification anti-spam a échoué. Réessaie." }, 400);
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !serviceKey) return json({ error: "Le formulaire de contact n’est pas encore configuré." }, 503);
   const saved = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/contact_messages`, {
     method: "POST",

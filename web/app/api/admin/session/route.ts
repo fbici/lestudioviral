@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 
 const cookieName = "lsv_admin";
 const json = (body: Record<string, unknown>, status = 200, headers: HeadersInit = {}) => Response.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
-const config = () => ({ url: process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, ""), anon: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, service: process.env.SUPABASE_SERVICE_ROLE_KEY });
+const config = () => ({ url: env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "") ?? process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, ""), anon: env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, service: env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY });
 
 async function isAdmin(token: string) {
   const { url, anon, service } = config();
@@ -20,8 +20,9 @@ export async function POST(request: Request) {
   if (request.headers.get("origin") !== new URL(request.url).origin) return json({ error: "Requête refusée." }, 403);
   const rate = await env.ADMIN_LOGIN_LIMIT.limit({ key: request.headers.get("cf-connecting-ip") ?? "unknown" });
   if (!rate.success) return json({ error: "Trop de tentatives. Réessaie dans une minute." }, 429);
-  const { url, anon } = config();
-  if (!url || !anon || !config().service) return json({ error: "La connexion administrateur n’est pas configurée." }, 503);
+  const { url, anon, service } = config();
+  const missing = [!url && "NEXT_PUBLIC_SUPABASE_URL", !anon && "NEXT_PUBLIC_SUPABASE_ANON_KEY", !service && "SUPABASE_SERVICE_ROLE_KEY"].filter(Boolean);
+  if (missing.length) return json({ error: `Configuration Cloudflare incomplète : ${missing.join(", ")}. Vérifie les bindings du Worker en Production, puis redéploie.` }, 503);
   const body = await request.json().catch(() => null) as { email?: unknown; password?: unknown } | null;
   if (!body || typeof body.email !== "string" || typeof body.password !== "string" || body.email.length > 254 || body.password.length > 256) return json({ error: "Identifiants invalides." }, 400);
   const response = await fetch(`${url}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: anon, "Content-Type": "application/json" }, body: JSON.stringify({ email: body.email.trim(), password: body.password }) }).catch(() => null);
