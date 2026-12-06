@@ -1,0 +1,111 @@
+import { getPublicSupabaseConfig, queryPublicRest } from "../../lib/supabase/public";
+import type { CatalogFilters, CatalogItem, CatalogPage, CatalogTranslation } from "./types";
+
+const itemSelect = [
+  "id,item_type,progress_status,featured,start_date,completion_date",
+  "translation:catalog_item_translations!inner(locale,title,slug,excerpt,description,objectives,problem_statement,solution,features,target_audience,seo_title,seo_description)",
+  "categoryLinks:catalog_item_categories(category_id,category:categories(id,category_translations!inner(locale,name,slug)))",
+  "technologyLinks:catalog_item_technologies(technology_id,technology:technologies(id,name,slug))",
+  "links:catalog_item_links(id,label,url,link_type,is_public,sort_order)",
+].join(",");
+
+type RestCatalogRow = Record<string, unknown>;
+type RestCategoryLink = { category: { id: string; category_translations: { locale: string; name: string; slug: string }[] } };
+type RestTechnologyLink = { technology: { id: string; name: string; slug: string } };
+type RestLink = { id: string; label: string; url: string; link_type: string; is_public: boolean; sort_order: number };
+
+function safeExternalUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+function mapItem(row: RestCatalogRow, locale: "fr" | "en"): CatalogItem | null {
+  const translations = (row.translation as CatalogTranslation[] | null) ?? [];
+  const translation = translations.find((item) => item.locale === locale);
+  if (!translation) return null;
+  const categoryLinks = (row.categoryLinks as RestCategoryLink[] | null) ?? [];
+  const technologyLinks = (row.technologyLinks as RestTechnologyLink[] | null) ?? [];
+  const links = (row.links as RestLink[] | null) ?? [];
+
+  return {
+    id: String(row.id),
+    item_type: row.item_type as CatalogItem["item_type"],
+    progress_status: row.progress_status as CatalogItem["progress_status"],
+    featured: Boolean(row.featured),
+    start_date: row.start_date ? String(row.start_date) : null,
+    completion_date: row.completion_date ? String(row.completion_date) : null,
+    translation,
+    categories: categoryLinks.flatMap(({ category }) => {
+      const localized = category.category_translations.find((item) => item.locale === locale);
+      return localized ? [{ id: category.id, name: localized.name, slug: localized.slug }] : [];
+    }),
+    technologies: technologyLinks.flatMap(({ technology }) => technology ? [technology] : []),
+    links: links.filter((link) => link.is_public && safeExternalUrl(link.url)).sort((a, b) => a.sort_order - b.sort_order).map(({ id, label, url, link_type }) => ({ id, label, url, link_type })),
+  };
+}
+
+export async function listCatalog(filters: CatalogFilters): Promise<CatalogPage> {
+  const page = Math.max(1, Math.floor(filters.page ?? 1));
+  const pageSize = Math.min(48, Math.max(1, Math.floor(filters.pageSize ?? 12)));
+  const empty = { items: [], total: 0, page, pageSize, configured: Boolean(getPublicSupabaseConfig()) };
+  const params = new URLSearchParams({
+    select: itemSelect,
+    status: "eq.published",
+    visibility: "eq.public",
+    "translation.locale": `eq.${filters.locale}`,
+    or: `(published_at.is.null,published_at.lte.${new Date().toISOString()})`,
+    order: "featured.desc,sort_order.asc,published_at.desc.nullslast",
+    limit: String(pageSize),
+    offset: String((page - 1) * pageSize),
+  });
+
+  if (filters.type) params.set("item_type", `eq.${filters.type}`);
+  if (filters.featured) params.set("featured", "eq.true");
+  if (filters.progress) params.set("progress_status", `eq.${filters.progress}`);
+  if (filters.query) {
+    const term = filters.query.replace(/[,*()%]/g, " ").trim().slice(0, 80);
+    if (term) params.set("translation.or", `(title.ilike.*${term}*,excerpt.ilike.*${term}*)`);
+  }
+  if (filters.category) params.set("categoryLinks.category_id", `eq.${filters.category}`);
+  if (filters.technology) params.set("technologyLinks.technology_id", `eq.${filters.technology}`);
+  if (filters.year) {
+    params.set("start_date", `gte.${filters.year}-01-01`);
+    params.set("and", `(start_date.lte.${filters.year}-12-31)`);
+  }
+
+  const result = await queryPublicRest<RestCatalogRow[]>("catalog_items", params, true);
+  if (!result.data) return { ...empty, configured: result.configured };
+  return { ...empty, configured: true, items: result.data.flatMap((row) => {
+    const item = mapItem(row, filters.locale);
+    return item ? [item] : [];
+  }), total: result.count };
+}
+
+export async function getCatalogItem(slug: string, locale: "fr" | "en") {
+  const params = new URLSearchParams({
+    select: itemSelect,
+    status: "eq.published",
+    visibility: "eq.public",
+    "translation.locale": `eq.${locale}`,
+    "translation.slug": `eq.${slug}`,
+    or: `(published_at.is.null,published_at.lte.${new Date().toISOString()})`,
+    limit: "1",
+  });
+  const result = await queryPublicRest<RestCatalogRow[]>("catalog_items", params);
+  if (!result.data?.[0]) return null;
+  return mapItem(result.data[0], locale);
+}
+
+export async function listCatalogFacets(locale: "fr" | "en") {
+  const categoriesParams = new URLSearchParams({ select: "category_id,name,slug,locale", locale: `eq.${locale}`, order: "name.asc" });
+  const technologyParams = new URLSearchParams({ select: "id,name,slug", order: "name.asc" });
+  const [categories, technologies] = await Promise.all([
+    queryPublicRest<{ category_id: string; name: string; slug: string }[]>("category_translations", categoriesParams),
+    queryPublicRest<{ id: string; name: string; slug: string }[]>("technologies", technologyParams),
+  ]);
+  return { categories: categories.data ?? [], technologies: technologies.data ?? [] };
+}

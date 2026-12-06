@@ -1,0 +1,10 @@
+import Link from "next/link";
+import { listCatalog } from "../../features/catalog/repository";
+import { listBlogPosts } from "../../features/content/repository";
+import styles from "../../features/catalog/catalog.module.css";
+
+export const metadata = { title: "Le Studio Viral — Ideas into experiences", description: "Independent technology and creative studio in Abidjan." };
+export default async function EnglishHome() {
+  const [projects, posts] = await Promise.all([listCatalog({ locale: "en", type: "project", featured: true, pageSize: 3 }), listBlogPosts("en", undefined, undefined, 3)]);
+  return <main className={styles.page}><header className={styles.header}><Link className={styles.brand} href="/en">LE STUDIO VIRAL</Link><nav className="english-nav"><Link href="/">FR</Link><Link href="/en/projects">Projects</Link><Link href="/en/blog">Journal</Link><Link href="/contact">Contact</Link></nav></header><section className={styles.intro}><p className={styles.eyebrow}>INDEPENDENT TECHNOLOGY &amp; CREATIVE STUDIO · ABIDJAN</p><h1>Ideas into<br />experiences.</h1><p>We turn ideas into digital experiences, useful products and creative work that leaves a mark.</p><p><Link className="contact-submit" href="/en/projects">Explore our work →</Link></p></section><section className={styles.results} aria-label="Featured projects">{projects.items.map((item) => <Link className={styles.card} href={`/en/projects/${encodeURIComponent(item.translation.slug)}`} key={item.id}><p className={styles.eyebrow}>FEATURED / {item.item_type}</p><h2>{item.translation.title}</h2><p>{item.translation.excerpt}</p></Link>)}</section><section className={styles.intro}><p className={styles.eyebrow}>STUDIO JOURNAL</p><h2>Notes in progress.</h2><p>Ideas and news from the studio.</p><Link className={styles.back} href="/en/blog">Read the journal →</Link>{posts.items.map((post) => <p key={post.id}><Link href={`/en/blog/${encodeURIComponent(post.slug)}`}>{post.title}</Link></p>)}</section><footer className="english-footer"><Link href="/mentions-legales">Legal notice</Link><Link href="/confidentialite">Privacy</Link></footer></main>;
+}
