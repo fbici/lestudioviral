@@ -1,52 +1,35 @@
 :root {
   color-scheme: dark;
-
-  /* Brand colors */
-  --color-bg: #090909;
-  --color-bg-secondary: #121211;
-  --color-surface: #191918;
-  --color-surface-raised: #22211e;
-  --color-violet: #b88b45;
-  --color-violet-bright: #edce83;
-  --color-magenta: #c69c58;
-  --color-text: #fff;
-  --color-text-muted: #a1a1b5;
-  --color-border: #38332a;
-  --color-success: #22c55e;
-  --color-warning: #f59e0b;
-  --color-error: #ef4444;
-
-  /* Typography */
-  --font-display: "Bodoni MT", "Didot", "Times New Roman", serif;
+  --color-bg: #090a0b;
+  --color-bg-secondary: #0e1011;
+  --color-surface: #131617;
+  --color-surface-raised: #191d1e;
+  --color-gold: #bc9a5d;
+  --color-gold-bright: #e2ca91;
+  --color-gold-dim: #826a42;
+  --color-text: #f0eee8;
+  --color-text-muted: #a4a7a5;
+  --color-border: #2a2d2c;
+  --color-success: #82b99a;
+  --color-warning: #d3a964;
+  --color-error: #d97b76;
+  --font-display: "Bodoni MT", "Didot", "Iowan Old Style", Georgia, serif;
   --font-body: "Inter Variable", Inter, "Segoe UI", sans-serif;
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.5rem;
-  --text-2xl: 2rem;
-  --text-display: clamp(4rem, 12vw, 10.5rem);
-
-  /* Spacing: multiples of 4px */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
+  --content-width: 1280px;
+  --page-gutter: clamp(1.25rem, 5vw, 5rem);
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
   --space-4: 1rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-12: 3rem;
   --space-16: 4rem;
-  --space-24: 6rem;
-
-  /* Shape, elevation and motion */
-  --radius-sm: 0.5rem;
-  --radius-md: 0.875rem;
-  --radius-lg: 1.5rem;
+  --radius-sm: 2px;
+  --radius-md: 4px;
   --radius-pill: 999px;
-  --shadow-violet: 0 8px 28px rgb(198 156 88 / 22%);
-  --duration-fast: 140ms;
-  --duration-normal: 200ms;
-  --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --content-width: 1100px;
-  --page-gutter: clamp(1.25rem, 6vw, 6rem);
+  --shadow-gold: 0 14px 40px rgb(172 133 67 / 12%);
+  --duration-fast: 160ms;
+  --duration-normal: 240ms;
+  --ease-standard: cubic-bezier(.2, .7, .2, 1);
 }

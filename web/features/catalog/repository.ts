@@ -7,6 +7,7 @@ const itemSelect = [
   "categoryLinks:catalog_item_categories(category_id,category:categories(id,category_translations!inner(locale,name,slug)))",
   "technologyLinks:catalog_item_technologies(technology_id,technology:technologies(id,name,slug))",
   "links:catalog_item_links(id,label,url,link_type,is_public,sort_order)",
+  "media:catalog_item_media(media_role,sort_order,caption,asset:media_assets!inner(storage_key,mime_type,alt_text))",
   "product:product_details(store_key,cover_image_url,external_purchase_url)",
 ].join(",");
 
@@ -14,6 +15,12 @@ type RestCatalogRow = Record<string, unknown>;
 type RestCategoryLink = { category: { id: string; category_translations: { locale: string; name: string; slug: string }[] } };
 type RestTechnologyLink = { technology: { id: string; name: string; slug: string } };
 type RestLink = { id: string; label: string; url: string; link_type: string; is_public: boolean; sort_order: number };
+type RestMedia = {
+  media_role: string;
+  sort_order: number;
+  caption: Record<string, string> | null;
+  asset: { storage_key: string; mime_type: string; alt_text: Record<string, string> | null } | null;
+};
 
 function safeExternalUrl(value: string) {
   try {
@@ -31,6 +38,7 @@ function mapItem(row: RestCatalogRow, locale: "fr" | "en"): CatalogItem | null {
   const categoryLinks = (row.categoryLinks as RestCategoryLink[] | null) ?? [];
   const technologyLinks = (row.technologyLinks as RestTechnologyLink[] | null) ?? [];
   const links = (row.links as RestLink[] | null) ?? [];
+  const media = (row.media as RestMedia[] | null) ?? [];
   const product = ((row.product as CatalogItem["product"][] | null) ?? [])[0] ?? null;
 
   return {
@@ -47,6 +55,17 @@ function mapItem(row: RestCatalogRow, locale: "fr" | "en"): CatalogItem | null {
     }),
     technologies: technologyLinks.flatMap(({ technology }) => technology ? [technology] : []),
     links: links.filter((link) => link.is_public && safeExternalUrl(link.url)).sort((a, b) => a.sort_order - b.sort_order).map(({ id, label, url, link_type }) => ({ id, label, url, link_type })),
+    media: media.flatMap((entry) => {
+      if (!entry.asset) return [];
+      const key = entry.asset.storage_key.split("/").map(encodeURIComponent).join("/");
+      return [{
+        url: `/api/media/${key}`,
+        mime_type: entry.asset.mime_type,
+        alt: entry.asset.alt_text?.[locale] ?? translation.title,
+        role: entry.media_role,
+        caption: entry.caption?.[locale] ?? null,
+      }];
+    }).sort((a, b) => a.role === "cover" ? -1 : b.role === "cover" ? 1 : a.role.localeCompare(b.role)),
     product,
   };
 }

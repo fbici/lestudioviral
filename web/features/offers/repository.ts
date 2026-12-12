@@ -16,6 +16,7 @@ export type Product = {
   excerpt: string | null;
   description: string | null;
   features: string[];
+  targetAudience: string | null;
   productType: string;
   availability: "available" | "coming_soon" | "unavailable" | "discontinued";
   price: { amount: number; currency: string } | null;
@@ -28,7 +29,7 @@ export type Product = {
 type ExpertiseRow = { id: string; featured: boolean; translation: { locale: string; title: string; slug: string; description: string | null; benefits: string[] }[] };
 type ProductRow = {
   id: string;
-  translation: { locale: string; title: string; slug: string; excerpt: string | null; description: string | null; features: string[] }[];
+  translation: { locale: string; title: string; slug: string; excerpt: string | null; description: string | null; features: string[]; target_audience?: string | null }[];
   product: { product_type: string; availability: Product["availability"]; price_amount: number | null; currency: string | null; external_purchase_url: string | null; faq: Product["faq"]; store_key?: Product["storeKey"]; cover_image_url?: string | null }[];
 };
 
@@ -71,7 +72,7 @@ export async function getExpertise(slug: string, locale: "fr" | "en") {
 
 export async function listProducts(locale: "fr" | "en") {
   const params = new URLSearchParams({
-    select: "id,translation:catalog_item_translations!inner(locale,title,slug,excerpt,description,features),product:product_details!inner(product_type,availability,price_amount,currency,external_purchase_url,faq,store_key,cover_image_url)",
+    select: "id,translation:catalog_item_translations!inner(locale,title,slug,excerpt,description,features,target_audience),product:product_details!inner(product_type,availability,price_amount,currency,external_purchase_url,faq,store_key,cover_image_url)",
     item_type: "eq.product", status: "eq.published", visibility: "eq.public",
     "translation.locale": `eq.${locale}`,
     or: `(published_at.is.null,published_at.lte.${new Date().toISOString()})`,
@@ -83,7 +84,7 @@ export async function listProducts(locale: "fr" | "en") {
 
 export async function getProduct(slug: string, locale: "fr" | "en") {
   const params = new URLSearchParams({
-    select: "id,translation:catalog_item_translations!inner(locale,title,slug,excerpt,description,features,seo_title,seo_description),product:product_details!inner(product_type,availability,price_amount,currency,external_purchase_url,faq,store_key,cover_image_url)",
+    select: "id,translation:catalog_item_translations!inner(locale,title,slug,excerpt,description,features,target_audience,seo_title,seo_description),product:product_details!inner(product_type,availability,price_amount,currency,external_purchase_url,faq,store_key,cover_image_url)",
     item_type: "eq.product", status: "eq.published", visibility: "eq.public",
     "translation.locale": `eq.${locale}`, "translation.slug": `eq.${slug}`,
     or: `(published_at.is.null,published_at.lte.${new Date().toISOString()})`, limit: "1",
@@ -99,7 +100,7 @@ function mapProduct(row: ProductRow, locale: "fr" | "en"): Product | null {
   const faq = Array.isArray(details.faq) ? details.faq.filter((item) => item && typeof item.question === "string" && typeof item.answer === "string") : [];
   return {
     id: row.id, slug: t.slug, title: t.title, excerpt: t.excerpt, description: t.description,
-    features: t.features ?? [], productType: details.product_type, availability: details.availability,
+    features: t.features ?? [], targetAudience: t.target_audience ?? null, productType: details.product_type, availability: details.availability,
     price: details.price_amount !== null && details.currency ? { amount: Number(details.price_amount), currency: details.currency } : null,
     purchaseUrl: safePurchaseUrl(details.external_purchase_url), faq,
     storeKey: details.store_key === "academi-digital" ? "academi-digital" : "lsv",

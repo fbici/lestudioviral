@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
 import "./globals.css";
-import "./design-overrides.css";
+import "./design-system.css";
 import { SiteFooter, SiteHeader } from "../components/site-shell";
 
 export const metadata: Metadata = {
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr">
-      <body><a className="skip-link" href="#contenu">Aller au contenu</a><SiteHeader/>{children}<SiteFooter/></body>
+      <body><a className="skip-link" href="#site-content">Aller au contenu</a><SiteHeader/><div id="site-content" tabIndex={-1}>{children}</div><SiteFooter/></body>
     </html>
   );
 }

@@ -1,10 +1,46 @@
 import Link from "next/link";
 import { listCatalog } from "../../features/catalog/repository";
 import { listBlogPosts } from "../../features/content/repository";
+import { ClockworkLens } from "../../components/visuals/clockwork-lens";
 import styles from "../../features/catalog/catalog.module.css";
 
 export const metadata = { title: "Le Studio Viral — Ideas into experiences", description: "Independent technology and creative studio in Abidjan." };
+
 export default async function EnglishHome() {
-  const [projects, posts] = await Promise.all([listCatalog({ locale: "en", type: "project", featured: true, pageSize: 3 }), listBlogPosts("en", undefined, undefined, 3)]);
-  return <main className={styles.page}><header className={styles.header}><Link className={styles.brand} href="/en">LE STUDIO VIRAL</Link><nav className="english-nav"><Link href="/">FR</Link><Link href="/en/projects">Projects</Link><Link href="/en/blog">Journal</Link><Link href="/contact">Contact</Link></nav></header><section className={styles.intro}><p className={styles.eyebrow}>INDEPENDENT TECHNOLOGY &amp; CREATIVE STUDIO · ABIDJAN</p><h1>Ideas into<br />experiences.</h1><p>We turn ideas into digital experiences, useful products and creative work that leaves a mark.</p><p><Link className="contact-submit" href="/en/projects">Explore our work →</Link></p></section><section className={styles.results} aria-label="Featured projects">{projects.items.map((item) => <Link className={styles.card} href={`/en/projects/${encodeURIComponent(item.translation.slug)}`} key={item.id}><p className={styles.eyebrow}>FEATURED / {item.item_type}</p><h2>{item.translation.title}</h2><p>{item.translation.excerpt}</p></Link>)}</section><section className={styles.intro}><p className={styles.eyebrow}>STUDIO JOURNAL</p><h2>Notes in progress.</h2><p>Ideas and news from the studio.</p><Link className={styles.back} href="/en/blog">Read the journal →</Link>{posts.items.map((post) => <p key={post.id}><Link href={`/en/blog/${encodeURIComponent(post.slug)}`}>{post.title}</Link></p>)}</section><footer className="english-footer"><Link href="/mentions-legales">Legal notice</Link><Link href="/confidentialite">Privacy</Link></footer></main>;
+  const [projects, posts] = await Promise.all([
+    listCatalog({ locale: "en", type: "project", featured: true, pageSize: 3 }),
+    listBlogPosts("en", undefined, undefined, 3),
+  ]);
+  return <main className={styles.page}>
+    <section className="english-home-hero">
+      <div className="english-home-hero__visual" aria-hidden="true"><ClockworkLens /></div>
+      <div className="english-home-hero__copy">
+        <p className={styles.eyebrow}>INDEPENDENT TECHNOLOGY &amp; CREATIVE STUDIO · ABIDJAN</p>
+        <h1>Ideas into<br /><em>experiences.</em></h1>
+        <p>We turn ideas into digital experiences, useful products and creative work with intention.</p>
+        <Link className="hero__primary" href="/en/projects">Explore our work <span aria-hidden="true">↗</span></Link>
+      </div>
+      <span className="hero__note">ART · TECHNOLOGY<br />ABIDJAN · WORLDWIDE</span>
+    </section>
+    <section className="english-home-sections section-wrap">
+      <div className="section-kicker"><span>01 / SELECTED WORK</span><span>PROJECTS &amp; EXPERIMENTS</span></div>
+      <h2>Ideas in motion.</h2>
+      {projects.items.length ? <div className="home-projects">{projects.items.map((item) => {
+        const cover = item.media.find((media) => media.role === "cover" || media.role === "gallery");
+        return <Link className="home-project" href={`/en/projects/${encodeURIComponent(item.translation.slug)}`} key={item.id}>
+          <span>{item.item_type.toUpperCase()} / FEATURED</span>
+          <div className="home-project__art" aria-hidden="true">{cover ? <img src={cover.url} alt="" loading="lazy" /> : <><i /><i /><i /></>}</div>
+          <h3>{item.translation.title}</h3><p>{item.translation.excerpt}</p><b>View project ↗</b>
+        </Link>;
+      })}</div> : <div className="home-projects-empty"><p>{projects.configured ? "No projects are featured at the moment." : "The project catalogue is being prepared."}</p><Link className="text-link" href="/contact">Start a conversation <span>↗</span></Link></div>}
+    </section>
+    <section className="english-home-sections section-wrap">
+      <div className="section-kicker"><span>02 / STUDIO JOURNAL</span><span>NOTES &amp; NEWS</span></div>
+      <h2>Notes from the studio.</h2>
+      {posts.items.length ? <div className="home-projects">{posts.items.map((post) => <Link className="home-project" href={`/en/blog/${encodeURIComponent(post.slug)}`} key={post.id}>
+        <span>{post.featured ? "FEATURED / JOURNAL" : "STUDIO JOURNAL"}</span><h3>{post.title}</h3><p>{post.excerpt}</p><b>Read the note ↗</b>
+      </Link>)}</div> : <div className="home-projects-empty"><p>{posts.configured ? "No English articles have been published." : "The journal will appear here once editorial content is connected."}</p><Link className="text-link" href="/en/blog">Visit the journal <span>↗</span></Link></div>}
+    </section>
+    <section className="about-contact section-wrap"><p className={styles.eyebrow}>HAVE AN IDEA?</p><h2>Let’s make it real.</h2><Link className="manifesto__cta" href="/contact">Talk to the studio <span aria-hidden="true">↗</span></Link></section>
+  </main>;
 }

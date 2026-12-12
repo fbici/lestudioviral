@@ -28,7 +28,7 @@ export async function listCreative(locale: "fr" | "en", type?: string) {
     or: `(published_at.is.null,published_at.lte.${new Date().toISOString()})`,
     order: "featured.desc,sort_order.asc,published_at.desc.nullslast",
   });
-  if (type) params.set("catalog_item_media.media_role", `eq.${type}`);
+  if (type) params.set("media.media_role", `eq.${type}`);
   const result = await queryPublicRest<CreativeRow[]>("catalog_items", params);
   const items = (result.data ?? []).flatMap((row) => {
     const translation = row.translation.find((item) => item.locale === locale);

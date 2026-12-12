@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import styles from "../../../features/catalog/catalog.module.css";
+import { ClockworkLens } from "../../../components/visuals/clockwork-lens";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -20,5 +20,20 @@ export default function AdminLoginPage() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Connexion impossible."); }
     finally { setBusy(false); }
   }
-  return <main className={styles.page}><header className={styles.header}><Link className={styles.brand} href="/">LE STUDIO VIRAL</Link><Link className={styles.back} href="/">← Site public</Link></header><section className={styles.intro}><p className={styles.eyebrow}>ESPACE PRIVÉ</p><h1>Administration</h1><p>Connecte-toi avec le compte administrateur provisionné dans Supabase.</p></section><form className="contact-form admin-login" onSubmit={submit}><label className="admin-field">E-mail<input name="email" type="email" autoComplete="username" required maxLength={254} /></label><label className="admin-field">Mot de passe<input name="password" type="password" autoComplete="current-password" required maxLength={256} /></label><button className="contact-submit" disabled={busy}>{busy ? "Connexion…" : "Se connecter"}</button><p className="contact-notice contact-notice--error" role="alert">{error}</p></form></main>;
+  return <main className="admin-login-page">
+    <div className="admin-login-page__visual" aria-hidden="true"><ClockworkLens /></div>
+    <header className="admin-login-page__header"><Link href="/">LE STUDIO VIRAL</Link><Link href="/">← Site public</Link></header>
+    <section className="admin-login-card" aria-labelledby="admin-login-title">
+      <div className="admin-login-card__crest"><img src="/brand/lsv-crest.jpg" alt="" /></div>
+      <p className="admin-login-card__eyebrow">ESPACE PRIVÉ / ADMINISTRATION</p>
+      <h1 id="admin-login-title">Accès restreint</h1>
+      <p className="admin-login-card__intro">Connecte-toi avec le compte administrateur provisionné dans Supabase.</p>
+      <form className="admin-login-card__form" onSubmit={submit}>
+        <label className="admin-field">E-mail<input name="email" type="email" autoComplete="username" required maxLength={254} /></label>
+        <label className="admin-field">Mot de passe<input name="password" type="password" autoComplete="current-password" required maxLength={256} /></label>
+        <button className="contact-submit" disabled={busy}>{busy ? "Connexion…" : "Se connecter"}</button>
+        <p className="contact-notice contact-notice--error" role="alert">{error}</p>
+      </form>
+    </section>
+  </main>;
 }

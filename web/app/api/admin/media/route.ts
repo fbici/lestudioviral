@@ -57,3 +57,22 @@ export async function POST(request: Request) {
   }
   return json({ id: asset.id, key }, 201);
 }
+
+export async function GET(request: Request) {
+  const auth = await authorize(request);
+  if (!auth) return json({ error: "Session administrateur requise." }, 401);
+  const response = await fetch(`${auth.url}/rest/v1/media_assets?select=id,storage_key,file_name,mime_type,file_size,alt_text,created_at&order=created_at.desc&limit=100`, {
+    headers: { apikey: auth.service, Authorization: `Bearer ${auth.service}` },
+  }).catch(() => null);
+  if (!response?.ok) return json({ error: "Impossible de charger la médiathèque." }, 502);
+  const assets = await response.json() as { id: string; storage_key: string; file_name: string; mime_type: string; file_size: number; alt_text: Record<string, string>; created_at: string }[];
+  return json({ items: assets.map((asset) => ({
+    id: asset.id,
+    fileName: asset.file_name,
+    mimeType: asset.mime_type,
+    fileSize: Number(asset.file_size),
+    altText: asset.alt_text,
+    createdAt: asset.created_at,
+    url: `/api/media/${asset.storage_key.split("/").map(encodeURIComponent).join("/")}`,
+  })) });
+}
