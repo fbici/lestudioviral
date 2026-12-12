@@ -1,4 +1,4 @@
-import { env } from "cloudflare:workers";
+import { env } from "../../../../lib/worker-env";
 
 const cookieName = "lsv_admin";
 const json = (body: Record<string, unknown>, status = 200, headers: HeadersInit = {}) => Response.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
@@ -23,6 +23,7 @@ export async function POST(request: Request) {
   const { url, anon, service } = config();
   const missing = [!url && "NEXT_PUBLIC_SUPABASE_URL", !anon && "NEXT_PUBLIC_SUPABASE_ANON_KEY", !service && "SUPABASE_SERVICE_ROLE_KEY"].filter(Boolean);
   if (missing.length) return json({ error: `Configuration Cloudflare incomplète : ${missing.join(", ")}. Vérifie les bindings du Worker en Production, puis redéploie.` }, 503);
+  if (!url || !anon || !service) return json({ error: "Configuration Cloudflare incomplète." }, 503);
   const body = await request.json().catch(() => null) as { email?: unknown; password?: unknown } | null;
   if (!body || typeof body.email !== "string" || typeof body.password !== "string" || body.email.length > 254 || body.password.length > 256) return json({ error: "Identifiants invalides." }, 400);
   const response = await fetch(`${url}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: anon, "Content-Type": "application/json" }, body: JSON.stringify({ email: body.email.trim(), password: body.password }) }).catch(() => null);

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { listCatalog } from "../features/catalog/repository";
 import { listBlogPosts } from "../features/content/repository";
+import Image from "next/image";
 
 const expertise = [
   { number: "01", title: "Développement créatif", copy: "Sites et plateformes numériques conçus autour des usages.", mark: "⌘", slug: "developpement-web" },
@@ -16,39 +17,19 @@ export default async function Home() {
   const latestPosts = await listBlogPosts("fr", undefined, undefined, 3);
   return (
     <div>
-      <a className="skip-link" href="#contenu">Aller au contenu</a>
-      <header className="site-header">
-        <a className="brand" href="/" aria-label="Le Studio Viral, accueil">
-          <img className="brand__crest" src="/brand/lsv-crest.jpg" alt="" aria-hidden="true" /><span className="brand__symbol" aria-hidden="true">LSV</span>
-          <span className="brand__name">LE STUDIO<br />VIRAL</span>
-        </a>
-        <nav className="site-nav" aria-label="Navigation principale">
-          <Link href="/">Accueil</Link>
-          <Link href="/expertises">Expertises</Link>
-          <Link href="/projets">Projets</Link>
-          <Link href="/a-propos">À propos</Link>
-          <Link href="/boutique">Boutique</Link>
-          <Link href="/contact">Contact</Link>
-        </nav>
-        <details className="mobile-menu"><summary>Menu</summary><nav aria-label="Navigation mobile"><Link href="/">Accueil</Link><Link href="/expertises">Expertises</Link><Link href="/projets">Projets</Link><Link href="/a-propos">À propos</Link><Link href="/boutique">Boutique</Link><Link href="/blog">Journal</Link><Link href="/contact">Contact</Link></nav></details>
-        <Link className="header-contact" href="/contact">Démarrer un projet <span aria-hidden="true">↗</span></Link>
-        <Link className="mobile-contact" href="/contact" aria-label="Nous contacter">↗</Link>
-      </header>
-
       <section className="hero" id="accueil" aria-labelledby="hero-title">
         <div className="hero__grid" aria-hidden="true" />
-        <div className="hero__orb hero__orb--one" aria-hidden="true" />
-        <div className="hero__orb hero__orb--two" aria-hidden="true" />
+        <div className="hero__machinery" aria-hidden="true"><span className="hero__gear hero__gear--outer"/><span className="hero__gear hero__gear--middle"/><span className="hero__gear hero__gear--inner"/><span className="hero__lens"><i/><i/><i/><b>LSV</b></span><span className="hero__orbit hero__orbit--one"/><span className="hero__orbit hero__orbit--two"/><span className="hero__spark hero__spark--one"/><span className="hero__spark hero__spark--two"/><span className="hero__spark hero__spark--three"/></div>
         <div className="hero__content">
-          <p className="eyebrow"><span /> STUDIO CRÉATIF INDÉPENDANT <span className="eyebrow__place">— ABIDJAN · PARTOUT</span></p>
-          <h1 id="hero-title">L’innovation<br />prend <span>vie.</span></h1>
+          <p className="eyebrow"><span /> STUDIO CRÉATIF &amp; TECHNOLOGIQUE <span className="eyebrow__place">— ABIDJAN · PARTOUT</span></p>
+          <h1 id="hero-title">L’innovation<br/>prend <span>vie.</span></h1>
           <div className="hero__bottom">
-            <p>À la rencontre du design, de la technologie et du récit visuel. Nous donnons forme aux idées qui méritent d’exister.</p>
+            <p>Studio de création technologique. Nous fusionnons art et ingénierie pour donner vie à des expériences numériques singulières.</p>
             <div className="hero__actions"><Link className="hero__primary" href="/projets">Explorer nos projets <span>↗</span></Link><Link className="hero__secondary" href="/a-propos">Découvrir le studio</Link></div>
           </div>
         </div>
         <p className="hero__index" aria-hidden="true">01 <i /> 04</p>
-        <p className="hero__note">INDÉPENDANT PAR NATURE<br />CURIEUX PAR CONVICTION</p>
+        <p className="hero__note">ART · TECHNOLOGIE<br/>CRÉATION SANS FRONTIÈRE</p>
       </section>
 
       <main id="contenu">
@@ -80,13 +61,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="products-section section-wrap" id="produits">
-          <div className="section-kicker"><span>04 / BOUTIQUES</span><span>LES CRÉATIONS DE NOS DEUX MAISONS</span></div>
-          <div className="products-layout">
-            <div className="product-stamp"><span>LSV</span><i>CRÉATION / DESIGN / DIGITAL</i><a href="https://rxorzera.mychariow.shop" target="_blank" rel="noreferrer">LE STUDIO VIRAL <b>↗</b></a></div>
-            <div className="products-copy"><p className="products-copy__eyebrow">BOUTIQUE · 02</p><h2>Apprendre.<br /><em>Créer la suite.</em></h2><p>Academi Digital rassemble des ressources pour développer ses compétences et passer à l’action. Chaque produit est présenté et vendu sur sa boutique Chariow.</p><a className="text-link" href="https://blgbiwds.mychariow.shop" target="_blank" rel="noreferrer">Découvrir Academi Digital <span>↗</span></a><Link className="text-link boutique-index" href="/boutique">Voir les deux boutiques <span>↗</span></Link></div>
-          </div>
-        </section>
+        <section className="home-shops section-wrap" id="boutiques"><div className="section-kicker"><span>04 / NOS BOUTIQUES</span><span>DEUX MAISONS · DEUX UNIVERS</span></div><div className="home-shops__heading"><h2>Des idées à<br/><em>emporter.</em></h2><p>Découvrez les créations et ressources numériques de nos deux marques, puis retrouvez chaque produit sur sa boutique officielle.</p></div><div className="home-shops__grid"><article className="home-shop home-shop--lsv"><div className="home-shop__art"><span className="home-shop__ring"/><Image src="/brand/lsv-crest.jpg" alt="Emblème Le Studio Viral" width={172} height={172}/><span className="home-shop__index">MAISON 01 · CRÉATION</span></div><div className="home-shop__copy"><p>CRÉATION · DESIGN · DIGITAL</p><h3>Le Studio Viral</h3><span>Des outils et créations numériques imaginés par le studio.</span><Link href="/produits?boutique=lsv">Découvrir la sélection <b>↗</b></Link><a href="https://rxorzera.mychariow.shop" target="_blank" rel="noreferrer">Visiter la boutique Chariow ↗</a></div></article><article className="home-shop home-shop--academi"><div className="home-shop__art"><span className="home-shop__academy-mark">A<span>D</span></span><span className="home-shop__index">MAISON 02 · APPRENTISSAGE</span></div><div className="home-shop__copy"><p>RESSOURCES · FORMATION · COMPÉTENCES</p><h3>Academi Digital</h3><span>Des ressources pour apprendre, progresser et transformer ses idées en savoir-faire.</span><Link href="/produits?boutique=academi-digital">Découvrir la sélection <b>↗</b></Link><a href="https://blgbiwds.mychariow.shop" target="_blank" rel="noreferrer">Visiter la boutique Chariow ↗</a></div></article></div></section>
 
         <section className="creative-section" id="studio-creatif">
           <div className="section-wrap">
@@ -127,15 +102,6 @@ export default async function Home() {
         </section>
       </main>
 
-      <footer className="site-footer">
-        <a className="brand brand--footer" href="/" aria-label="Retour en haut">
-          <img className="brand__crest" src="/brand/lsv-crest.jpg" alt="" aria-hidden="true" /><span className="brand__symbol" aria-hidden="true">LSV</span>
-          <span className="brand__name">LE STUDIO<br />VIRAL</span>
-        </a>
-        <p>L’innovation prend vie.<br /><span>Studio indépendant · Abidjan</span></p>
-        <div className="site-footer__links"><a href="https://github.com/fbici/lestudioviral">GitHub ↗</a><a href="https://whatsapp.com/channel/0029Vb6JfD1KwqSN8kqw8F1f" target="_blank" rel="noreferrer">Canal WhatsApp ↗</a><Link href="/mentions-legales">Mentions légales</Link><Link href="/confidentialite">Confidentialité</Link><Link href="/contact">Contact</Link><Link href="/en">English</Link><span>Instagram à renseigner</span><span>LinkedIn à renseigner</span></div>
-        <small>© 2026 LE STUDIO VIRAL</small>
-      </footer>
     </div>
   );
 }

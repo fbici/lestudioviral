@@ -1,4 +1,4 @@
-import { env } from "cloudflare:workers";
+import { env } from "../../../../lib/worker-env";
 import { queryPublicRest } from "../../../../lib/supabase/public";
 
 type Params = { params: Promise<{ key: string[] }> };

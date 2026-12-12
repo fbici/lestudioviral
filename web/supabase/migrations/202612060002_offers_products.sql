@@ -3,6 +3,8 @@ create table public.product_details (
   item_id uuid not null unique references public.catalog_items(id) on delete cascade,
   product_type text not null,
   commercial_model text,
+  store_key text not null default 'lsv' check (store_key in ('lsv','academi-digital')),
+  cover_image_url text,
   availability text not null default 'unavailable' check (availability in ('available','coming_soon','unavailable','discontinued')),
   price_amount numeric(12,2),
   currency text check (currency is null or currency in ('XOF','EUR','USD')),
@@ -11,6 +13,9 @@ create table public.product_details (
   check (price_amount is null or price_amount >= 0),
   check ((price_amount is null) = (currency is null))
 );
+
+alter table public.product_details add column if not exists store_key text not null default 'lsv' check (store_key in ('lsv','academi-digital'));
+alter table public.product_details add column if not exists cover_image_url text;
 
 create function public.ensure_product_catalog_type()
 returns trigger language plpgsql set search_path = '' as $$

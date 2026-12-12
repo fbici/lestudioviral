@@ -27,6 +27,7 @@ export type CatalogItem = {
   technologies: { id: string; name: string; slug: string }[];
   categories: { id: string; name: string; slug: string }[];
   links: { id: string; label: string; url: string; link_type: string }[];
+  product?: { store_key: "lsv" | "academi-digital"; cover_image_url: string | null; external_purchase_url: string | null } | null;
 };
 
 export type CatalogFilters = {

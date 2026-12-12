@@ -1,4 +1,4 @@
-import { env } from "cloudflare:workers";
+import { env } from "../../../../lib/worker-env";
 const cookieName = "lsv_admin";
 const json = (body: Record<string, unknown>, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 function credentials(request: Request) {
@@ -23,7 +23,7 @@ async function adminFetch(url: string, service: string, path: string, init?: Req
 export async function GET(request: Request) {
   const auth = await authorize(request);
   if (!auth) return json({ error: "Session administrateur requise." }, 401);
-  const params = new URLSearchParams({ select: "id,item_type,status,visibility,featured,updated_at,translations:catalog_item_translations(locale,title,slug,excerpt,description),product:product_details(product_type,availability,price_amount,currency,external_purchase_url)", order: "updated_at.desc", limit: "100" });
+  const params = new URLSearchParams({ select: "id,item_type,status,visibility,featured,updated_at,translations:catalog_item_translations(locale,title,slug,excerpt,description),product:product_details(product_type,availability,price_amount,currency,external_purchase_url,store_key,cover_image_url)", order: "updated_at.desc", limit: "100" });
   const id = new URL(request.url).searchParams.get("id");
   if (id && /^[0-9a-f-]{36}$/i.test(id)) params.set("id", `eq.${id}`);
   const response = await adminFetch(auth.url!, auth.service!, `catalog_items?${params.toString()}`);
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
   const title = typeof body?.title === "string" ? body.title.trim() : "";
   const slug = typeof body?.slug === "string" ? body.slug.trim().toLowerCase() : "";
   if (!body || typeof body.type !== "string" || !types.has(body.type) || title.length < 2 || title.length > 180 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 180) return json({ error: "Renseigne un type, un titre et un slug valides." }, 400);
-  const created = await adminFetch(auth.url!, auth.service!, "catalog_items", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ item_type: body.type, status: "draft", visibility: "private" }) }).catch(() => null);
+  const created = await adminFetch(auth.url!, auth.service!, "catalog_items", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ item_type: body.type, status: "draft", visibility: "private", published_at: null }) }).catch(() => null);
   if (!created?.ok) return json({ error: "La fiche n’a pas pu être créée." }, 502);
   const rows = await created.json() as { id: string }[];
   const item = rows[0];
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
     return json({ error: "La fiche n’a pas pu être enregistrée. Vérifie le slug et réessaie." }, 409);
   }
   if (body.type === "product") {
-    const product = await adminFetch(auth.url!, auth.service!, "product_details", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ item_id: item.id, product_type: typeof body.productType === "string" ? body.productType.trim().slice(0, 80) || "digital" : "digital", availability: "unavailable" }) }).catch(() => null);
+    const product = await adminFetch(auth.url!, auth.service!, "product_details", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ item_id: item.id, product_type: typeof body.productType === "string" ? body.productType.trim().slice(0, 80) || "digital" : "digital", store_key: body.storeKey === "academi-digital" ? "academi-digital" : "lsv", availability: "available", cover_image_url: typeof body.coverImageUrl === "string" && /^https:\/\//i.test(body.coverImageUrl) ? body.coverImageUrl.trim() : null, external_purchase_url: typeof body.purchaseUrl === "string" && /^https:\/\//i.test(body.purchaseUrl) ? body.purchaseUrl.trim() : null }) }).catch(() => null);
     if (!product?.ok) {
       await adminFetch(auth.url!, auth.service!, `catalog_items?id=eq.${encodeURIComponent(item.id)}`, { method: "DELETE" }).catch(() => null);
       return json({ error: "Les détails du produit n’ont pas pu être initialisés." }, 502);
@@ -78,6 +78,8 @@ export async function PATCH(request: Request) {
   const isProduct = currentRows[0].item_type === "product";
   const purchaseUrl = typeof body.purchaseUrl === "string" && body.purchaseUrl ? body.purchaseUrl.trim() : null;
   if (isProduct && purchaseUrl && !/^https:\/\//i.test(purchaseUrl)) return json({ error: "Le lien d’achat doit utiliser HTTPS." }, 400);
+  const coverImageUrl = typeof body.coverImageUrl === "string" && body.coverImageUrl ? body.coverImageUrl.trim() : null;
+  if (isProduct && coverImageUrl && !/^https:\/\//i.test(coverImageUrl)) return json({ error: "L’image de couverture doit utiliser HTTPS." }, 400);
   const amount = body.priceAmount === "" || body.priceAmount === null || body.priceAmount === undefined ? null : Number(body.priceAmount);
   const currency = amount === null ? null : body.currency;
   if (isProduct && amount !== null && (!Number.isFinite(amount) || amount < 0 || !["XOF", "EUR", "USD"].includes(String(currency)))) return json({ error: "Prix ou devise invalide." }, 400);
@@ -86,7 +88,7 @@ export async function PATCH(request: Request) {
   const translation = await adminFetch(auth.url!, auth.service!, `catalog_item_translations?item_id=eq.${encodeURIComponent(body.id)}&locale=eq.fr`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ title, slug, excerpt: typeof body.excerpt === "string" ? body.excerpt.slice(0, 500) : null, description: typeof body.description === "string" ? body.description.slice(0, 20000) : "" }) }).catch(() => null);
   if (!translation?.ok || !(await translation.json().catch(() => []) as unknown[]).length) return json({ error: "La fiche existe, mais sa traduction n’a pas été mise à jour." }, 409);
   if (isProduct) {
-    const product = await adminFetch(auth.url!, auth.service!, `product_details?item_id=eq.${encodeURIComponent(body.id)}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ product_type: typeof body.productType === "string" ? body.productType.trim().slice(0, 80) || "digital" : "digital", availability: ["available", "coming_soon", "unavailable", "discontinued"].includes(String(body.availability)) ? body.availability : "unavailable", price_amount: amount, currency, external_purchase_url: purchaseUrl }) }).catch(() => null);
+    const product = await adminFetch(auth.url!, auth.service!, `product_details?item_id=eq.${encodeURIComponent(body.id)}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ product_type: typeof body.productType === "string" ? body.productType.trim().slice(0, 80) || "digital" : "digital", store_key: body.storeKey === "academi-digital" ? "academi-digital" : "lsv", cover_image_url: coverImageUrl, availability: ["available", "coming_soon", "unavailable", "discontinued"].includes(String(body.availability)) ? body.availability : "unavailable", price_amount: amount, currency, external_purchase_url: purchaseUrl }) }).catch(() => null);
     if (!product?.ok) return json({ error: "Les détails commerciaux n’ont pas pu être enregistrés." }, 409);
   }
   await adminFetch(auth.url!, auth.service!, "audit_logs", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ action: "catalog.update", entity_type: "catalog_item", entity_id: body.id, metadata: { status, visibility } }) }).catch(() => null);

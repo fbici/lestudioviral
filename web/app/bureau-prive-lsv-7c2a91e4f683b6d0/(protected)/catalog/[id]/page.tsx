@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import styles from "../../../../../features/catalog/catalog.module.css";
 
 type Translation = { locale: string; title: string; slug: string; excerpt: string | null; description: string | null };
-type Item = { id: string; item_type: string; status: string; visibility: string; featured: boolean; translations: Translation[]; product?: { product_type: string; availability: string; price_amount: number | null; currency: string | null; external_purchase_url: string | null }[] };
+type Item = { id: string; item_type: string; status: string; visibility: string; featured: boolean; translations: Translation[]; product?: { product_type: string; availability: string; price_amount: number | null; currency: string | null; external_purchase_url: string | null; store_key: string; cover_image_url: string | null }[] };
 export default function EditCatalogItemPage() {
   const { id } = useParams<{ id: string }>(); const router = useRouter();
   const [item, setItem] = useState<Item | null>(null); const [error, setError] = useState(""); const [busy, setBusy] = useState(false);

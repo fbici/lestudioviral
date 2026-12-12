@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { env } from "cloudflare:workers";
+import { env } from "./worker-env";
 
 export const PRIVATE_ADMIN_PATH = "/bureau-prive-lsv-7c2a91e4f683b6d0";
 const cookieName = "lsv_admin";

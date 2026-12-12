@@ -7,6 +7,7 @@ const itemSelect = [
   "categoryLinks:catalog_item_categories(category_id,category:categories(id,category_translations!inner(locale,name,slug)))",
   "technologyLinks:catalog_item_technologies(technology_id,technology:technologies(id,name,slug))",
   "links:catalog_item_links(id,label,url,link_type,is_public,sort_order)",
+  "product:product_details(store_key,cover_image_url,external_purchase_url)",
 ].join(",");
 
 type RestCatalogRow = Record<string, unknown>;
@@ -30,6 +31,7 @@ function mapItem(row: RestCatalogRow, locale: "fr" | "en"): CatalogItem | null {
   const categoryLinks = (row.categoryLinks as RestCategoryLink[] | null) ?? [];
   const technologyLinks = (row.technologyLinks as RestTechnologyLink[] | null) ?? [];
   const links = (row.links as RestLink[] | null) ?? [];
+  const product = ((row.product as CatalogItem["product"][] | null) ?? [])[0] ?? null;
 
   return {
     id: String(row.id),
@@ -45,6 +47,7 @@ function mapItem(row: RestCatalogRow, locale: "fr" | "en"): CatalogItem | null {
     }),
     technologies: technologyLinks.flatMap(({ technology }) => technology ? [technology] : []),
     links: links.filter((link) => link.is_public && safeExternalUrl(link.url)).sort((a, b) => a.sort_order - b.sort_order).map(({ id, label, url, link_type }) => ({ id, label, url, link_type })),
+    product,
   };
 }
 
@@ -64,6 +67,7 @@ export async function listCatalog(filters: CatalogFilters): Promise<CatalogPage>
   });
 
   if (filters.type) params.set("item_type", `eq.${filters.type}`);
+  if (filters.type === "product" && filters.category) params.set("product.store_key", `eq.${filters.category}`);
   if (filters.featured) params.set("featured", "eq.true");
   if (filters.progress) params.set("progress_status", `eq.${filters.progress}`);
   if (filters.query) {
