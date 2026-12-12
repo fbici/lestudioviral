@@ -10,6 +10,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const english = pathname === "/en" || pathname.startsWith("/en/");
+  const home = pathname === "/";
 
   useEffect(() => {
     const updateScroll = () => setScrolled(window.scrollY > 12);
@@ -24,7 +25,14 @@ export function SiteHeader() {
 
   if (pathname.startsWith(privateRoot)) return null;
 
-  const links = english
+  const links = home
+    ? [
+        { href: "/projets", label: "Projets" },
+        { href: "/expertises", label: "Expertises" },
+        { href: "/a-propos", label: "À propos" },
+        { href: "/studio", label: "Studio" },
+      ]
+    : english
     ? [
         { href: "/en", label: "Home" },
         { href: "/en/projects", label: "Work" },
@@ -42,17 +50,17 @@ export function SiteHeader() {
       ];
 
   return (
-    <header className={`site-header site-header--global${scrolled ? " is-scrolled" : ""}`}>
+    <header className={`site-header site-header--global${scrolled ? " is-scrolled" : ""}${home ? " is-home" : ""}`}>
       <Link className="brand" href={english ? "/en" : "/"} aria-label="Le Studio Viral, accueil">
         <img className="brand__crest" src="/brand/lsv-crest.jpg" alt="" />
-        <span className="brand__name">LE STUDIO<br />VIRAL</span>
+        <span className="brand__name">{home ? "LSV" : <>LE STUDIO<br />VIRAL</>}</span>
       </Link>
       <nav className="site-nav" aria-label={english ? "Main navigation" : "Navigation principale"}>
         {links.map(({ href, label }) => <Link href={href} key={href}>{label}</Link>)}
       </nav>
       <div className="site-header__actions">
         <Link className="header-locale" href={english ? "/" : "/en"} lang={english ? "fr" : "en"}>{english ? "FR" : "EN"}</Link>
-        <Link className="header-contact" href="/contact">{english ? "Start a project" : "Parlons du projet"} <span aria-hidden="true">↗</span></Link>
+        <Link className="header-contact" href="/contact">{home ? "Contact" : english ? "Start a project" : "Parlons du projet"} <span aria-hidden="true">↗</span></Link>
         <details className="global-mobile-menu">
           <summary>{english ? "Menu" : "Menu"}</summary>
           <nav aria-label={english ? "Mobile navigation" : "Navigation mobile"}>
@@ -69,6 +77,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   const pathname = usePathname();
   if (pathname.startsWith(privateRoot)) return null;
+  if (pathname === "/") return null;
   const english = pathname === "/en" || pathname.startsWith("/en/");
 
   return (

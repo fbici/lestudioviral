@@ -19,9 +19,9 @@ function Gear({ className, radius, toothRadius, teethAngles }: { className: stri
   );
 }
 
-export function ClockworkLens({ className = "" }: { className?: string }) {
+export function ClockworkLens({ className = "", preserveAspectRatio = "xMidYMid meet" }: { className?: string; preserveAspectRatio?: string }) {
   return (
-    <svg className={`clockwork ${className}`} viewBox="0 0 800 800" role="img" aria-label="Mécanisme de précision et diaphragme optique en mouvement">
+    <svg className={`clockwork ${className}`} viewBox="0 0 800 800" preserveAspectRatio={preserveAspectRatio} role="img" aria-label="Mécanisme de précision et diaphragme optique en mouvement">
       <defs>
         <radialGradient id="clockwork-metal" cx="34%" cy="24%">
           <stop offset="0" stopColor="#f2dfa9" />

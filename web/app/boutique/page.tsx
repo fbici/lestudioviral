@@ -14,7 +14,7 @@ export default function ShopPage() {
     <section className={`${styles.intro} product-intro`}><p className={styles.eyebrow}>SÉLECTION LSV · NOS DEUX MAISONS</p><h1>Deux univers.<br/>Une même envie de créer.</h1><p>Choisis une maison pour découvrir sa sélection, puis ouvre sa boutique officielle pour consulter tous les produits et commander sur Chariow.</p><Link className="product-shop-cta" href="/produits?boutique=lsv">Explorer les sélections ↓</Link></section>
     <section className={`${styles.shopGrid} creator-shop-grid`} aria-label="Boutiques Chariow">
       {shops.map((shop) => <article className={`${styles.shopCard} creator-shop-card creator-shop-card--feature`} key={shop.number}>
-        <p className={styles.eyebrow}>BOUTIQUE · {shop.number}</p><span className="creator-shop-card__seal" aria-hidden="true">{shop.mark}</span>
+        <p className={styles.eyebrow}>BOUTIQUE · {shop.number}</p><span className="creator-shop-card__seal creator-shop-card__art creator-shop-card__art-image creator-shop-card__art-mockup" aria-hidden="true">{shop.mark}</span>
         <p className="creator-shop-card__label">{shop.label}</p><h2>{shop.name}</h2><p>{shop.description}</p>
         <Link className="creator-shop-card__link" href={`/produits?boutique=${shop.number === "01" ? "lsv" : "academi-digital"}`}>Découvrir les produits <span aria-hidden="true">↗</span></Link>
         <a className="creator-shop-card__direct" href={shop.url} target="_blank" rel="noopener noreferrer">Ouvrir la boutique Chariow ↗</a>

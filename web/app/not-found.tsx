@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ClockworkLens } from "../components/visuals/clockwork-lens";
 
 export default function NotFound() {
-  return <main className="not-found-page" id="contenu">
+  return <main className="not-found-page not-found" id="contenu">
     <div className="not-found-page__visual" aria-hidden="true"><span className="not-found-page__code">404</span><ClockworkLens /></div>
     <section>
       <p className="eyebrow">ERREUR / 404</p>
