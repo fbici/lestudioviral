@@ -1,0 +1,10 @@
+all five migrations parse and execute on PostgreSQL/PGlite
+anonymous cannot read draft table or invoke privileged publishing RPC
+publishing and subsequent draft edit keep public content isolated
+catalog create/update retains original publication date
+invalid related product causes full transaction rollback (including translation)
+future scheduled catalog and translations are not publicly visible
+published service and its translation are available to public readers
+draft image private, published image readable, referenced image deletion refused
+article cover, category, body and publication saved atomically; FK protects cover
+unpublishing removes public personalization

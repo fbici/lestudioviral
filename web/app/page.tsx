@@ -240,11 +240,6 @@ export default async function Home() {
           )}
         </section>
         <section className="lux-home__closing">
-          <p>
-            <ManagedText pageKey="home" locale="fr" field="text-8">
-              UNE IDÉE. UNE AMBITION.
-            </ManagedText>
-          </p>
           <h2>
             Et si nous créions
             <br />

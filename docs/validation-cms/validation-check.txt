@@ -1,0 +1,1 @@
+PASS: URL safety, document limits, language/slug/body checks, scheduling, publication visibility, date/price/media validation and valid product payload.
