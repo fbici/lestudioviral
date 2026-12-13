@@ -13,8 +13,10 @@ const privateRoot = "/bureau-prive-lsv-7c2a91e4f683b6d0";
 
 export function SiteHeader({
   identity = defaultIdentity,
+  content,
 }: {
   identity?: BrandIdentity;
+  content?: { fr: Record<string, string>; en: Record<string, string> };
 }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -37,7 +39,8 @@ export function SiteHeader({
 
   if (pathname.startsWith(privateRoot)) return null;
 
-  const links = english
+  const fields = content?.[english ? "en" : "fr"] || {};
+  const baseLinks = english
     ? [
         { href: "/en", label: "Home" },
         { href: "/expertises", label: "Expertise" },
@@ -56,6 +59,11 @@ export function SiteHeader({
         { href: "/boutique", label: "Boutique" },
         { href: "/blog", label: "Journal" },
       ];
+
+  const links = baseLinks.map((link, index) => ({
+    href: fields[`nav-${index}-url`] || link.href,
+    label: fields[`nav-${index}-label`] || link.label,
+  }));
 
   return (
     <header
@@ -163,13 +171,16 @@ export function SiteHeader({
 
 export function SiteFooter({
   identity = defaultIdentity,
+  content,
 }: {
   identity?: BrandIdentity;
+  content?: { fr: Record<string, string>; en: Record<string, string> };
 }) {
   const pathname = usePathname();
   if (pathname.startsWith(privateRoot)) return null;
   const english = pathname === "/en" || pathname.startsWith("/en/");
 
+  const fields = content?.[english ? "en" : "fr"] || {};
   return (
     <footer className="global-footer">
       <div className="global-footer__brand">
@@ -178,9 +189,10 @@ export function SiteFooter({
           <b>{identity.name.toLocaleUpperCase("fr")}</b>
           <span>{identity.slogan}</span>
           <small>
-            {english
-              ? "Independent creative studio · Abidjan"
-              : "Studio indépendant · Abidjan"}
+            {fields["footer-description"] ||
+              (english
+                ? "Independent creative studio"
+                : "Studio indépendant · Création & technologie")}
           </small>
         </div>
       </div>
@@ -209,14 +221,14 @@ export function SiteFooter({
       <div>
         <b>{english ? "Our houses" : "Nos maisons"}</b>
         <a
-          href="https://rxorzera.mychariow.shop"
+          href={fields["store-0-url"] || "https://rxorzera.mychariow.shop"}
           target="_blank"
           rel="noreferrer"
         >
           Le Studio Viral · Chariow ↗
         </a>
         <a
-          href="https://blgbiwds.mychariow.shop"
+          href={fields["store-1-url"] || "https://blgbiwds.mychariow.shop"}
           target="_blank"
           rel="noreferrer"
         >
@@ -224,7 +236,10 @@ export function SiteFooter({
         </a>
         <a
           className="footer-whatsapp"
-          href="https://whatsapp.com/channel/0029Vb6JfD1KwqSN8kqw8F1f"
+          href={
+            fields["whatsapp-url"] ||
+            "https://whatsapp.com/channel/0029Vb6JfD1KwqSN8kqw8F1f"
+          }
           target="_blank"
           rel="noreferrer"
         >
@@ -232,7 +247,8 @@ export function SiteFooter({
         </a>
       </div>
       <small>
-        © {new Date().getFullYear()} {identity.name} · Abidjan, Côte d’Ivoire
+        © {new Date().getFullYear()} {identity.name}{" "}
+        {fields["footer-location"]}
       </small>
     </footer>
   );

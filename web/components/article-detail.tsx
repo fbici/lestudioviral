@@ -18,10 +18,6 @@ export function ArticleDetail({
         <Link className="case-back" href={en ? "/en/blog" : "/blog"}>
           ← {en ? "Back to the journal" : "Retour au journal"}
         </Link>
-        <p className="lux-eyebrow">
-          JOURNAL / {getReadingTime(post.body)}{" "}
-          {en ? "MIN READ" : "MIN DE LECTURE"}
-        </p>
         <h1>{post.title}</h1>
         <div className="public-article-meta">
           {post.publishedAt && (
@@ -40,6 +36,11 @@ export function ArticleDetail({
           <p className="public-article-excerpt">{post.excerpt}</p>
         )}
       </header>
+      {post.coverUrl && (
+        <div className="public-article-cover">
+          <img src={post.coverUrl} alt={post.title} />
+        </div>
+      )}
       <article className="public-article-body">
         <MarkdownContent text={post.body} />
       </article>

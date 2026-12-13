@@ -65,10 +65,6 @@ export function ProjectCase({
           <Link className="case-back" href={index}>
             ← {en ? "All projects" : "Tous les projets"}
           </Link>
-          <p className="lux-eyebrow">
-            {en ? "SELECTED WORK" : "UNE CRÉATION DU STUDIO"}
-            {item.featured ? " / SÉLECTION LSV" : ""}
-          </p>
           <h1>{t.title}</h1>
           {t.excerpt && <p>{t.excerpt}</p>}
           <div className="case-tags">
@@ -139,9 +135,6 @@ export function ProjectCase({
           )}
         </article>
         <aside className="public-case-facts">
-          <p className="lux-eyebrow">
-            {en ? "PROJECT DETAILS" : "LE PROJET EN BREF"}
-          </p>
           <dl>
             <div>
               <dt>{en ? "Status" : "Avancement"}</dt>

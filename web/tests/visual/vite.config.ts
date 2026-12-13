@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
@@ -11,5 +12,10 @@ export default defineConfig({
       "next/navigation": path("./navigation.ts"),
     },
   },
-  server: { host: "0.0.0.0", port: 5174, allowedHosts: [".e2b.app"] },
+  server: {
+    fs: { allow: [path("../.."), realpathSync(path("../../node_modules"))] },
+    host: "0.0.0.0",
+    port: 5174,
+    allowedHosts: [".e2b.app"],
+  },
 });

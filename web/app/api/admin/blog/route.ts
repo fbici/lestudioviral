@@ -1,51 +1,96 @@
-import { env } from "../../../../lib/worker-env";
-const cookieName = "lsv_admin";
-const json = (body: Record<string, unknown>, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
-async function authorize(request: Request) {
-  const token = request.headers.get("cookie")?.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${cookieName}=`))?.slice(cookieName.length + 1);
-  const url = (env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL)?.replace(/\/$/, ""), anon = env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, service = env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!token || !url || !anon || !service) return null;
-  const userResponse = await fetch(`${url}/auth/v1/user`, { headers: { apikey: anon, Authorization: `Bearer ${token}` } }).catch(() => null);
-  if (!userResponse?.ok) return null;
-  const user = await userResponse.json() as { id?: string };
-  if (!user.id) return null;
-  const check = await fetch(`${url}/rest/v1/admin_users?auth_user_id=eq.${encodeURIComponent(user.id)}&is_active=eq.true&select=id&limit=1`, { headers: { apikey: service, Authorization: `Bearer ${service}` } }).catch(() => null);
-  return check?.ok && (await check.json() as unknown[]).length ? { url, service } : null;
+import {
+  adminFetch,
+  adminJson,
+  authorizeAdmin,
+  hasSameOrigin,
+  readJsonObject,
+  validUuid,
+} from "../../../../lib/admin-rest";
+import {
+  common,
+  translations,
+  ids,
+  lines,
+} from "../../../../lib/cms/validation";
+export async function GET(r: Request) {
+  const auth = await authorizeAdmin(r);
+  if (!auth)
+    return adminJson({ error: "Session administrateur requise." }, 401);
+  const id = new URL(r.url).searchParams.get("id");
+  if (id && !validUuid(id))
+    return adminJson({ error: "Identifiant invalide." }, 400);
+  const q = new URLSearchParams({
+    select:
+      "*,translations:blog_post_translations(*),cover:media_assets(storage_key),categoryLinks:blog_post_category_links(category_id,category:blog_categories(translations:blog_category_translations(locale,name)))",
+    order: "updated_at.desc",
+    limit: "200",
+  });
+  if (id) q.set("id", `eq.${id}`);
+  const result = await adminFetch(auth, `blog_posts?${q}`);
+  return result.ok
+    ? adminJson({
+        posts: ((await result.json()) as Record<string, unknown>[]).map(
+          (item) => ({
+            ...item,
+            status:
+              item.status === "published" &&
+              Date.parse(String(item.published_at)) > Date.now()
+                ? "scheduled"
+                : item.status,
+          }),
+        ),
+      })
+    : adminJson(
+        { error: "Journal indisponible. Vérifiez la migration CMS." },
+        502,
+      );
 }
-async function db(url: string, service: string, path: string, init?: RequestInit) { return fetch(`${url}/rest/v1/${path}`, { ...init, headers: { apikey: service, Authorization: `Bearer ${service}`, "Content-Type": "application/json", ...(init?.headers ?? {}) } }); }
-
-export async function GET(request: Request) {
-  const auth = await authorize(request); if (!auth) return json({ error: "Session administrateur requise." }, 401);
-  const params = new URLSearchParams({ select: "id,status,featured,published_at,translations:blog_post_translations(locale,title,slug,excerpt,body,seo_title,seo_description)", order: "published_at.desc.nullslast", limit: "100" });
-  const id = new URL(request.url).searchParams.get("id"); if (id && /^[0-9a-f-]{36}$/i.test(id)) params.set("id", `eq.${id}`);
-  const response = await db(auth.url, auth.service, `blog_posts?${params}`);
-  return response.ok ? json({ posts: await response.json() as unknown[] }) : json({ error: "Impossible de charger le journal." }, 502);
+async function save(r: Request, patch: boolean) {
+  if (!hasSameOrigin(r)) return adminJson({ error: "Requête refusée." }, 403);
+  const auth = await authorizeAdmin(r);
+  if (!auth)
+    return adminJson({ error: "Session administrateur requise." }, 401);
+  const body = await readJsonObject(r);
+  if (!body) return adminJson({ error: "Données invalides." }, 400);
+  let data: Record<string, unknown>;
+  try {
+    data = { ...common(body, patch), translations: translations(body, "post") };
+    if (body.coverMediaId !== undefined) {
+      if (body.coverMediaId && !validUuid(body.coverMediaId))
+        throw new Error("Couverture invalide.");
+      data.coverMediaId = body.coverMediaId || "";
+    }
+    if (body.categoryIds !== undefined)
+      data.categoryIds = ids(body.categoryIds);
+    if (body.categoryNames !== undefined)
+      data.categoryNames = lines(body.categoryNames, 20).map((name) => ({
+        name,
+        slug: name
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, ""),
+      }));
+  } catch (e) {
+    return adminJson(
+      { error: e instanceof Error ? e.message : "Données invalides." },
+      400,
+    );
+  }
+  const response = await adminFetch(auth, "rpc/cms_save_post", {
+    method: "POST",
+    body: JSON.stringify({ p_data: data, p_admin: auth.adminId }),
+  });
+  return response.ok
+    ? adminJson({ ok: true, id: await response.json() }, patch ? 200 : 201)
+    : adminJson(
+        {
+          error:
+            "Article non enregistré : vérifiez le slug et la migration. Aucune modification partielle.",
+        },
+        409,
+      );
 }
-export async function POST(request: Request) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) return json({ error: "Requête refusée." }, 403);
-  const auth = await authorize(request); if (!auth) return json({ error: "Session administrateur requise." }, 401);
-  const body = await request.json().catch(() => null) as Record<string, unknown> | null;
-  const title = typeof body?.title === "string" ? body.title.trim() : "", slug = typeof body?.slug === "string" ? body.slug.trim().toLowerCase() : "";
-  if (!body || title.length < 2 || title.length > 180 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || typeof body.body !== "string" || body.body.trim().length < 10 || body.body.length > 50000) return json({ error: "Titre, slug ou contenu invalide." }, 400);
-  const postResponse = await db(auth.url, auth.service, "blog_posts", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ status: "draft", featured: false }) }).catch(() => null);
-  if (!postResponse?.ok) return json({ error: "L’article n’a pas pu être créé." }, 502);
-  const [post] = await postResponse.json() as { id: string }[];
-  const translationResponse = await db(auth.url, auth.service, "blog_post_translations", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ post_id: post.id, locale: "fr", title, slug, excerpt: typeof body.excerpt === "string" ? body.excerpt.slice(0, 500) : null, body: body.body, seo_title: typeof body.seoTitle === "string" ? body.seoTitle.slice(0, 180) : null, seo_description: typeof body.seoDescription === "string" ? body.seoDescription.slice(0, 320) : null }) }).catch(() => null);
-  if (!translationResponse?.ok) { await db(auth.url, auth.service, `blog_posts?id=eq.${post.id}`, { method: "DELETE" }).catch(() => null); return json({ error: "Le slug est peut-être déjà utilisé." }, 409); }
-  return json({ id: post.id }, 201);
-}
-export async function PATCH(request: Request) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) return json({ error: "Requête refusée." }, 403);
-  const auth = await authorize(request); if (!auth) return json({ error: "Session administrateur requise." }, 401);
-  const body = await request.json().catch(() => null) as Record<string, unknown> | null;
-  if (!body || typeof body.id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.id)) return json({ error: "Identifiant invalide." }, 400);
-  const title = typeof body.title === "string" ? body.title.trim() : "", slug = typeof body.slug === "string" ? body.slug.trim().toLowerCase() : "";
-  const text = typeof body.body === "string" ? body.body : "";
-  if (title.length < 2 || title.length > 180 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || text.trim().length < 10 || text.length > 50000) return json({ error: "Titre, slug ou contenu invalide." }, 400);
-  const status = body.status === "published" ? "published" : "draft";
-  const postResult = await db(auth.url, auth.service, `blog_posts?id=eq.${encodeURIComponent(body.id)}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ status, featured: body.featured === true, published_at: status === "published" ? new Date().toISOString() : null }) }).catch(() => null);
-  if (!postResult?.ok || !(await postResult.json().catch(() => []) as unknown[]).length) return json({ error: "Article introuvable." }, 404);
-  const translation = await db(auth.url, auth.service, `blog_post_translations?post_id=eq.${encodeURIComponent(body.id)}&locale=eq.fr`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ title, slug, body: text, excerpt: typeof body.excerpt === "string" ? body.excerpt.slice(0, 500) : null, seo_title: typeof body.seoTitle === "string" ? body.seoTitle.slice(0, 180) : null, seo_description: typeof body.seoDescription === "string" ? body.seoDescription.slice(0, 320) : null }) }).catch(() => null);
-  if (!translation?.ok || !(await translation.json().catch(() => []) as unknown[]).length) return json({ error: "L’article n’a pas pu être mis à jour." }, 409);
-  return json({ ok: true });
-}
+export const POST = (r: Request) => save(r, false);
+export const PATCH = (r: Request) => save(r, true);

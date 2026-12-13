@@ -1,322 +1,608 @@
 "use client";
+import { datetimeInput, datetimePayload } from "../lib/cms/dates";
 import { useEffect, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Icon } from "./ui/icon";
-import { MarkdownContent, safeContentUrl } from "./markdown-content";
+import { useRouter } from "next/navigation";
+import { MediaImageField } from "./media-image-field";
 import styles from "../features/catalog/catalog.module.css";
-type CatalogRecord = {
+type Translation = {
+  locale: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  description: string;
+  objectives: string;
+  problem_statement: string;
+  solution: string;
+  features: string[];
+  target_audience: string;
+  seo_title: string;
+  seo_description: string;
+};
+type Media = {
+  media_id: string;
+  media_role: string;
+  caption?: { fr?: string; en?: string };
+};
+type RecordItem = {
   id: string;
   item_type: string;
   status: string;
   visibility: string;
   featured: boolean;
-  translations: {
-    locale: string;
-    title: string;
-    slug: string;
-    excerpt: string | null;
-    description: string | null;
-  }[];
-  product?: {
+  progress_status: string;
+  start_date: string | null;
+  completion_date: string | null;
+  published_at: string | null;
+  translations: Translation[];
+  product: {
     product_type: string;
     availability: string;
     price_amount: number | null;
-    currency: string | null;
-    external_purchase_url: string | null;
+    currency: string;
+    external_purchase_url: string;
     store_key: string;
-    cover_image_url: string | null;
+    cover_image_url: string;
+    faq: { question: string; answer: string }[];
   }[];
+  media: Media[];
+  categories: { category_id: string }[];
+  technologies: { technology: { id: string; name: string } }[];
+  links: { label: string; url: string }[];
 };
 const root = "/bureau-prive-lsv-7c2a91e4f683b6d0";
+const blank = (locale: string): Translation => ({
+  locale,
+  title: "",
+  slug: "",
+  excerpt: "",
+  description: "",
+  objectives: "",
+  problem_statement: "",
+  solution: "",
+  features: [],
+  target_audience: "",
+  seo_title: "",
+  seo_description: "",
+});
 export function AdminCatalogEditor({ id }: { id?: string }) {
   const router = useRouter();
-  const [record, setRecord] = useState<CatalogRecord | null>(null),
+  const [record, setRecord] = useState<RecordItem | null>(null),
     [loading, setLoading] = useState(!!id),
     [error, setError] = useState(""),
+    [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
+    [mediaBusy, setMediaBusy] = useState(false),
     [type, setType] = useState("product"),
     [cover, setCover] = useState(""),
-    [description, setDescription] = useState(""),
-    [preview, setPreview] = useState(false);
+    [media, setMedia] = useState<Media[]>([]),
+    [locale, setLocale] = useState("fr"),
+    [translations, setTranslations] = useState<Translation[]>([blank("fr")]),
+    [faq, setFaq] = useState<{ question: string; answer: string }[]>([]),
+    [links, setLinks] = useState<{ label: string; url: string }[]>([]),
+    [categories, setCategories] = useState<
+      { id: string; translations: { locale: string; name: string }[] }[]
+    >([]),
+    [selected, setSelected] = useState<string[]>([]),
+    [library, setLibrary] = useState<
+      { id: string; fileName: string; mimeType: string; url: string }[]
+    >([]);
   useEffect(() => {
-    if (!id) return;
     let active = true;
-    void fetch(`/api/admin/catalog?id=${encodeURIComponent(id)}`, {
-      cache: "no-store",
-    })
-      .then(async (response) => {
-        if (response.status === 401) {
-          router.replace(`${root}/login`);
-          return;
-        }
-        const data = (await response.json()) as {
-          items?: CatalogRecord[];
-          error?: string;
-        };
-        if (!response.ok)
-          throw new Error(data.error || "Chargement impossible.");
-        const item = data.items?.find((entry) => entry.id === id);
-        if (!item) throw new Error("Fiche introuvable.");
-        if (active) {
-          setRecord(item);
-          setType(item.item_type);
-          setCover(item.product?.[0]?.cover_image_url || "");
-          setDescription(
-            item.translations.find((entry) => entry.locale === "fr")
-              ?.description || "",
-          );
-        }
-      })
-      .catch((reason) => {
-        if (active)
-          setError(
-            reason instanceof Error ? reason.message : "Chargement impossible.",
-          );
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    if (id)
+      void fetch(`/api/admin/catalog?id=${id}`, { cache: "no-store" })
+        .then(async (r) => {
+          const d = (await r.json()) as {
+            items: RecordItem[];
+            id: string;
+            error?: string;
+          };
+          if (!r.ok) throw new Error(d.error);
+          const item = d.items?.find((x: RecordItem) => x.id === id);
+          if (!item) throw new Error("Fiche introuvable.");
+          if (active) {
+            setRecord(item);
+            setType(item.item_type);
+            setCover(item.product?.[0]?.cover_image_url || "");
+            setTranslations(item.translations);
+            setFaq(item.product?.[0]?.faq || []);
+            setMedia(item.media || []);
+            setSelected(
+              item.categories?.map(
+                (x: { category_id: string }) => x.category_id,
+              ) || [],
+            );
+            setLinks(item.links || []);
+          }
+        })
+        .catch((e) => {
+          if (active) setError(e.message);
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    void fetch("/api/admin/workspace?resource=categories").then(async (r) => {
+      if (r.ok && active)
+        setCategories(
+          ((await r.json()) as { items: typeof categories }).items || [],
+        );
+    });
     return () => {
       active = false;
     };
-  }, [id, router]);
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  }, [id]);
+  function tUpdate(key: keyof Translation, value: string | string[]) {
+    setTranslations((current) => {
+      const existing =
+        current.find((t) => t.locale === locale) || blank(locale);
+      return [
+        ...current.filter((t) => t.locale !== locale),
+        { ...existing, [key]: value },
+      ];
+    });
+  }
+  async function assets() {
     setError("");
-    setBusy(true);
-    const values = Object.fromEntries(new FormData(event.currentTarget));
     try {
-      const response = await fetch("/api/admin/catalog", {
+      const r = await fetch("/api/admin/media");
+      const d = (await r.json()) as { items: typeof library; error?: string };
+      if (!r.ok) throw new Error(d.error);
+      setLibrary(d.items || []);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Médiathèque indisponible.");
+    }
+  }
+  async function attach(file?: File) {
+    if (!file) return;
+    setMediaBusy(true);
+    setError("");
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("altFr", file.name);
+      const r = await fetch("/api/admin/media", { method: "POST", body: form });
+      const d = (await r.json()) as { id: string; error?: string };
+      if (!r.ok || !d.id) throw new Error(d.error || "Import impossible.");
+      setMedia((old) => [
+        ...old,
+        {
+          media_id: d.id,
+          media_role: file.type.startsWith("video/")
+            ? "video"
+            : file.type.startsWith("audio/")
+              ? "audio"
+              : file.type === "application/pdf"
+                ? "document"
+                : "gallery",
+        },
+      ]);
+      setNotice("Média importé. Enregistrez la fiche pour l’associer.");
+      await assets();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Import impossible.");
+    } finally {
+      setMediaBusy(false);
+    }
+  }
+  async function save(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const values = Object.fromEntries(new FormData(e.currentTarget));
+    const version = translations.filter(
+      (t) => t.locale === "fr" || t.title.trim() || t.slug.trim(),
+    );
+    try {
+      const r = await fetch("/api/admin/catalog", {
         method: id ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...values,
+          publishedAt: datetimePayload(values.publishedAt),
           ...(id ? { id } : {}),
+          type,
+          translations: version,
           featured: values.featured === "on",
+          coverImageUrl: cover,
+          media,
+          categoryIds: selected,
+          technologies: String(values.technologies || "")
+            .split("\n")
+            .filter(Boolean),
+          faq,
+          links,
         }),
       });
-      if (response.status === 401) {
-        router.replace(`${root}/login`);
-        return;
+      const d = (await r.json()) as { id: string; error?: string };
+      if (!r.ok) throw new Error(d.error || "Enregistrement impossible.");
+      if (!id) {
+        router.push(`${root}/catalog/${d.id}`);
+      } else {
+        setNotice(
+          "Fiche enregistrée. Les contenus publiés sont visibles après rechargement du site.",
+        );
+        router.refresh();
       }
-      const data = (await response.json()) as { id?: string; error?: string };
-      if (!response.ok || (!id && !data.id))
-        throw new Error(data.error || "Enregistrement impossible.");
-      router.push(id ? `${root}/catalog` : `${root}/catalog/${data.id}`);
-    } catch (reason) {
-      setError(
-        reason instanceof Error ? reason.message : "Enregistrement impossible.",
-      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Enregistrement impossible.");
     } finally {
       setBusy(false);
     }
   }
+  const t = translations.find((x) => x.locale === locale) || blank(locale),
+    product = record?.product?.[0];
   if (loading)
     return (
       <main className={styles.page}>
-        <p className="admin-loading" role="status">
+        <p role="status" className="admin-loading">
           Chargement de la fiche…
         </p>
       </main>
     );
-  const translation = record?.translations.find(
-      (entry) => entry.locale === "fr",
-    ),
-    product = record?.product?.[0];
-  if (id && (!record || !translation))
+  if (id && !record)
     return (
       <main className={styles.page}>
-        <section className={styles.intro}>
-          <h1>Fiche indisponible</h1>
-        </section>
-        <p role="alert">
-          {error || "La traduction française est introuvable."}
-        </p>
-        <Link className="admin-secondary" href={`${root}/catalog`}>
-          Retour au catalogue
-        </Link>
+        <h1>Fiche indisponible</h1>
+        <p role="alert">{error}</p>
+        <Link href={`${root}/catalog`}>Retour au catalogue</Link>
       </main>
     );
   return (
-    <main className={`${styles.page} catalog-editor-page`}>
+    <main className={`${styles.page} catalog-editor-page cms-admin-page`}>
       <section className={styles.intro}>
-        <p className={styles.eyebrow}>
-          CATALOGUE / {id ? "ÉDITION" : "NOUVEAU CONTENU"}
-        </p>
-        <h1>{id ? "Modifier la fiche" : "Créer un nouveau contenu"}</h1>
+        <h1>{id ? "Modifier la fiche" : "Créer un contenu"}</h1>
         <p>
-          Présentez vos projets et vos produits avec le même soin que leur
-          conception.
+          Du catalogue à la page publique : informations, médias et publication
+          au même endroit.
         </p>
       </section>
+      {error && (
+        <p role="alert" className="contact-notice contact-notice--error">
+          {error}
+        </p>
+      )}
+      {notice && (
+        <p role="status" className="contact-notice contact-notice--success">
+          {notice}
+        </p>
+      )}
       <form className="admin-form-layout" onSubmit={save}>
-        <section className="admin-panel admin-editor-panel">
-          <div className="editor-section-label">
-            <span>Informations générales</span>
-            <small>FR / FRANÇAIS</small>
+        <fieldset
+          disabled={busy || mediaBusy}
+          className="admin-panel admin-editor-panel"
+        >
+          <div className="cms-language-tabs">
+            {["fr", "en"].map((l) => (
+              <button
+                key={l}
+                type="button"
+                aria-pressed={locale === l}
+                onClick={() => setLocale(l)}
+              >
+                {l === "fr" ? "Français" : "English"}
+              </button>
+            ))}
           </div>
-          <label className="admin-field admin-field--title">
-            Titre
-            <input
-              name="title"
-              required
-              minLength={2}
-              maxLength={180}
-              placeholder="Saisir le titre du contenu…"
-              defaultValue={translation?.title}
-            />
-          </label>
-          <label className="admin-field">
-            Slug
-            <input
-              name="slug"
-              required
-              pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-              maxLength={180}
-              placeholder="titre-du-contenu"
-              defaultValue={translation?.slug}
-            />
-          </label>
-          <label className="admin-field">
-            Extrait
-            <textarea
-              name="excerpt"
-              maxLength={500}
-              rows={3}
-              defaultValue={translation?.excerpt || ""}
-            />
-          </label>
-          <label className="admin-field">
-            Description
-            <textarea
-              name="description"
-              maxLength={20000}
-              rows={13}
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              placeholder="Racontez le projet, sa démarche et ce qui le rend unique."
-            />
-          </label>
-          <button
-            className="admin-secondary"
-            type="button"
-            aria-expanded={preview}
-            onClick={() => setPreview(!preview)}
-          >
-            Aperçu de la description
-          </button>
-          {preview && (
-            <div className="editorial-body-preview">
-              <MarkdownContent text={description} />
-            </div>
+          {locale === "en" && (
+            <p>
+              La version anglaise est facultative. Renseignez titre et slug pour
+              la publier.
+            </p>
           )}
-        </section>
-        <aside className="editor-sidebar">
-          <section className="admin-panel admin-publish-panel">
-            <h2>Publication</h2>
-            {id ? (
-              <>
-                <label className="admin-field">
-                  Statut
-                  <select
-                    name="status"
-                    defaultValue={
-                      record?.status === "published" ? "published" : "draft"
-                    }
-                  >
-                    <option value="draft">Brouillon</option>
-                    <option value="published">Publié</option>
-                  </select>
-                </label>
-                <label className="admin-field">
-                  Visibilité
-                  <select
-                    name="visibility"
-                    defaultValue={
-                      record?.visibility === "public" ? "public" : "private"
-                    }
-                  >
-                    <option value="private">Privée</option>
-                    <option value="public">Publique</option>
-                  </select>
-                </label>
-                <label className="contact-consent">
-                  <input
-                    type="checkbox"
-                    name="featured"
-                    defaultChecked={record?.featured}
-                  />
-                  Mettre à la une
-                </label>
-              </>
-            ) : (
-              <p>
-                Le contenu sera créé en brouillon privé. Sa publication se fera
-                après relecture.
-              </p>
-            )}
-            <button className="contact-submit" disabled={busy}>
-              {busy
-                ? "Enregistrement…"
-                : id
-                  ? "Enregistrer les modifications"
-                  : "Créer le brouillon"}
+          {[
+            { key: "title", label: "Titre", max: 180 },
+            { key: "slug", label: "Slug", max: 180 },
+            { key: "excerpt", label: "Résumé", max: 500 },
+            { key: "description", label: "Description", max: 20000 },
+            {
+              key: "problem_statement",
+              label: "Contexte et problématique",
+              max: 20000,
+            },
+            { key: "objectives", label: "Objectifs", max: 20000 },
+            { key: "solution", label: "Solution", max: 20000 },
+            { key: "target_audience", label: "Public concerné", max: 20000 },
+            { key: "seo_title", label: "Titre SEO", max: 180 },
+            { key: "seo_description", label: "Description SEO", max: 320 },
+          ].map((f) => (
+            <label
+              className={`admin-field ${f.key === "title" ? "admin-field--title" : ""}`}
+              key={f.key}
+            >
+              {f.label}
+              {["title", "slug", "seo_title"].includes(f.key) ? (
+                <input
+                  value={String(t[f.key as keyof Translation] || "")}
+                  maxLength={f.max}
+                  required={
+                    locale === "fr" && ["title", "slug"].includes(f.key)
+                  }
+                  pattern={
+                    f.key === "slug" ? "[a-z0-9]+(?:-[a-z0-9]+)*" : undefined
+                  }
+                  onChange={(e) =>
+                    tUpdate(f.key as keyof Translation, e.target.value)
+                  }
+                />
+              ) : (
+                <textarea
+                  rows={f.key === "description" ? 8 : 3}
+                  value={String(t[f.key as keyof Translation] || "")}
+                  maxLength={f.max}
+                  onChange={(e) =>
+                    tUpdate(f.key as keyof Translation, e.target.value)
+                  }
+                />
+              )}
+            </label>
+          ))}
+          <label className="admin-field">
+            Fonctionnalités / points forts (une ligne par élément)
+            <textarea
+              rows={4}
+              value={(t.features || []).join("\n")}
+              onChange={(e) => tUpdate("features", e.target.value.split("\n"))}
+            />
+          </label>
+          <section className="cms-nested-section">
+            <h2>Galerie et documents</h2>
+            <p>
+              Importez des images, vidéos, sons ou PDF puis choisissez leur
+              rôle. La couverture du projet se choisit ici.
+            </p>
+            <input
+              type="file"
+              aria-label="Importer dans la galerie"
+              accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,audio/mpeg,audio/ogg,audio/wav,application/pdf"
+              onChange={(e) => void attach(e.target.files?.[0])}
+            />
+            <button
+              className="admin-secondary"
+              type="button"
+              onClick={() => void assets()}
+            >
+              Choisir dans la médiathèque
             </button>
-            <Link href={`${root}/catalog`} className="editor-back">
-              Annuler
-            </Link>
+            {library.length > 0 && (
+              <select
+                aria-label="Ajouter un média existant"
+                value=""
+                onChange={(e) => {
+                  if (
+                    e.target.value &&
+                    !media.some((m) => m.media_id === e.target.value)
+                  )
+                    setMedia([
+                      ...media,
+                      { media_id: e.target.value, media_role: "gallery" },
+                    ]);
+                }}
+              >
+                <option value="">Sélectionner un fichier…</option>
+                {library.map((a) => (
+                  <option value={a.id} key={a.id}>
+                    {a.fileName}
+                  </option>
+                ))}
+              </select>
+            )}
+            {media.map((m, i) => (
+              <div className="cms-media-row" key={m.media_id + "-" + i}>
+                <span>
+                  {library.find((a) => a.id === m.media_id)?.fileName ||
+                    `Média ${i + 1}`}
+                </span>
+                <select
+                  aria-label={`Rôle du média ${i + 1}`}
+                  value={m.media_role}
+                  onChange={(e) =>
+                    setMedia(
+                      media.map((x, j) =>
+                        j === i ? { ...x, media_role: e.target.value } : x,
+                      ),
+                    )
+                  }
+                >
+                  {["cover", "gallery", "video", "audio", "document"].map(
+                    (role) => (
+                      <option key={role}>{role}</option>
+                    ),
+                  )}
+                </select>
+                <button
+                  className="admin-secondary"
+                  type="button"
+                  onClick={() => setMedia(media.filter((_, j) => j !== i))}
+                >
+                  Retirer
+                </button>
+              </div>
+            ))}
           </section>
-          <section className="admin-panel">
-            <h2>Type de contenu</h2>
+          <section className="cms-nested-section">
+            <h2>Liens du projet</h2>
+            {links.map((link, i) => (
+              <div className="cms-item-editor" key={i}>
+                <label className="admin-field">
+                  Libellé
+                  <input
+                    value={link.label}
+                    onChange={(e) =>
+                      setLinks(
+                        links.map((x, j) =>
+                          i === j ? { ...x, label: e.target.value } : x,
+                        ),
+                      )
+                    }
+                  />
+                </label>
+                <label className="admin-field">
+                  URL HTTPS
+                  <input
+                    value={link.url}
+                    onChange={(e) =>
+                      setLinks(
+                        links.map((x, j) =>
+                          i === j ? { ...x, url: e.target.value } : x,
+                        ),
+                      )
+                    }
+                  />
+                </label>
+                <button
+                  className="admin-secondary"
+                  type="button"
+                  onClick={() => setLinks(links.filter((_, j) => j !== i))}
+                >
+                  Retirer ce lien
+                </button>
+              </div>
+            ))}
+            <button
+              className="admin-secondary"
+              type="button"
+              onClick={() => setLinks([...links, { label: "", url: "" }])}
+            >
+              Ajouter un lien
+            </button>
+          </section>
+          {type === "product" && (
+            <section className="cms-nested-section">
+              <h2>Questions fréquentes du produit</h2>
+              {faq.map((q, i) => (
+                <div className="cms-item-editor" key={i}>
+                  <label className="admin-field">
+                    Question
+                    <input
+                      value={q.question}
+                      onChange={(e) =>
+                        setFaq(
+                          faq.map((x, j) =>
+                            j === i ? { ...x, question: e.target.value } : x,
+                          ),
+                        )
+                      }
+                    />
+                  </label>
+                  <label className="admin-field">
+                    Réponse
+                    <textarea
+                      value={q.answer}
+                      onChange={(e) =>
+                        setFaq(
+                          faq.map((x, j) =>
+                            j === i ? { ...x, answer: e.target.value } : x,
+                          ),
+                        )
+                      }
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="admin-secondary"
+                    onClick={() => setFaq(faq.filter((_, j) => i !== j))}
+                  >
+                    Retirer la question
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                className="admin-secondary"
+                onClick={() => setFaq([...faq, { question: "", answer: "" }])}
+              >
+                Ajouter une question
+              </button>
+            </section>
+          )}
+        </fieldset>
+        <aside className="editor-sidebar">
+          <fieldset disabled={busy || mediaBusy} className="admin-panel">
+            <h2>Publication</h2>
             <label className="admin-field">
               Type
               <select
                 name="type"
                 value={type}
                 disabled={!!id}
-                onChange={(event) => setType(event.target.value)}
+                onChange={(e) => setType(e.target.value)}
               >
-                <option value="product">Produit numérique</option>
+                <option value="product">Produit / ebook</option>
                 <option value="project">Projet</option>
-                <option value="creative">Création</option>
+                <option value="creative">Création du studio</option>
                 <option value="experiment">Expérimentation</option>
               </select>
             </label>
-            {id && (
-              <p className="admin-data-note">
-                Le type ne change pas après création.
-              </p>
-            )}
-          </section>
-          {type === "product" && (
-            <>
-              <section className="admin-panel catalog-cover-panel">
-                <h2>Image à la une</h2>
-                <div>
-                  {safeContentUrl(cover) ? (
-                    <img
-                      src={safeContentUrl(cover)!}
-                      alt="Aperçu de la couverture"
-                    />
-                  ) : (
-                    <Icon name="image" width="42" height="42" />
-                  )}
-                </div>
-                <label className="admin-field">
-                  URL HTTPS de la couverture
-                  <input
-                    name="coverImageUrl"
-                    type="url"
-                    pattern="https://.*"
-                    value={cover}
-                    onChange={(event) => setCover(event.target.value)}
-                    placeholder="https://…"
-                  />
-                </label>
-              </section>
-              <section className="admin-panel">
-                <h2>Boutique &amp; produit</h2>
+            <label className="admin-field">
+              Statut
+              <select name="status" defaultValue={record?.status || "draft"}>
+                <option value="draft">Brouillon</option>
+                <option value="published">Publié</option>
+                <option value="scheduled">Programmé</option>
+                <option value="archived">Archivé</option>
+              </select>
+            </label>
+            <label className="admin-field">
+              Date de programmation
+              <input
+                type="datetime-local"
+                name="publishedAt"
+                defaultValue={
+                  record?.status === "scheduled" && record.published_at
+                    ? datetimeInput(record.published_at)
+                    : ""
+                }
+              />
+            </label>
+            <label className="admin-field">
+              Visibilité
+              <select
+                name="visibility"
+                defaultValue={record?.visibility || "private"}
+              >
+                <option value="private">Privée</option>
+                <option value="public">Publique</option>
+                <option value="unlisted">Non répertoriée</option>
+              </select>
+            </label>
+            <label className="contact-consent">
+              <input
+                name="featured"
+                type="checkbox"
+                defaultChecked={record?.featured}
+              />
+              Afficher à la une
+            </label>
+            <button className="contact-submit" disabled={busy || mediaBusy}>
+              {busy
+                ? "Enregistrement…"
+                : id
+                  ? "Enregistrer les modifications"
+                  : "Créer la fiche"}
+            </button>
+            <Link className="editor-back" href={`${root}/catalog`}>
+              Retour au catalogue
+            </Link>
+          </fieldset>
+          <fieldset disabled={busy || mediaBusy} className="admin-panel">
+            <MediaImageField
+              label="Image de couverture"
+              value={cover}
+              onBusy={setMediaBusy}
+              onChange={(value, assetId) => {
+                setCover(value);
+                if (assetId)
+                  setMedia((old) => [
+                    ...old.filter(
+                      (m) => m.media_role !== "cover" && m.media_id !== assetId,
+                    ),
+                    { media_id: assetId, media_role: "cover" },
+                  ]);
+              }}
+            />
+            {type === "product" && (
+              <>
                 <label className="admin-field">
                   Boutique
                   <select
@@ -331,68 +617,126 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
                   Type de produit
                   <input
                     name="productType"
-                    maxLength={80}
-                    defaultValue={product?.product_type || "digital"}
+                    defaultValue={product?.product_type || "ebook"}
                   />
                 </label>
                 <label className="admin-field">
                   Lien d’achat HTTPS
                   <input
                     name="purchaseUrl"
-                    type="url"
-                    pattern="https://.*"
-                    placeholder="https://…"
                     defaultValue={product?.external_purchase_url || ""}
                   />
                 </label>
-                {id && (
-                  <>
-                    <label className="admin-field">
-                      Disponibilité
-                      <select
-                        name="availability"
-                        defaultValue={product?.availability || "unavailable"}
-                      >
-                        <option value="available">Disponible</option>
-                        <option value="coming_soon">Bientôt disponible</option>
-                        <option value="unavailable">Indisponible</option>
-                        <option value="discontinued">Retiré</option>
-                      </select>
-                    </label>
-                    <div className="catalog-price-fields">
-                      <label className="admin-field">
-                        Prix
-                        <input
-                          name="priceAmount"
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          defaultValue={product?.price_amount ?? ""}
-                        />
-                      </label>
-                      <label className="admin-field">
-                        Devise
-                        <select
-                          name="currency"
-                          defaultValue={product?.currency || "XOF"}
-                        >
-                          <option value="XOF">XOF</option>
-                          <option value="EUR">EUR</option>
-                          <option value="USD">USD</option>
-                        </select>
-                      </label>
-                    </div>
-                  </>
-                )}
-              </section>
-            </>
-          )}
+                <label className="admin-field">
+                  Disponibilité
+                  <select
+                    name="availability"
+                    defaultValue={product?.availability || "available"}
+                  >
+                    {[
+                      "available",
+                      "coming_soon",
+                      "unavailable",
+                      "discontinued",
+                    ].map((v) => (
+                      <option key={v}>{v}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="admin-field">
+                  Prix
+                  <input
+                    type="number"
+                    min="0"
+                    step=".01"
+                    name="priceAmount"
+                    defaultValue={product?.price_amount ?? ""}
+                  />
+                </label>
+                <label className="admin-field">
+                  Devise
+                  <select
+                    name="currency"
+                    defaultValue={product?.currency || "XOF"}
+                  >
+                    {["XOF", "EUR", "USD"].map((v) => (
+                      <option key={v}>{v}</option>
+                    ))}
+                  </select>
+                </label>
+              </>
+            )}
+          </fieldset>
+          <fieldset disabled={busy || mediaBusy} className="admin-panel">
+            <h2>Classement et réalisation</h2>
+            <label className="admin-field">
+              Avancement
+              <select
+                name="progressStatus"
+                defaultValue={record?.progress_status || "unspecified"}
+              >
+                {[
+                  "unspecified",
+                  "planned",
+                  "in_progress",
+                  "paused",
+                  "completed",
+                ].map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+            </label>
+            <label className="admin-field">
+              Début
+              <input
+                type="date"
+                name="startDate"
+                defaultValue={record?.start_date || ""}
+              />
+            </label>
+            <label className="admin-field">
+              Livraison
+              <input
+                type="date"
+                name="completionDate"
+                defaultValue={record?.completion_date || ""}
+              />
+            </label>
+            <label className="admin-field">
+              Technologies (une par ligne)
+              <textarea
+                rows={4}
+                name="technologies"
+                defaultValue={
+                  record?.technologies
+                    ?.map((x) => x.technology.name)
+                    .join("\n") || ""
+                }
+              />
+            </label>
+            <h3>Catégories</h3>
+            {categories.map((c) => (
+              <label className="contact-consent" key={c.id}>
+                <input
+                  type="checkbox"
+                  checked={selected.includes(c.id)}
+                  onChange={(e) =>
+                    setSelected(
+                      e.target.checked
+                        ? [...selected, c.id]
+                        : selected.filter((x) => x !== c.id),
+                    )
+                  }
+                />
+                {c.translations.find((t) => t.locale === "fr")?.name ||
+                  "Catégorie"}
+              </label>
+            ))}
+            <Link className="editor-back" href={`${root}/categories`}>
+              Gérer les catégories ↗
+            </Link>
+          </fieldset>
         </aside>
-        {error && (
-          <p className="contact-notice contact-notice--error" role="alert">
-            {error}
-          </p>
-        )}
       </form>
     </main>
   );

@@ -1,3 +1,16 @@
+import {
+  ManagedLink,
+  ManagedAnchor,
+} from "../../components/managed-page-content";
+import {
+  ManagedText,
+  ManagedImage,
+} from "../../components/managed-page-content";
+import {
+  ManagedPageContent,
+  PageTitle,
+  PageIntro,
+} from "../../components/managed-page-content";
 import Link from "next/link";
 import { getPublicPage } from "../../features/content/repository";
 
@@ -26,35 +39,60 @@ export default async function AboutPage() {
   return (
     <main className="lux-about">
       <section className="lux-about__hero">
-        <img src="/images/studio-interior.jpg" alt="" />
+        <ManagedImage
+          src="/images/studio-interior.jpg"
+          alt=""
+          pageKey="about"
+          locale="fr"
+          field="image-1"
+        />
         <div>
-          <p className="lux-eyebrow">UNE MAISON POUR LES IDÉES</p>
-          <h1>{page?.title ?? "Notre vision."}</h1>
+          <h1>
+            <PageTitle pageKey="about" locale="fr">
+              {page?.title ?? "Notre vision."}
+            </PageTitle>
+          </h1>
+          <p>
+            <PageIntro pageKey="about" locale="fr">
+              {null}
+            </PageIntro>
+          </p>
         </div>
         <a href="#notre-mission" aria-label="Découvrir notre mission">
           ↓
         </a>
       </section>
+      <ManagedPageContent pageKey="about" locale="fr" />
       <section className="lux-about__mission" id="notre-mission">
         <article>
-          <p className="lux-eyebrow">01 / CE QUI NOUS ANIME</p>
-          <h2>Notre mission</h2>
+          <h2>
+            <ManagedText pageKey="about" locale="fr" field="text-2">
+              Notre mission
+            </ManagedText>
+          </h2>
           <p>
-            Donner vie aux idées en réunissant création, design et technologie.
-            Nous imaginons des expériences numériques utiles, cohérentes et
-            mémorables.
+            <ManagedText pageKey="about" locale="fr" field="text-3">
+              Donner vie aux idées en réunissant création, design et
+              technologie. Nous imaginons des expériences numériques utiles,
+              cohérentes et mémorables.
+            </ManagedText>
           </p>
         </article>
         <span className="lux-ornament" aria-hidden="true">
           ◇
         </span>
         <article>
-          <p className="lux-eyebrow">02 / CE QUI NOUS GUIDE</p>
-          <h2>L’aspiration</h2>
+          <h2>
+            <ManagedText pageKey="about" locale="fr" field="text-4">
+              L’aspiration
+            </ManagedText>
+          </h2>
           <p>
-            Un studio indépendant où chaque projet se construit avec intention.
-            Comprendre votre vision et lui donner une forme singulière, sans
-            compromis sur le détail.
+            <ManagedText pageKey="about" locale="fr" field="text-5">
+              Un studio indépendant où chaque projet se construit avec
+              intention. Comprendre votre vision et lui donner une forme
+              singulière, sans compromis sur le détail.
+            </ManagedText>
           </p>
         </article>
       </section>
@@ -73,29 +111,49 @@ export default async function AboutPage() {
         </section>
       )}
       <section className="lux-values">
-        <p className="lux-eyebrow">NOTRE SOCLE COMMUN</p>
-        <h2>Nos valeurs</h2>
+        <h2>
+          <ManagedText pageKey="about" locale="fr" field="text-6">
+            Nos valeurs
+          </ManagedText>
+        </h2>
         <div>
           {values.map((value, index) => (
             <article key={value.title}>
               <b>0{index + 1}</b>
-              <h3>{value.title}</h3>
+              <h3>
+                <ManagedText pageKey="about" field={`value-title-${index}`}>
+                  {value.title}
+                </ManagedText>
+              </h3>
               <span aria-hidden="true">── ◇ ──</span>
-              <p>{value.body}</p>
+              <p>
+                <ManagedText pageKey="about" field={`value-body-${index}`}>
+                  {value.body}
+                </ManagedText>
+              </p>
             </article>
           ))}
         </div>
       </section>
       <section className="lux-about__cta">
-        <p className="lux-eyebrow">UNE VISION À PARTAGER</p>
         <h2>
-          Votre prochaine histoire
-          <br />
-          s’écrit ici.
+          <ManagedText pageKey="about" locale="fr" field="text-7">
+            Votre prochaine histoire
+            <br />
+            s’écrit ici.
+          </ManagedText>
         </h2>
-        <Link className="lux-button" href="/contact">
-          Rencontrons-nous ↗
-        </Link>
+        <ManagedLink
+          className="lux-button"
+          href="/contact"
+          pageKey="about"
+          locale="fr"
+          field="link-1"
+        >
+          <ManagedText pageKey="about" locale="fr" field="text-8">
+            Rencontrons-nous ↗
+          </ManagedText>
+        </ManagedLink>
       </section>
     </main>
   );

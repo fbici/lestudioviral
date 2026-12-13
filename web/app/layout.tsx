@@ -1,3 +1,4 @@
+import { getSitePage } from "../features/site-content/repository";
 import type { Metadata } from "next";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
@@ -32,19 +33,24 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const identity = await getBrandIdentity();
+  const [identity, fr, en] = await Promise.all([
+    getBrandIdentity(),
+    getSitePage("global", "fr"),
+    getSitePage("global", "en"),
+  ]);
+  const content = { fr: fr.elements || {}, en: en.elements || {} };
   return (
     <html lang="fr">
       <body>
         <a className="skip-link" href="#site-content">
           Aller au contenu
         </a>
-        <SiteHeader identity={identity} />
+        <SiteHeader identity={identity} content={content} />
         <div id="site-content" tabIndex={-1}>
           {children}
         </div>
         <SiteWatermark identity={identity} />
-        <SiteFooter identity={identity} />
+        <SiteFooter identity={identity} content={content} />
       </body>
     </html>
   );

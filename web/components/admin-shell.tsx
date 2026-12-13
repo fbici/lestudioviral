@@ -11,6 +11,8 @@ const items: { href: string; label: string; icon: IconName }[] = [
   { href: `${root}/catalog`, label: "Projets & produits", icon: "folder" },
   { href: `${root}/categories`, label: "Catégories", icon: "layers" },
   { href: `${root}/blog`, label: "Journal", icon: "book" },
+  { href: `${root}/site-content`, label: "Contenus du site", icon: "edit" },
+  { href: `${root}/services`, label: "Expertises", icon: "layers" },
   { href: `${root}/pages`, label: "Pages CMS", icon: "file" },
   { href: `${root}/testimonials`, label: "Témoignages", icon: "quote" },
   { href: `${root}/media`, label: "Médiathèque", icon: "image" },
@@ -26,7 +28,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [logoutError, setLogoutError] = useState("");
   const [busy, setBusy] = useState(false);
-  const current = items.find((item) => item.href === pathname || (item.href !== root && pathname.startsWith(item.href)));
+  const current = items.find(
+    (item) =>
+      item.href === pathname ||
+      (item.href !== root && pathname.startsWith(item.href)),
+  );
 
   async function logout() {
     setBusy(true);
@@ -37,7 +43,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       router.replace(`${root}/login`);
       router.refresh();
     } catch (error) {
-      setLogoutError(error instanceof Error ? error.message : "Déconnexion impossible.");
+      setLogoutError(
+        error instanceof Error ? error.message : "Déconnexion impossible.",
+      );
     } finally {
       setBusy(false);
     }
@@ -47,15 +55,51 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className="admin-application">
       <div className="admin-shell">
         <aside className="admin-sidebar">
-          <Link className="admin-sidebar__brand" href={root}><img src="/brand/lsv-crest.jpg" alt="" /><span>LSV <small>STUDIO</small></span></Link>
+          <Link className="admin-sidebar__brand" href={root}>
+            <img src="/brand/lsv-crest.jpg" alt="" />
+            <span>
+              LSV <small>STUDIO</small>
+            </span>
+          </Link>
           <nav aria-label="Navigation de l’administration">
-            {items.map((item) => <Link href={item.href} key={item.href} aria-current={current?.href === item.href ? "page" : undefined}><Icon name={item.icon} width="17" height="17" /><span>{item.label}</span></Link>)}
+            {items.map((item) => (
+              <Link
+                href={item.href}
+                key={item.href}
+                aria-current={current?.href === item.href ? "page" : undefined}
+              >
+                <Icon name={item.icon} width="17" height="17" />
+                <span>{item.label}</span>
+              </Link>
+            ))}
           </nav>
-          {logoutError && <p className="contact-notice contact-notice--error" role="alert">{logoutError}</p>}
-          <button className="admin-sidebar__logout" type="button" onClick={() => void logout()} disabled={busy}><Icon name="arrow" width="17" height="17" /><span>{busy ? "Déconnexion…" : "Déconnexion"}</span></button>
+          {logoutError && (
+            <p className="contact-notice contact-notice--error" role="alert">
+              {logoutError}
+            </p>
+          )}
+          <button
+            className="admin-sidebar__logout"
+            type="button"
+            onClick={() => void logout()}
+            disabled={busy}
+          >
+            <Icon name="arrow" width="17" height="17" />
+            <span>{busy ? "Déconnexion…" : "Déconnexion"}</span>
+          </button>
         </aside>
         <div className="admin-main">
-          <header className="admin-topbar"><span className="admin-topbar__crumb">Administration <i>/</i> {current?.label ?? "Espace privé"}</span><div className="admin-topbar__actions"><span className="admin-topbar__status"><i aria-hidden="true" /> Espace privé</span><Link href="/">Voir le site ↗</Link></div></header>
+          <header className="admin-topbar">
+            <span className="admin-topbar__crumb">
+              Administration <i>/</i> {current?.label ?? "Espace privé"}
+            </span>
+            <div className="admin-topbar__actions">
+              <span className="admin-topbar__status">
+                <i aria-hidden="true" /> Espace privé
+              </span>
+              <Link href="/">Voir le site ↗</Link>
+            </div>
+          </header>
           <section className="admin-content">{children}</section>
         </div>
       </div>

@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "./ui/icon";
 import { MarkdownContent } from "./markdown-content";
 const commands = [
@@ -16,16 +16,21 @@ export function EditorialBodyEditor({
   name = "body",
   maxLength = 50000,
   required = true,
+  onChangeValue,
 }: {
   defaultValue?: string;
   name?: string;
   maxLength?: number;
   required?: boolean;
+  onChangeValue?: (value: string) => void;
 }) {
   const [value, setValue] = useState(defaultValue),
     [preview, setPreview] = useState(false),
     [uploading, setUploading] = useState(false),
     [error, setError] = useState("");
+  useEffect(() => {
+    onChangeValue?.(value);
+  }, [value]);
   const area = useRef<HTMLTextAreaElement>(null),
     file = useRef<HTMLInputElement>(null);
   function insert(before: string, after = "", placeholder = "Votre texte") {

@@ -1,3 +1,5 @@
+import { AdminSitePages } from "../../components/admin-site-pages";
+import { AdminServices } from "../../components/admin-services";
 // Isolated UI fixtures only. Not a production route; does not bypass server auth.
 import { Fragment, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -24,6 +26,8 @@ import { AdminCatalogEditor } from "../../components/admin-catalog-editor";
 import { detailFixtures } from "./detail-fixtures";
 const pages: Record<string, React.ReactNode> = {
   ...detailFixtures,
+  "site-content": <AdminSitePages />,
+  services: <AdminServices />,
   "": <Dashboard />,
   blog: <Blog />,
   messages: <Messages />,

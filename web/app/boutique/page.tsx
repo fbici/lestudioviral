@@ -1,3 +1,17 @@
+import { getSitePage } from "../../features/site-content/repository";
+import {
+  ManagedLink,
+  ManagedAnchor,
+} from "../../components/managed-page-content";
+import {
+  ManagedText,
+  ManagedImage,
+} from "../../components/managed-page-content";
+import {
+  ManagedPageContent,
+  PageTitle,
+  PageIntro,
+} from "../../components/managed-page-content";
 import Link from "next/link";
 import styles from "../../features/catalog/catalog.module.css";
 
@@ -28,40 +42,73 @@ const shops = [
   },
 ];
 
-export default function ShopPage() {
+export default async function ShopPage() {
+  const settings = await getSitePage("shop", "fr");
+  const managedShops = shops.map((shop, index) => ({
+    ...shop,
+    ...Object.fromEntries(
+      ["name", "description", "url"].map((key) => [
+        key,
+        settings.elements?.[`store-${index}-${key}`] ||
+          shop[key as keyof typeof shop],
+      ]),
+    ),
+  }));
   return (
     <main className={`${styles.page} creator-shops-page`}>
       <header className={styles.header}>
-        <Link className={styles.brand} href="/">
-          LE STUDIO VIRAL
-        </Link>
-        <Link className={styles.back} href="/">
-          ← Accueil
-        </Link>
+        <ManagedLink
+          className={styles.brand}
+          href="/"
+          pageKey="shop"
+          locale="fr"
+          field="link-1"
+        >
+          <ManagedText pageKey="shop" locale="fr" field="text-1">
+            LE STUDIO VIRAL
+          </ManagedText>
+        </ManagedLink>
+        <ManagedLink
+          className={styles.back}
+          href="/"
+          pageKey="shop"
+          locale="fr"
+          field="link-2"
+        >
+          <ManagedText pageKey="shop" locale="fr" field="text-2">
+            ← Accueil
+          </ManagedText>
+        </ManagedLink>
       </header>
       <section className={`${styles.intro} product-intro`}>
-        <p className={styles.eyebrow}>LA SÉLECTION DU STUDIO</p>
-        <h1>La Boutique</h1>
-        <p>Deux écosystèmes exclusifs conçus pour accélérer votre évolution.</p>
+        <h1>
+          <PageTitle pageKey="shop" locale="fr">
+            La Boutique
+          </PageTitle>
+        </h1>
+        <p>
+          <PageIntro pageKey="shop" locale="fr">
+            Deux écosystèmes exclusifs conçus pour accélérer votre évolution.
+          </PageIntro>
+        </p>
       </section>
       <section
         className={`${styles.shopGrid} creator-shop-grid`}
         aria-label="Boutiques Chariow"
       >
-        {shops.map((shop) => (
+        {managedShops.map((shop) => (
           <article
             className={`${styles.shopCard} creator-shop-card creator-shop-card--feature`}
             key={shop.number}
             data-shop={shop.number}
           >
-            <p className={styles.eyebrow}>BOUTIQUE · {shop.number}</p>
             <span
               className="creator-shop-card__seal creator-shop-card__art creator-shop-card__art-image creator-shop-card__art-mockup"
               aria-hidden="true"
             >
               {shop.mark}
             </span>
-            <p className="creator-shop-card__label">{shop.label}</p>
+
             <h2>{shop.name}</h2>
             <p>{shop.description}</p>
             <Link
@@ -76,7 +123,9 @@ export default function ShopPage() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Ouvrir la boutique Chariow ↗
+              <ManagedText pageKey="shop" locale="fr" field="text-3">
+                Ouvrir la boutique Chariow ↗
+              </ManagedText>
             </a>
             <span className="creator-shop-card__host">
               BOUTIQUE OFFICIELLE · CHARIOW
@@ -85,16 +134,30 @@ export default function ShopPage() {
         ))}
       </section>
       <aside className={styles.shopCommunity}>
-        <h2>Suivre les nouvelles du studio</h2>
-        <p>Le canal officiel de la communauté est sur WhatsApp.</p>
-        <a
+        <h2>
+          <ManagedText pageKey="shop" locale="fr" field="text-4">
+            Suivre les nouvelles du studio
+          </ManagedText>
+        </h2>
+        <p>
+          <ManagedText pageKey="shop" locale="fr" field="text-5">
+            Le canal officiel de la communauté est sur WhatsApp.
+          </ManagedText>
+        </p>
+        <ManagedAnchor
           href="https://whatsapp.com/channel/0029Vb6JfD1KwqSN8kqw8F1f"
           target="_blank"
           rel="noopener noreferrer"
+          pageKey="shop"
+          locale="fr"
+          field="link-3"
         >
-          Rejoindre le canal WhatsApp ↗
-        </a>
+          <ManagedText pageKey="shop" locale="fr" field="text-6">
+            Rejoindre le canal WhatsApp ↗
+          </ManagedText>
+        </ManagedAnchor>
       </aside>
+      <ManagedPageContent pageKey="shop" locale="fr" />
     </main>
   );
 }

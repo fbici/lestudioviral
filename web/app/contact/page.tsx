@@ -1,3 +1,16 @@
+import {
+  ManagedLink,
+  ManagedAnchor,
+} from "../../components/managed-page-content";
+import {
+  ManagedText,
+  ManagedImage,
+} from "../../components/managed-page-content";
+import {
+  ManagedPageContent,
+  PageTitle,
+  PageIntro,
+} from "../../components/managed-page-content";
 import { ContactForm } from "../../features/contact/contact-form";
 
 export const metadata = {
@@ -13,33 +26,49 @@ export default function ContactPage() {
         aria-label="Contactez Le Studio Viral"
       >
         <div className="lux-contact-picture">
-          <img src="/images/studio-interior.jpg" alt="" />
+          <ManagedImage
+            src="/images/studio-interior.jpg"
+            alt=""
+            pageKey="contact"
+            locale="fr"
+            field="image-1"
+          />
           <div>
-            <p className="lux-eyebrow">LE STUDIO VIRAL</p>
             <h1>
-              L’innovation
-              <br />
-              prend vie.
+              <PageTitle pageKey="contact" locale="fr">
+                L’innovation prend vie.
+              </PageTitle>
             </h1>
-            <a
+            <ManagedAnchor
               className="lux-whatsapp"
               href="https://whatsapp.com/channel/0029Vb6JfD1KwqSN8kqw8F1f"
               target="_blank"
               rel="noreferrer"
+              pageKey="contact"
+              locale="fr"
+              field="link-1"
             >
-              ◉ &nbsp; CANAL WHATSAPP OFFICIEL ↗
-            </a>
+              <ManagedText pageKey="contact" locale="fr" field="text-2">
+                ◉ &nbsp; CANAL WHATSAPP OFFICIEL ↗
+              </ManagedText>
+            </ManagedAnchor>
           </div>
         </div>
         <div className="lux-contact-form">
-          <p className="lux-eyebrow">PARLONS DE VOTRE PROJET</p>
-          <h2>Créons la suite.</h2>
+          <h2>
+            <ManagedText pageKey="contact" locale="fr" field="text-3">
+              Créons la suite.
+            </ManagedText>
+          </h2>
           <p>
-            Une idée, une envie, une ambition ? Tout commence par un échange.
+            <PageIntro pageKey="contact">
+              Une idée, une envie, une ambition ? Tout commence par un échange.
+            </PageIntro>
           </p>
           <ContactForm />
         </div>
       </section>
+      <ManagedPageContent pageKey="contact" locale="fr" />
     </main>
   );
 }

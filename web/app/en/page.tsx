@@ -1,3 +1,16 @@
+import {
+  ManagedLink,
+  ManagedAnchor,
+} from "../../components/managed-page-content";
+import {
+  ManagedText,
+  ManagedImage,
+} from "../../components/managed-page-content";
+import {
+  ManagedPageContent,
+  PageTitle,
+  PageIntro,
+} from "../../components/managed-page-content";
 import Link from "next/link";
 import { listCatalog } from "../../features/catalog/repository";
 import { listBlogPosts } from "../../features/content/repository";
@@ -21,21 +34,28 @@ export default async function EnglishHome() {
           <ClockworkLens />
         </div>
         <div className="english-home-hero__copy">
-          <p className={styles.eyebrow}>
-            INDEPENDENT TECHNOLOGY &amp; CREATIVE STUDIO · ABIDJAN
-          </p>
           <h1>
-            Ideas into
-            <br />
-            <em>experiences.</em>
+            <PageTitle pageKey="home" locale="en">
+              Ideas into
+              <br />
+              <em>experiences.</em>
+            </PageTitle>
           </h1>
           <p>
-            We turn ideas into digital experiences, useful products and creative
-            work with intention.
+            <PageIntro pageKey="home" locale="en">
+              We turn ideas into digital experiences, useful products and
+              creative work with intention.
+            </PageIntro>
           </p>
-          <Link className="hero__primary" href="/en/projects">
+          <ManagedLink
+            className="hero__primary"
+            href="/en/projects"
+            pageKey="home"
+            locale="en"
+            field="link-1"
+          >
             Explore our work <span aria-hidden="true">↗</span>
-          </Link>
+          </ManagedLink>
         </div>
         <span className="hero__note">
           ART · TECHNOLOGY
@@ -48,7 +68,11 @@ export default async function EnglishHome() {
           <span>01 / SELECTED WORK</span>
           <span>PROJECTS &amp; EXPERIMENTS</span>
         </div>
-        <h2>Ideas in motion.</h2>
+        <h2>
+          <ManagedText pageKey="home" locale="en" field="text-1">
+            Ideas in motion.
+          </ManagedText>
+        </h2>
         {projects.items.length ? (
           <div className="home-projects">
             {projects.items.map((item) => {
@@ -87,9 +111,15 @@ export default async function EnglishHome() {
                 ? "No projects are featured at the moment."
                 : "The project catalogue is being prepared."}
             </p>
-            <Link className="text-link" href="/contact">
+            <ManagedLink
+              className="text-link"
+              href="/contact"
+              pageKey="home"
+              locale="en"
+              field="link-2"
+            >
               Start a conversation <span>↗</span>
-            </Link>
+            </ManagedLink>
           </div>
         )}
       </section>
@@ -98,7 +128,11 @@ export default async function EnglishHome() {
           <span>02 / STUDIO JOURNAL</span>
           <span>NOTES &amp; NEWS</span>
         </div>
-        <h2>Notes from the studio.</h2>
+        <h2>
+          <ManagedText pageKey="home" locale="en" field="text-2">
+            Notes from the studio.
+          </ManagedText>
+        </h2>
         {posts.items.length ? (
           <div className="home-projects">
             {posts.items.map((post) => (
@@ -123,28 +157,43 @@ export default async function EnglishHome() {
                 ? "No English articles have been published."
                 : "The journal will appear here once editorial content is connected."}
             </p>
-            <Link className="text-link" href="/en/blog">
+            <ManagedLink
+              className="text-link"
+              href="/en/blog"
+              pageKey="home"
+              locale="en"
+              field="link-3"
+            >
               Visit the journal <span>↗</span>
-            </Link>
+            </ManagedLink>
           </div>
         )}
       </section>
       <section className="english-studio-story section-wrap" id="about">
         <div>
-          <p className="lux-eyebrow">03 / A HOME FOR IDEAS</p>
           <h2>
             Creative by nature.
             <br />
             <em>Precise by design.</em>
           </h2>
           <p>
-            We bring ideas to life through creativity, design and technology.
-            Every project begins with listening and grows into a useful,
-            coherent and memorable digital experience.
+            <ManagedText pageKey="home" locale="en" field="text-3">
+              We bring ideas to life through creativity, design and technology.
+              Every project begins with listening and grows into a useful,
+              coherent and memorable digital experience.
+            </ManagedText>
           </p>
-          <Link className="lux-button lux-button--outline" href="/a-propos">
-            Discover our vision · FR ↗
-          </Link>
+          <ManagedLink
+            className="lux-button lux-button--outline"
+            href="/a-propos"
+            pageKey="home"
+            locale="en"
+            field="link-4"
+          >
+            <ManagedText pageKey="home" locale="en" field="text-4">
+              Discover our vision · FR ↗
+            </ManagedText>
+          </ManagedLink>
         </div>
         <div className="english-studio-values">
           {[
@@ -170,12 +219,27 @@ export default async function EnglishHome() {
         </div>
       </section>
       <section className="about-contact section-wrap">
-        <p className={styles.eyebrow}>HAVE AN IDEA?</p>
-        <h2>Let’s make it real.</h2>
-        <Link className="manifesto__cta" href="/contact">
+        <p className={styles.eyebrow}>
+          <ManagedText pageKey="home" locale="en" field="text-5">
+            HAVE AN IDEA?
+          </ManagedText>
+        </p>
+        <h2>
+          <ManagedText pageKey="home" locale="en" field="text-6">
+            Let’s make it real.
+          </ManagedText>
+        </h2>
+        <ManagedLink
+          className="manifesto__cta"
+          href="/contact"
+          pageKey="home"
+          locale="en"
+          field="link-5"
+        >
           Talk to the studio <span aria-hidden="true">↗</span>
-        </Link>
+        </ManagedLink>
       </section>
+      <ManagedPageContent pageKey="home" locale="en" />
     </main>
   );
 }

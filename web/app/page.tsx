@@ -1,3 +1,11 @@
+import { ManagedLink, ManagedAnchor } from "../components/managed-page-content";
+import { ManagedText, ManagedImage } from "../components/managed-page-content";
+import { HomeDiscoveries } from "../components/home-discoveries";
+import {
+  ManagedPageContent,
+  PageTitle,
+  PageIntro,
+} from "../components/managed-page-content";
 import Link from "next/link";
 import { listCatalog } from "../features/catalog/repository";
 import { listExpertises } from "../features/offers/repository";
@@ -67,39 +75,69 @@ export default async function Home() {
         <div className="lux-principles">
           <div>
             <b>01</b>
-            <span>Une vision singulière</span>
+            <span>
+              <ManagedText pageKey="home" field="principle-0">
+                Une vision singulière
+              </ManagedText>
+            </span>
           </div>
           <div>
             <b>02</b>
-            <span>Création & technologie</span>
+            <span>
+              <ManagedText pageKey="home" field="principle-1">
+                Création & technologie
+              </ManagedText>
+            </span>
           </div>
           <div>
             <b>03</b>
-            <span>Le sens du détail</span>
+            <span>
+              <ManagedText pageKey="home" field="principle-2">
+                Le sens du détail
+              </ManagedText>
+            </span>
           </div>
         </div>
       </section>
       <div className="lux-home__story">
         <section className="lux-home__intro" aria-labelledby="home-title">
-          <p className="lux-eyebrow">
-            <span /> STUDIO DE CRÉATION TECHNOLOGIQUE
-          </p>
           <h1 id="home-title">
-            L’innovation
-            <br />
-            prend vie.
+            <PageTitle pageKey="home" locale="fr">
+              L’innovation
+              <br />
+              prend vie.
+            </PageTitle>
           </h1>
           <p>
-            Nous fusionnons art et ingénierie pour transformer vos idées en
-            expériences numériques singulières.
+            <PageIntro pageKey="home" locale="fr">
+              Nous fusionnons art et ingénierie pour transformer vos idées en
+              expériences numériques singulières.
+            </PageIntro>
           </p>
           <div className="lux-actions">
-            <Link className="lux-button" href="/projets">
-              Explorer nos projets <span>↗</span>
-            </Link>
-            <Link className="lux-button lux-button--outline" href="/a-propos">
-              Découvrir le studio
-            </Link>
+            <ManagedLink
+              className="lux-button"
+              href="/projets"
+              pageKey="home"
+              locale="fr"
+              field="link-1"
+            >
+              <ManagedText pageKey="home" field="explore-label">
+                Explorer nos projets
+              </ManagedText>{" "}
+              <span>↗</span>
+            </ManagedLink>
+            <ManagedLink
+              className="lux-button lux-button--outline"
+              href="/a-propos"
+              pageKey="home"
+              locale="fr"
+              field="link-2"
+            >
+              <ManagedText pageKey="home" locale="fr" field="text-1">
+                Découvrir le studio
+              </ManagedText>
+            </ManagedLink>
           </div>
         </section>
         <section
@@ -107,8 +145,21 @@ export default async function Home() {
           aria-labelledby="selected-projects"
         >
           <div className="lux-section-line">
-            <h2 id="selected-projects">Une sélection du studio</h2>
-            <Link href="/projets">Tous les projets ↗</Link>
+            <h2 id="selected-projects">
+              <ManagedText pageKey="home" locale="fr" field="text-2">
+                Une sélection du studio
+              </ManagedText>
+            </h2>
+            <ManagedLink
+              href="/projets"
+              pageKey="home"
+              locale="fr"
+              field="link-3"
+            >
+              <ManagedText pageKey="home" locale="fr" field="text-3">
+                Tous les projets ↗
+              </ManagedText>
+            </ManagedLink>
           </div>
           {projects.items.length ? (
             <div className="lux-project-strip">
@@ -151,36 +202,67 @@ export default async function Home() {
             <div className="lux-project-invitation">
               <div>
                 <Icon name="layers" width="38" height="38" />
-                <span>DES IDÉES AUX EXPÉRIENCES</span>
+
                 <h3>
-                  Le prochain chapitre
-                  <br />
-                  commence avec vous.
+                  <ManagedText pageKey="home" locale="fr" field="text-4">
+                    Le prochain chapitre
+                    <br />
+                    commence avec vous.
+                  </ManagedText>
                 </h3>
                 <p>
-                  Nos projets publiés seront présentés ici. En attendant,
-                  imaginons le vôtre.
+                  <ManagedText pageKey="home" locale="fr" field="text-5">
+                    Nos projets publiés seront présentés ici. En attendant,
+                    imaginons le vôtre.
+                  </ManagedText>
                 </p>
-                <Link href="/contact">Parlons de votre projet ↗</Link>
+                <ManagedLink
+                  href="/contact"
+                  pageKey="home"
+                  locale="fr"
+                  field="link-4"
+                >
+                  <ManagedText pageKey="home" locale="fr" field="text-6">
+                    Parlons de votre projet ↗
+                  </ManagedText>
+                </ManagedLink>
               </div>
               <div className="lux-monogram" aria-hidden="true">
-                <img src="/brand/lsv-crest.jpg" alt="" />
+                <ManagedImage
+                  src="/brand/lsv-crest.jpg"
+                  alt=""
+                  pageKey="home"
+                  locale="fr"
+                  field="image-7"
+                />
               </div>
             </div>
           )}
         </section>
         <section className="lux-home__closing">
-          <p>UNE IDÉE. UNE AMBITION.</p>
+          <p>
+            <ManagedText pageKey="home" locale="fr" field="text-8">
+              UNE IDÉE. UNE AMBITION.
+            </ManagedText>
+          </p>
           <h2>
             Et si nous créions
             <br />
             <em>la suite, ensemble ?</em>
           </h2>
-          <Link href="/contact" aria-label="Parlons de votre projet">
+          <ManagedLink
+            href="/contact"
+            aria-label="Parlons de votre projet"
+            pageKey="home"
+            locale="fr"
+            field="link-5"
+          >
             ↗
-          </Link>
+          </ManagedLink>
         </section>
       </div>
+      <HomeDiscoveries />
+      <ManagedPageContent pageKey="home" locale="fr" />
     </main>
   );
 }

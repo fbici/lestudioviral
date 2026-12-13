@@ -9,9 +9,6 @@ export function ExpertiseDetail({ item }: { item: Expertise }) {
         <Link href="/expertises" className="case-back">
           ← Toutes les expertises
         </Link>
-        <p className="lux-eyebrow">
-          LE SAVOIR-FAIRE DU STUDIO{item.featured ? " / À LA UNE" : ""}
-        </p>
         <div>
           <h1>{item.title}</h1>
           <Icon name="layers" width="130" height="130" />
@@ -23,7 +20,6 @@ export function ExpertiseDetail({ item }: { item: Expertise }) {
       </section>
       {item.benefits.length > 0 && (
         <section className="expertise-benefits">
-          <p className="lux-eyebrow">DE L’INTENTION À LA RÉALISATION</p>
           <h2>Ce que nous construisons avec vous.</h2>
           <div>
             {item.benefits.map((benefit, i) => (
@@ -37,7 +33,6 @@ export function ExpertiseDetail({ item }: { item: Expertise }) {
         </section>
       )}
       <section className="public-detail-cta">
-        <p className="lux-eyebrow">VOTRE AMBITION, NOTRE POINT DE DÉPART</p>
         <h2>Donnons forme à votre vision.</h2>
         <div className="lux-actions">
           <Link href="/projets" className="lux-button lux-button--outline">

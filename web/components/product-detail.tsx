@@ -55,7 +55,6 @@ export function ProductDetail({ product }: { product: Product }) {
           )}
         </div>
         <div className="public-product-copy">
-          <p className="lux-eyebrow">LA SÉLECTION / {store.name}</p>
           <h1>{product.title}</h1>
           <span
             className={`product-availability-pill ${product.availability === "available" ? "is-available" : ""}`}
@@ -99,7 +98,6 @@ export function ProductDetail({ product }: { product: Product }) {
       <div className="public-product-sections">
         {product.description && (
           <section>
-            <p className="lux-eyebrow">CONÇU POUR VOUS ACCOMPAGNER</p>
             <h2>À propos de ce produit</h2>
             <MarkdownContent text={product.description} />
           </section>
@@ -142,7 +140,6 @@ export function ProductDetail({ product }: { product: Product }) {
           </section>
         )}
         <section className="public-detail-cta">
-          <p className="lux-eyebrow">UNE QUESTION AVANT DE VOUS LANCER ?</p>
           <h2>Le studio est à votre écoute.</h2>
           <Link href="/contact" className="lux-button lux-button--outline">
             Échangeons ↗

@@ -1,0 +1,299 @@
+import fs from "node:fs";
+import assert from "node:assert/strict";
+// Set PGLITE_MODULE to an installed @electric-sql/pglite package entry point.
+const { PGlite } = await import(
+  process.env.PGLITE_MODULE || "@electric-sql/pglite"
+);
+const db = new PGlite();
+const checks = [];
+await db.exec(
+  `create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;`,
+);
+for (const file of fs.readdirSync("supabase/migrations").sort()) {
+  let sql = fs
+    .readFileSync(`supabase/migrations/${file}`, "utf8")
+    .replace("create extension if not exists pgcrypto;", "");
+  await db.exec(sql);
+}
+checks.push("all five migrations parse and execute on PostgreSQL/PGlite");
+await db.exec(
+  `grant all on all tables in schema public to service_role;grant usage on schema public to service_role;insert into auth.users values('10000000-0000-4000-8000-000000000001');insert into public.admin_users(id,auth_user_id,display_name) values('10000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','Test admin');`,
+);
+const admin = "10000000-0000-4000-8000-000000000002";
+const doc = {
+  title: "A public heading",
+  intro: "Introduction",
+  sections: [
+    {
+      id: "test",
+      type: "text",
+      title: "A section",
+      body: "Public body",
+      imageUrl: "",
+      imageAlt: "",
+      linkUrl: "",
+      linkLabel: "",
+      visible: true,
+      items: [],
+    },
+  ],
+};
+await db.query("select public.cms_save_page($1,$2,$3,$4,$5)", [
+  "home",
+  "fr",
+  doc,
+  "draft",
+  admin,
+]);
+await db.exec("set role anon");
+assert.equal(
+  (await db.query("select * from site_page_publications")).rows.length,
+  0,
+);
+await assert.rejects(() => db.query("select * from site_page_drafts"));
+await assert.rejects(() =>
+  db.query("select cms_save_page($1,$2,$3,$4,$5)", [
+    "home",
+    "fr",
+    doc,
+    "publish",
+    admin,
+  ]),
+);
+await db.exec("reset role");
+checks.push(
+  "anonymous cannot read draft table or invoke privileged publishing RPC",
+);
+await db.query("select cms_save_page($1,$2,$3,$4,$5)", [
+  "home",
+  "fr",
+  doc,
+  "publish",
+  admin,
+]);
+await db.query("select cms_save_page($1,$2,$3,$4,$5)", [
+  "home",
+  "fr",
+  { ...doc, title: "Secret draft" },
+  "draft",
+  admin,
+]);
+await db.exec("set role anon");
+assert.equal(
+  (await db.query("select document from site_page_publications")).rows[0]
+    .document.title,
+  "A public heading",
+);
+await db.exec("reset role");
+checks.push(
+  "publishing and subsequent draft edit keep public content isolated",
+);
+const translation = {
+  locale: "fr",
+  title: "A product",
+  slug: "a-product",
+  description: "Product description",
+  features: ["Feature one"],
+};
+const data = {
+  type: "product",
+  status: "published",
+  visibility: "public",
+  featured: true,
+  translations: [translation],
+  productType: "ebook",
+  storeKey: "lsv",
+  availability: "available",
+  priceAmount: "15000",
+  currency: "XOF",
+  coverImageUrl: "",
+  faq: [],
+  media: [],
+  categoryIds: [],
+  technologies: [],
+  links: [],
+};
+const product = (
+  await db.query("select cms_save_catalog($1,$2) as id", [data, admin])
+).rows[0].id;
+const before = (
+  await db.query("select published_at from catalog_items where id=$1", [
+    product,
+  ])
+).rows[0].published_at;
+await db.query("select cms_save_catalog($1,$2)", [
+  {
+    ...data,
+    id: product,
+    translations: [{ ...translation, title: "Edited product" }],
+  },
+  admin,
+]);
+assert.equal(
+  String(
+    (
+      await db.query("select published_at from catalog_items where id=$1", [
+        product,
+      ])
+    ).rows[0].published_at,
+  ),
+  String(before),
+);
+checks.push("catalog create/update retains original publication date");
+await assert.rejects(() =>
+  db.query("select cms_save_catalog($1,$2)", [
+    {
+      ...data,
+      id: product,
+      priceAmount: "-1",
+      translations: [{ ...translation, title: "Must roll back" }],
+    },
+    admin,
+  ]),
+);
+assert.equal(
+  (
+    await db.query(
+      "select title from catalog_item_translations where item_id=$1",
+      [product],
+    )
+  ).rows[0].title,
+  "Edited product",
+);
+checks.push(
+  "invalid related product causes full transaction rollback (including translation)",
+);
+await db.query("select cms_save_catalog($1,$2)", [
+  {
+    ...data,
+    id: product,
+    status: "scheduled",
+    publishedAt: new Date(Date.now() + 86400000).toISOString(),
+  },
+  admin,
+]);
+await db.exec("set role anon");
+assert.equal((await db.query("select * from catalog_items")).rows.length, 0);
+assert.equal(
+  (await db.query("select * from catalog_item_translations")).rows.length,
+  0,
+);
+await db.exec("reset role");
+checks.push(
+  "future scheduled catalog and translations are not publicly visible",
+);
+await db.query("select cms_save_service($1,$2)", [
+  {
+    status: "published",
+    featured: true,
+    translations: [
+      { ...translation, slug: "a-service", benefits: ["Useful benefit"] },
+    ],
+  },
+  admin,
+]);
+await db.exec("set role anon");
+assert.equal((await db.query("select * from service_offers")).rows.length, 1);
+await db.exec("reset role");
+checks.push(
+  "published service and its translation are available to public readers",
+);
+const mediaId = "10000000-0000-4000-8000-000000000003",
+  key = "uploads/test-image";
+await db.query(
+  "insert into media_assets(id,storage_key,file_name,mime_type,file_size) values($1,$2,$3,$4,$5)",
+  [mediaId, key, "test.png", "image/png", 100],
+);
+await db.query("select cms_save_page($1,$2,$3,$4,$5)", [
+  "about",
+  "fr",
+  {
+    ...doc,
+    sections: [
+      { ...doc.sections[0], type: "image", imageUrl: `/api/media/${key}` },
+    ],
+  },
+  "draft",
+  admin,
+]);
+await assert.rejects(() =>
+  db.query("select cms_remove_media($1,$2)", [mediaId, admin]),
+);
+await db.exec("set role anon");
+assert.equal((await db.query("select * from media_assets")).rows.length, 0);
+await db.exec("reset role");
+await db.query("select cms_save_page($1,$2,$3,$4,$5)", [
+  "about",
+  "fr",
+  {
+    ...doc,
+    sections: [
+      { ...doc.sections[0], type: "image", imageUrl: `/api/media/${key}` },
+    ],
+  },
+  "publish",
+  admin,
+]);
+await db.exec("set role anon");
+assert.equal((await db.query("select * from media_assets")).rows.length, 1);
+await db.exec("reset role");
+checks.push(
+  "draft image private, published image readable, referenced image deletion refused",
+);
+const post = (
+  await db.query("select cms_save_post($1,$2) as id", [
+    {
+      status: "published",
+      translations: [
+        { ...translation, slug: "an-article", body: "Article body test" },
+      ],
+      coverMediaId: mediaId,
+      categoryNames: [{ name: "Technology", slug: "technology" }],
+    },
+    admin,
+  ])
+).rows[0].id;
+assert.ok(post);
+assert.equal(
+  (
+    await db.query("select * from blog_post_category_links where post_id=$1", [
+      post,
+    ])
+  ).rows.length,
+  1,
+);
+await assert.rejects(() =>
+  db.query("select cms_remove_media($1,$2)", [mediaId, admin]),
+);
+checks.push(
+  "article cover, category, body and publication saved atomically; FK protects cover",
+);
+await db.query("select cms_save_page($1,$2,$3,$4,$5)", [
+  "home",
+  "fr",
+  doc,
+  "unpublish",
+  admin,
+]);
+await db.exec("set role anon");
+assert.equal(
+  (await db.query("select * from site_page_publications where page_key='home'"))
+    .rows.length,
+  0,
+);
+await db.exec("reset role");
+checks.push("unpublishing removes public personalization");
+fs.mkdirSync("../docs/validation-cms", { recursive: true });
+fs.writeFileSync(
+  "../docs/validation-cms/database-check.json",
+  JSON.stringify(
+    {
+      engine: "PGlite / PostgreSQL; isolated test DB, not production Supabase",
+      checks,
+    },
+    null,
+    2,
+  ),
+);
+console.log(checks.join("\n"));
+await db.close();
