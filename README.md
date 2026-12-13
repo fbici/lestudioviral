@@ -1,27 +1,77 @@
 # Le Studio Viral
 
-Dépôt du projet Le Studio Viral. Le Sprint 0 a cadré l'architecture, le modèle de données, les wireframes et la direction artistique. Le Sprint 1 initialise l'application dans `web/` et vérifie la cible Cloudflare.
-
-Les décisions de conception sont dans [`docs/`](docs/architecture.md). Le code de l'application se trouve dans [`web/`](web/README.md).
-
-## Livrables Sprint 0
-
-- [Architecture et modèle de données](docs/architecture.md)
-- [Wireframes fonctionnels](docs/wireframes.md)
-- [Direction artistique et design system](docs/design-system.md)
-- [Décision Cloudflare et risques](docs/cloudflare-decision.md)
-- [Rapport Sprint 1](docs/sprint-1-report.md)
-- [Application web et commandes](web/README.md)
-
-**Statut : Sprint 1 partiellement terminé; Sprint 2 implémenté, revue visuelle en attente.** L'environnement utilise Node 22.14.0; le build Worker exige au moins 22.18.0, et le CLI `cf` exige 22.23.0. Après mise à niveau, relancer `npm ci`, le build et l'aperçu local, puis vérifier le rendu aux largeurs prévues avant de proposer le Sprint 3.
+Application publique et espace d'administration du Studio Viral, développée avec React 19, Vinext/Vite et Cloudflare Workers.
 
 ## État actuel
 
-Sprint 3 : accueil public implémenté; TypeScript et build Cloudflare réussis depuis une copie de validation isolée. Aperçu local : http://127.0.0.1:4173/. Voir [le rapport Sprint 3](docs/sprint-3-report.md). La revue visuelle aux cinq largeurs reste à faire.
+- Refonte publique et administration intégrée sur `main`.
+- Accueil, pages publiques FR/EN, projets, produits, expertises, journal, boutique, contact, pages légales et 404.
+- Administration : tableau de bord, catalogue, articles, catégories, pages CMS, témoignages, paramètres, audit, redirections, utilisateurs, messages et médiathèque.
+- Identité de marque chargée depuis `site_settings`.
+- Éditeur d'articles Markdown, aperçu sécurisé et import d'images.
+- Journal d'audit, filtres, pagination et export CSV côté interface.
+- Aucun secret Supabase, Turnstile ou Cloudflare n'est stocké dans le dépôt.
 
+## Configuration
 
-## Current progress - 6 December 2026
+Les valeurs de production sont configurées dans Cloudflare Workers. Elles ne doivent pas être ajoutées au code ou au dépôt.
 
-Sprints 7 to 11 are in progress: public FR/EN journal, contact, admin login, catalog, articles, contact messages, and media upload are present. They are not all complete. See the [Sprint 7](docs/sprint-7-report.md), [Sprint 8](docs/sprint-8-report.md), and [Sprints 9-11](docs/sprint-9-11-report.md) reports for remaining work.
+Variables publiques :
 
-Supabase/Cloudflare setup and the real legal details are still required before activation. See [external setup](docs/external-setup.md). TypeScript and the Worker build passed from the isolated local copy at web/.sprint3-validation. Nothing was published or pushed.
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+
+Secrets serveur :
+
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `TURNSTILE_SECRET_KEY`
+
+Pour le développement local, copier `web/.env.example` vers `web/.env.local` puis renseigner les valeurs. Ce fichier est ignoré par Git.
+
+Supabase doit avoir les migrations `202612060001_catalog.sql`, `202612060002_offers_products.sql`, `202612060003_media.sql` et `202612060004_editorial_contact.sql` appliquées. Le compte administrateur doit avoir un profil actif dans `admin_users`.
+
+Cloudflare doit fournir le binding R2 `MEDIA` vers le bucket `lsv-media`, ainsi que les bindings de limitation déclarés dans `web/cloudflare.config.ts`.
+
+## Vérifications
+
+Les validations suivantes ont été exécutées avec succès :
+
+- `npm run typecheck`
+- `npm run build`
+- 28 vues publiques sur desktop/mobile
+- 28 vues administration sur desktop/mobile
+- 18 contrôles de seconde passe
+- Aucun débordement horizontal
+- Aucun JavaScript non intercepté
+
+Les suites visuelles isolées utilisent des données fictives. Elles ne remplacent pas une recette avec les vrais services Supabase, Turnstile, R2 et Cloudflare.
+
+## Commandes
+
+```powershell
+cd web
+npm ci
+npm run typecheck
+npm run build
+npm run start -- --host 0.0.0.0 --port 5173
+```
+
+Tests visuels isolés :
+
+```powershell
+cd web
+npm run test:visual:serve
+npm run test:visual:admin
+npm run test:visual:second
+npm run test:visual:public
+```
+
+## Documentation technique
+
+- [Architecture](docs/architecture.md)
+- [Configuration externe](docs/external-setup.md)
+- [Première configuration](docs/premiere-configuration.md)
+- [Configuration du catalogue](docs/catalog-setup.md)
+- [Direction artistique](docs/design-system.md)
+- [Commandes du front](web/README.md)
