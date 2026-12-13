@@ -4,13 +4,25 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import {
+  defaultIdentity,
+  type BrandIdentity,
+} from "../features/brand/identity";
+
 const privateRoot = "/bureau-prive-lsv-7c2a91e4f683b6d0";
 
-export function SiteHeader() {
+export function SiteHeader({
+  identity = defaultIdentity,
+}: {
+  identity?: BrandIdentity;
+}) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const english = pathname === "/en" || pathname.startsWith("/en/");
-  const home = pathname === "/";
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const updateScroll = () => setScrolled(window.scrollY > 12);
@@ -25,71 +37,213 @@ export function SiteHeader() {
 
   if (pathname.startsWith(privateRoot)) return null;
 
-  const links = home
-    ? [
-        { href: "/projets", label: "Projets" },
-        { href: "/expertises", label: "Expertises" },
-        { href: "/a-propos", label: "À propos" },
-        { href: "/studio", label: "Studio" },
-      ]
-    : english
+  const links = english
     ? [
         { href: "/en", label: "Home" },
-        { href: "/en/projects", label: "Work" },
-        { href: "/en/blog", label: "Journal" },
-        { href: "/studio", label: "Studio" },
+        { href: "/expertises", label: "Expertise" },
+        { href: "/en/projects", label: "Projects" },
         { href: "/en#about", label: "About" },
+        { href: "/studio", label: "Studio" },
+        { href: "/boutique", label: "Boutique" },
+        { href: "/en/blog", label: "Journal" },
       ]
     : [
         { href: "/", label: "Accueil" },
         { href: "/expertises", label: "Expertises" },
         { href: "/projets", label: "Projets" },
+        { href: "/a-propos", label: "À propos" },
         { href: "/studio", label: "Studio" },
         { href: "/boutique", label: "Boutique" },
         { href: "/blog", label: "Journal" },
       ];
 
   return (
-    <header className={`site-header site-header--global${scrolled ? " is-scrolled" : ""}${home ? " is-home" : ""}`}>
-      <Link className="brand" href={english ? "/en" : "/"} aria-label="Le Studio Viral, accueil">
-        <img className="brand__crest" src="/brand/lsv-crest.jpg" alt="" />
-        <span className="brand__name">{home ? "LSV" : <>LE STUDIO<br />VIRAL</>}</span>
+    <header
+      className={`site-header site-header--global${scrolled ? " is-scrolled" : ""}`}
+    >
+      <Link
+        className="brand"
+        href={english ? "/en" : "/"}
+        aria-label={`${identity.name}, ${english ? "home" : "accueil"}`}
+      >
+        {identity.showLogo && (
+          <img className="brand__crest" src={identity.logoUrl} alt="" />
+        )}
+        {!identity.hideName && (
+          <span className="brand__name">
+            {identity.name === defaultIdentity.name ? (
+              <>
+                LE STUDIO<span>VIRAL</span>
+              </>
+            ) : (
+              identity.name
+            )}
+          </span>
+        )}
+        {!identity.showLogo && identity.hideName && (
+          <span className="brand__fallback">
+            {english ? "Home" : "Accueil"} ↗
+          </span>
+        )}
       </Link>
-      <nav className="site-nav" aria-label={english ? "Main navigation" : "Navigation principale"}>
-        {links.map(({ href, label }) => <Link href={href} key={href}>{label}</Link>)}
+      <nav
+        className="site-nav"
+        aria-label={english ? "Main navigation" : "Navigation principale"}
+      >
+        {links.map(({ href, label }) => (
+          <Link
+            href={href}
+            key={href}
+            aria-current={
+              pathname === href ||
+              (href !== "/" &&
+                href !== "/en" &&
+                pathname.startsWith(`${href}/`))
+                ? "page"
+                : undefined
+            }
+          >
+            {label}
+          </Link>
+        ))}
       </nav>
       <div className="site-header__actions">
-        <Link className="header-locale" href={english ? "/" : "/en"} lang={english ? "fr" : "en"}>{english ? "FR" : "EN"}</Link>
-        <Link className="header-contact" href="/contact">{home ? "Contact" : english ? "Start a project" : "Parlons du projet"} <span aria-hidden="true">↗</span></Link>
-        <details className="global-mobile-menu">
-          <summary>{english ? "Menu" : "Menu"}</summary>
-          <nav aria-label={english ? "Mobile navigation" : "Navigation mobile"}>
-            {links.map(({ href, label }) => <Link href={href} key={href}>{label}</Link>)}
-            <Link href="/contact">{english ? "Contact" : "Contact"}</Link>
-            <Link href={english ? "/" : "/en"}>{english ? "Français" : "English"}</Link>
+        <Link
+          className="header-locale"
+          href={english ? "/" : "/en"}
+          lang={english ? "fr" : "en"}
+        >
+          {english ? "FR" : "EN"}
+        </Link>
+        <Link className="header-contact" href="/contact">
+          {english ? "Contact" : "Contact"} <span aria-hidden="true">↗</span>
+        </Link>
+        <button
+          className="mobile-menu-button"
+          type="button"
+          aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-site-navigation"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          {menuOpen ? "Fermer ×" : "Menu ☰"}
+        </button>
+        {menuOpen && (
+          <nav
+            className="mobile-site-navigation"
+            id="mobile-site-navigation"
+            aria-label="Navigation mobile"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setMenuOpen(false);
+            }}
+          >
+            {links.map(({ href, label }) => (
+              <Link
+                href={href}
+                key={href}
+                aria-current={pathname === href ? "page" : undefined}
+              >
+                {label}
+                <span>↗</span>
+              </Link>
+            ))}
+            <Link href="/contact">
+              Contact<span>↗</span>
+            </Link>
+            <Link href={english ? "/" : "/en"} lang={english ? "fr" : "en"}>
+              {english ? "Français" : "English"}
+              <span>↗</span>
+            </Link>
           </nav>
-        </details>
+        )}
       </div>
     </header>
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({
+  identity = defaultIdentity,
+}: {
+  identity?: BrandIdentity;
+}) {
   const pathname = usePathname();
   if (pathname.startsWith(privateRoot)) return null;
-  if (pathname === "/") return null;
   const english = pathname === "/en" || pathname.startsWith("/en/");
 
   return (
     <footer className="global-footer">
       <div className="global-footer__brand">
-        <img src="/brand/lsv-crest.jpg" alt="" />
-        <div><b>LE STUDIO VIRAL</b><span>L’innovation prend vie.</span><small>{english ? "Independent creative studio · Abidjan" : "Studio indépendant · Abidjan"}</small></div>
+        <img src={identity.logoUrl} alt="" />
+        <div>
+          <b>{identity.name.toLocaleUpperCase("fr")}</b>
+          <span>{identity.slogan}</span>
+          <small>
+            {english
+              ? "Independent creative studio · Abidjan"
+              : "Studio indépendant · Abidjan"}
+          </small>
+        </div>
       </div>
-      <div><b>{english ? "Explore" : "Explorer"}</b><Link href={english ? "/en/projects" : "/projets"}>{english ? "Projects" : "Projets"}</Link><Link href="/expertises">{english ? "Expertise" : "Expertises"}</Link><Link href="/boutique">{english ? "The boutique" : "La boutique"}</Link><Link href={english ? "/en/blog" : "/blog"}>Journal</Link></div>
-      <div><b>{english ? "The studio" : "Le studio"}</b><Link href={english ? "/en#about" : "/a-propos"}>{english ? "About" : "À propos"}</Link><Link href="/contact">{english ? "Contact" : "Contact"}</Link><Link href="/mentions-legales">{english ? "Legal notice" : "Mentions légales"}</Link><Link href="/confidentialite">{english ? "Privacy" : "Confidentialité"}</Link></div>
-      <div><b>{english ? "Our houses" : "Nos maisons"}</b><a href="https://rxorzera.mychariow.shop" target="_blank" rel="noreferrer">Le Studio Viral · Chariow ↗</a><a href="https://blgbiwds.mychariow.shop" target="_blank" rel="noreferrer">Academi Digital · Chariow ↗</a><a className="footer-whatsapp" href="https://whatsapp.com/channel/0029Vb6JfD1KwqSN8kqw8F1f" target="_blank" rel="noreferrer">WhatsApp ↗</a></div>
-      <small>© {new Date().getFullYear()} Le Studio Viral · Abidjan, Côte d’Ivoire</small>
+      <div>
+        <b>{english ? "Explore" : "Explorer"}</b>
+        <Link href={english ? "/en/projects" : "/projets"}>
+          {english ? "Projects" : "Projets"}
+        </Link>
+        <Link href="/expertises">{english ? "Expertise" : "Expertises"}</Link>
+        <Link href="/boutique">{english ? "The boutique" : "La boutique"}</Link>
+        <Link href={english ? "/en/blog" : "/blog"}>Journal</Link>
+      </div>
+      <div>
+        <b>{english ? "The studio" : "Le studio"}</b>
+        <Link href={english ? "/en#about" : "/a-propos"}>
+          {english ? "About" : "À propos"}
+        </Link>
+        <Link href="/contact">{english ? "Contact" : "Contact"}</Link>
+        <Link href="/mentions-legales">
+          {english ? "Legal notice" : "Mentions légales"}
+        </Link>
+        <Link href="/confidentialite">
+          {english ? "Privacy" : "Confidentialité"}
+        </Link>
+      </div>
+      <div>
+        <b>{english ? "Our houses" : "Nos maisons"}</b>
+        <a
+          href="https://rxorzera.mychariow.shop"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Le Studio Viral · Chariow ↗
+        </a>
+        <a
+          href="https://blgbiwds.mychariow.shop"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Academi Digital · Chariow ↗
+        </a>
+        <a
+          className="footer-whatsapp"
+          href="https://whatsapp.com/channel/0029Vb6JfD1KwqSN8kqw8F1f"
+          target="_blank"
+          rel="noreferrer"
+        >
+          WhatsApp ↗
+        </a>
+      </div>
+      <small>
+        © {new Date().getFullYear()} {identity.name} · Abidjan, Côte d’Ivoire
+      </small>
     </footer>
+  );
+}
+
+export function SiteWatermark({ identity }: { identity: BrandIdentity }) {
+  const pathname = usePathname();
+  if (!identity.watermark || pathname.startsWith(privateRoot)) return null;
+  return (
+    <div className="site-brand-watermark" aria-hidden="true">
+      <img src={identity.logoUrl} alt="" />
+    </div>
   );
 }

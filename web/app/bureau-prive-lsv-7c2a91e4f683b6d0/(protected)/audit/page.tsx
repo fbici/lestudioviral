@@ -1,5 +1,4 @@
-import { AdminResourceManager } from "../../../../components/admin-resource-manager";
-
+import { AdminAuditLog } from "../../../../components/admin-audit-log";
 export default function AuditPage() {
-  return <AdminResourceManager resource="audit" />;
+  return <AdminAuditLog />;
 }

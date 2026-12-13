@@ -1,5 +1,4 @@
-import { AdminResourceManager } from "../../../../components/admin-resource-manager";
-
+import { AdminBrandSettings } from "../../../../components/admin-brand-settings";
 export default function SettingsPage() {
-  return <AdminResourceManager resource="settings" />;
+  return <AdminBrandSettings />;
 }

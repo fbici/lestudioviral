@@ -1,0 +1,572 @@
+{
+  "date": "2026-12-13",
+  "codeCommit": "c9452bf",
+  "scope": "Source and public assets after second pass; no generated dependencies or secrets",
+  "files": [
+    {
+      "path": "web/app/[slug]/page.tsx",
+      "bytes": 2813,
+      "sha256": "97f27e79acb50d70d9d5651d63e37b7e5af5a06e79b4dd03aceb0da490d739ba"
+    },
+    {
+      "path": "web/app/a-propos/page.tsx",
+      "bytes": 3381,
+      "sha256": "6009e0080079c9314b54427acda2e2624c2bdcd0d2257f6b734c0e212f36825c"
+    },
+    {
+      "path": "web/app/api/admin/blog/route.ts",
+      "bytes": 6483,
+      "sha256": "0cc0530f70d7f4e181c9fc1d34c49ae175425c84e5d9ae31482ef5db06252c32"
+    },
+    {
+      "path": "web/app/api/admin/catalog/route.ts",
+      "bytes": 10726,
+      "sha256": "3e943f47e0de4508938ff0c763273ac7aaf479c2a2651c16bc9475244e5188c8"
+    },
+    {
+      "path": "web/app/api/admin/media/route.ts",
+      "bytes": 6499,
+      "sha256": "1c8aade8b80a541dcab00d6af1ef0dec9361f07dfbab83bfeb33e8ae14449874"
+    },
+    {
+      "path": "web/app/api/admin/messages/route.ts",
+      "bytes": 3399,
+      "sha256": "931a43c77989e0d84551525b94d56f305f327d3692fc10c1bc011e0ef49ab171"
+    },
+    {
+      "path": "web/app/api/admin/session/route.ts",
+      "bytes": 4016,
+      "sha256": "014b757bda4506aec68bf5ebbfe79ec8c40e6e1208169a42ad8bb2b1d4a75fd1"
+    },
+    {
+      "path": "web/app/api/admin/workspace/route.ts",
+      "bytes": 22508,
+      "sha256": "7182a563a81bc662fd9e721e9ec1e3952af96f00e1d7ad9eac9f2e00bd215bb0"
+    },
+    {
+      "path": "web/app/api/contact/route.ts",
+      "bytes": 3945,
+      "sha256": "0fa4ccf78f57f234a9fa56badfbe77a8e7e8fbeb12625d4b92b2bf65a465d6ba"
+    },
+    {
+      "path": "web/app/api/health/route.ts",
+      "bytes": 159,
+      "sha256": "b6cb550bbe6bfbacbcc21d60e7d7596e0ffc6a1d99a0715758665a962f5944ac"
+    },
+    {
+      "path": "web/app/api/media/[...key]/route.ts",
+      "bytes": 1357,
+      "sha256": "8d04d6b9aeb7505a5856944c1cf8186e7e8a9f3524c6055b5a6f0eed01f242f1"
+    },
+    {
+      "path": "web/app/blog/[slug]/page.tsx",
+      "bytes": 796,
+      "sha256": "b9f9066c973f900bb7b7648c36681bd7ba0bff5bc9e72cc8fd1e54698da2c7fc"
+    },
+    {
+      "path": "web/app/blog/page.tsx",
+      "bytes": 2790,
+      "sha256": "24be3cb2794796244a5c4f45511e5d852ad756ceccd8f64f4b534bcdeb784ec9"
+    },
+    {
+      "path": "web/app/boutique/page.tsx",
+      "bytes": 3412,
+      "sha256": "0349628b53ea8b709ec825ae76dc61a2915c34ad115d6845d1338242d5ec0660"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/(protected)/audit/page.tsx",
+      "bytes": 140,
+      "sha256": "fed49675e6d0569a92c9d8d894a9a5ab4ed3320f00d937d218bf17238d3d7e98"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/(protected)/blog/[id]/page.tsx",
+      "bytes": 6771,
+      "sha256": "7f2546974572f94936d072416dd9e38b0382bc8bcf99f0e2f662fed77afdc364"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/(protected)/blog/nouveau/page.tsx",
+      "bytes": 4514,
+      "sha256": "95e0ec623b7f3e259dccf7ae2eac36421f194ff123d8b499bc2370a2f8b75b3e"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/(protected)/blog/page.tsx",
+      "bytes": 8050,
+      "sha256": "558ba584bffef62139a84804a4f5f1141be59cd3c958b57830ca268eee26b7b2"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/(protected)/catalog/[id]/page.tsx",
+      "bytes": 266,
+      "sha256": "628ea03fdf0bbdcd5bb7f17770ea7938988490ef2a12aa4cc198cb4bae92bdc3"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/(protected)/catalog/nouveau/page.tsx",
+      "bytes": 167,
+      "sha256": "09453992b3d4a9713e7a61f5ce61a81b15a6e1a688654567c67b71f60e94c7b7"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/(protected)/catalog/page.tsx",
+      "bytes": 4506,
+      "sha256": "d114e1173403b21df20f604b158bf315a53ce548facd3553cd791171cf756613"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/(protected)/categories/page.tsx",
+      "bytes": 189,
+      "sha256": "59ab03dd30e81d279997f6940b4fae6c8aa7ed1aac4f7b109be4f125d176c52b"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/(protected)/layout.tsx",
+      "bytes": 297,
+      "sha256": "ff7b57e8b09804f4e106a7c5c932cef092fe4813f4d87f6c82998004c5b8725f"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/(protected)/media/page.tsx",
+      "bytes": 16087,
+      "sha256": "b635d0803bd1ab4bc5322e7bae019e3c1cd4ddf9542c6b397da498806937fabb"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/(protected)/messages/page.tsx",
+      "bytes": 8759,
+      "sha256": "f4351f4b7255d04bc5b6db5de8c70d06e852d159f4774d47e86c2a114163ad52"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/(protected)/page.tsx",
+      "bytes": 8770,
+      "sha256": "5cc4f822675856af1243b4c337934fcb5eb41e6b0805b080ad9514ec348dcd7a"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/(protected)/pages/page.tsx",
+      "bytes": 179,
+      "sha256": "861b87a139ceae039ae0e0d9b4ea0e9ba37ece8aa703eae165c662ef88a03077"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/(protected)/redirects/page.tsx",
+      "bytes": 187,
+      "sha256": "1a76d0264757fd72f021038c8415979a146dc327fc11c058ce3b45e163ae6266"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/(protected)/settings/page.tsx",
+      "bytes": 158,
+      "sha256": "838f2c011aa3c0c9086e7861417d400b22f360ea71d32fdbd35a02557ef816c7"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/(protected)/testimonials/page.tsx",
+      "bytes": 193,
+      "sha256": "b22d0c5c61af4a33e3aa2bcffab74fbfb55719cc42fe1c1bb765ebfa6ea14170"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/(protected)/users/page.tsx",
+      "bytes": 179,
+      "sha256": "3a1e1ab1ddb6eb17e2c448761110b65885097f43dc26bb1f5966be825fdceeb5"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/layout.tsx",
+      "bytes": 198,
+      "sha256": "c74b17378b4cb157d83181ff0e4cc849785b1ce9933d1df69606cf44be9316cf"
+    },
+    {
+      "path": "web/app/bureau-prive-lsv-7c2a91e4f683b6d0/login/page.tsx",
+      "bytes": 2419,
+      "sha256": "234e6eb3ccf9002f102a1fb721f1bcdda98553608f7b0d9f4bf3201c416e8b69"
+    },
+    {
+      "path": "web/app/confidentialite/page.tsx",
+      "bytes": 2116,
+      "sha256": "8cc0a8362438c409b1c6c3f8c53d2ebb8a7dbcb00b2fdb5aea920a41e2059a1e"
+    },
+    {
+      "path": "web/app/contact/page.tsx",
+      "bytes": 1340,
+      "sha256": "71fb20f3b6d091dc2eb65d1c1c8ad0415368fda89247ce6e0506899c243d7c14"
+    },
+    {
+      "path": "web/app/design-overrides.css",
+      "bytes": 85,
+      "sha256": "f7e7ceb939668e1f9e3ad23cc23897c2e9cb1e1bbc366caf5d88a5074ee1a667"
+    },
+    {
+      "path": "web/app/design-system.css",
+      "bytes": 109242,
+      "sha256": "17d2da79abab9298067ce1e627cc6a2b63b710a1f769ce85518bbfd880e2fac9"
+    },
+    {
+      "path": "web/app/en/blog/[slug]/page.tsx",
+      "bytes": 800,
+      "sha256": "fd5a441adc2da486cabfad4fa9ceaf9ffeb2af7b54f4d79d4cfba9f42ce0703b"
+    },
+    {
+      "path": "web/app/en/blog/page.tsx",
+      "bytes": 1325,
+      "sha256": "f7db3ec73bfcc799ae31f87702d1a52411bc424866350e4e51479482cbbc9c35"
+    },
+    {
+      "path": "web/app/en/not-found.tsx",
+      "bytes": 610,
+      "sha256": "82f1fe4102e7e0340733fc36588f1b7f1fc1110a4020c5fb72932ac8eac93944"
+    },
+    {
+      "path": "web/app/en/page.tsx",
+      "bytes": 6476,
+      "sha256": "a40b9ab03d17fd923446128e6fbd94d140fb7e4f0093ef390754ecd9a722b4a2"
+    },
+    {
+      "path": "web/app/en/projects/[slug]/page.tsx",
+      "bytes": 1162,
+      "sha256": "0734f7ba6122a6c56049b5df480079bccc807d3cf093f7e6847e0ca541c22ca0"
+    },
+    {
+      "path": "web/app/en/projects/page.tsx",
+      "bytes": 1511,
+      "sha256": "c968c3a8f077aa85f7339bfb95c25a65d1ef983ab877ed41bd5cf1b9fffcc4b3"
+    },
+    {
+      "path": "web/app/expertises/[slug]/page.tsx",
+      "bytes": 836,
+      "sha256": "1c95a04257462049df1b0c2eaf775202f9226143290bd3857c566cc0e6495612"
+    },
+    {
+      "path": "web/app/expertises/page.tsx",
+      "bytes": 695,
+      "sha256": "231694e05d9961ed585bc55fd3aec7aaa27f24ff5c0a6c49449a2751ba371b0a"
+    },
+    {
+      "path": "web/app/globals.css",
+      "bytes": 51482,
+      "sha256": "b0f8d9ab1322be6a2ba75895cf84145ef683a05d7adf5e59ccc99e96814026b3"
+    },
+    {
+      "path": "web/app/layout.tsx",
+      "bytes": 1551,
+      "sha256": "2958becc48e49724f465cd29d84a4336988db7d71fa78ec7f5bb347651d4dabe"
+    },
+    {
+      "path": "web/app/mentions-legales/page.tsx",
+      "bytes": 2555,
+      "sha256": "3934cef6392a693726b37a77e9aa3a83a9f39193dd9784936653311366e3d3cd"
+    },
+    {
+      "path": "web/app/not-found.tsx",
+      "bytes": 623,
+      "sha256": "f21d4bf27ac0947203b9aaa0149bcfa83fa8c8bc532ef0b548eb89c9e1ebeb78"
+    },
+    {
+      "path": "web/app/page.tsx",
+      "bytes": 6383,
+      "sha256": "a7c32e616981848434d1e4e741d043156806434542ebac5e780ee5485729853d"
+    },
+    {
+      "path": "web/app/production.css",
+      "bytes": 34783,
+      "sha256": "5d9a1882a824906e7ee57f79969a3b5a8090ba266fa274c1a8093945af5d016b"
+    },
+    {
+      "path": "web/app/produits/[slug]/page.tsx",
+      "bytes": 777,
+      "sha256": "cd4c31beb8713d0415d515e4db1f97bda710daf9c8bd65fa07f4f19b80047ccc"
+    },
+    {
+      "path": "web/app/produits/page.tsx",
+      "bytes": 3519,
+      "sha256": "f8f7602ed23363a54a415567c3e6f54fe9e021b0c1795a341348b0457dde7001"
+    },
+    {
+      "path": "web/app/projets/[slug]/page.tsx",
+      "bytes": 1157,
+      "sha256": "b3b12c829d5334a602dc87d01bff4bc9dd13689f03abb80f283bc2fa3ed646cb"
+    },
+    {
+      "path": "web/app/projets/page.tsx",
+      "bytes": 6911,
+      "sha256": "f5b906ac4a72d08667414aaeaae9575129ebe93783ce687af06fbc3d1afb5611"
+    },
+    {
+      "path": "web/app/refonte-detail.css",
+      "bytes": 33561,
+      "sha256": "ec3edc906d4a5d6095a5e69448f1bee37930cdffd5c90e61f92d1b2a639fad05"
+    },
+    {
+      "path": "web/app/refonte.css",
+      "bytes": 70520,
+      "sha256": "14f41d9a196577c55613ea3bb0a7784516868117ec310fa6f8045bde1de72031"
+    },
+    {
+      "path": "web/app/studio/page.tsx",
+      "bytes": 3431,
+      "sha256": "e195f87de25364007653dfe066796134185f6f0954023b58c4efd75be38a7cb5"
+    },
+    {
+      "path": "web/app/tokens.css",
+      "bytes": 991,
+      "sha256": "3bff9cc541329b98e7b500e495a3a395d8f1160282253bcc57c674f71e4114c2"
+    },
+    {
+      "path": "web/components/admin-audit-log.tsx",
+      "bytes": 16958,
+      "sha256": "294bdd56eef957c660274a0c997ec519d01a8d4d38bda849340ff6ffb38e8395"
+    },
+    {
+      "path": "web/components/admin-brand-settings.tsx",
+      "bytes": 16447,
+      "sha256": "1f40e7c1d2af6d4f90548aa99b82a75ff7c9bcf74eaa3a0a5b1a9f7033bf8251"
+    },
+    {
+      "path": "web/components/admin-catalog-editor.tsx",
+      "bytes": 13768,
+      "sha256": "33f57bc65d16674a1821ac1698ca87e148f35e98af18bad4c7651aa0c740fc8e"
+    },
+    {
+      "path": "web/components/admin-resource-manager.tsx",
+      "bytes": 42010,
+      "sha256": "9196f520025045b558ece9da09c32c1dedb0d7a61f9d6dea65ed6c8c336e142e"
+    },
+    {
+      "path": "web/components/admin-shell.tsx",
+      "bytes": 3354,
+      "sha256": "5f160c2f40b37bee45cfa6cb82c366581f8ddfec47349b0f724bc455289c004d"
+    },
+    {
+      "path": "web/components/article-detail.tsx",
+      "bytes": 2163,
+      "sha256": "5eadb5877b91566675f14c16e6113fa96abe01905801fe71bdc9af98a7408ef1"
+    },
+    {
+      "path": "web/components/article-reading-progress.tsx",
+      "bytes": 1042,
+      "sha256": "73a5c479a6ff4b0e2f9e283ddc5ea780c46b56899e5ae1c2f99ee6f59d03dcdb"
+    },
+    {
+      "path": "web/components/category-icon-picker.tsx",
+      "bytes": 2249,
+      "sha256": "0716bde02cd0ba5897b52c55963800ca14673722b0902d1b3cc3b1c246942b36"
+    },
+    {
+      "path": "web/components/component-preview.tsx",
+      "bytes": 2773,
+      "sha256": "b4d6a5a80af9c2f6af708f40554687070d4a320e65fe254e30f38f8c3bb080af"
+    },
+    {
+      "path": "web/components/editorial-body-editor.tsx",
+      "bytes": 6727,
+      "sha256": "5bc041caa7d7becdebf20b68cbcd8661c2a40569d9f9ee38b57c963cebcb930c"
+    },
+    {
+      "path": "web/components/expertise-catalog.tsx",
+      "bytes": 2965,
+      "sha256": "d9ff168ff26ab1bbd138ffa957dce040b21a6130c1d82971b30b67a69596e826"
+    },
+    {
+      "path": "web/components/expertise-detail.tsx",
+      "bytes": 1961,
+      "sha256": "4decd64df15353c7f784272c9fb0dfd7f8210ea7959fc7453601abc45b51389d"
+    },
+    {
+      "path": "web/components/markdown-content.tsx",
+      "bytes": 3938,
+      "sha256": "65c1d4c1cf6c1aae9a5ea08f3a1c9d5588aada95a45cc3e98d96372c5dc10372"
+    },
+    {
+      "path": "web/components/product-detail.tsx",
+      "bytes": 5267,
+      "sha256": "40754f6d9f68561200d535d0a343e5eddbc125d2c9ba1a68318fbc47848da49d"
+    },
+    {
+      "path": "web/components/project-case.tsx",
+      "bytes": 8589,
+      "sha256": "8a0c0f1515730a88a74cab277404cd5e47668c27b03d429f3f5ac9cdaea5a854"
+    },
+    {
+      "path": "web/components/site-shell.tsx",
+      "bytes": 7606,
+      "sha256": "c1e0830389f58bf6097a78baa02bf88f32fbe231f848d2995298587f31389e0a"
+    },
+    {
+      "path": "web/components/ui/button.module.css",
+      "bytes": 2067,
+      "sha256": "085fedf239ed1971d9b66a7039443b65332068a8006db9d4fcadbf6fa2e29d58"
+    },
+    {
+      "path": "web/components/ui/button.tsx",
+      "bytes": 1053,
+      "sha256": "1a2ce05b20f089ea4496958a85fd036cb379a0110750ac78b658c506ada0b0cf"
+    },
+    {
+      "path": "web/components/ui/field.module.css",
+      "bytes": 1316,
+      "sha256": "920cd552a95b4700f30d4a5b0d34e40844f4d4d1d5c0318416053ab9bcff61b0"
+    },
+    {
+      "path": "web/components/ui/field.tsx",
+      "bytes": 2391,
+      "sha256": "63d2827fe151626f15c55d7b7ecb2c586ab617578c8d6d5dcf70b8569af20464"
+    },
+    {
+      "path": "web/components/ui/icon.tsx",
+      "bytes": 2517,
+      "sha256": "1480705edc8e4b707621fcc0e707718739ba26e1486e324b407efb135b2897ab"
+    },
+    {
+      "path": "web/components/ui/index.ts",
+      "bytes": 272,
+      "sha256": "26fcbbdafbca2cc9feb88170db4ac904e5a9ecc84c8a002b8a32fa73b0ee87af"
+    },
+    {
+      "path": "web/components/ui/status-badge.module.css",
+      "bytes": 900,
+      "sha256": "1255e6c365a8e62ae242533b34220adce1eec93503e636f389873102d521ee40"
+    },
+    {
+      "path": "web/components/ui/status-badge.tsx",
+      "bytes": 623,
+      "sha256": "b1256bfb1a31f6362224fd43542f55e3ec388b4d67bcd2a0ac22f94771f029a6"
+    },
+    {
+      "path": "web/components/visuals/clockwork-lens.tsx",
+      "bytes": 2079,
+      "sha256": "718d77057460ea5d24eb9064a02b80fcb1915fefb093600d44d81fc8708b7551"
+    },
+    {
+      "path": "web/features/brand/identity.ts",
+      "bytes": 1514,
+      "sha256": "416b44b60b9a626809596d9101fcdcd2f9d6cba6f9dbe821f12541e0716e1c8e"
+    },
+    {
+      "path": "web/features/brand/repository.ts",
+      "bytes": 563,
+      "sha256": "6d9d4bb044531241fda62c741872121f48abd10cb322c9e5351dc22a5a4b61d1"
+    },
+    {
+      "path": "web/features/catalog/catalog.module.css",
+      "bytes": 12800,
+      "sha256": "1d090e90af99eff654ab0cd5884146d90d3c82d2f846aadb51c6c969274eac2f"
+    },
+    {
+      "path": "web/features/catalog/repository.ts",
+      "bytes": 6984,
+      "sha256": "845f5c4f61fdf12b0ea8eae5c022ba200301a8cb429b6120a106c04bb676ae14"
+    },
+    {
+      "path": "web/features/catalog/types.ts",
+      "bytes": 1624,
+      "sha256": "2122965c0bef45dc4a1ab77a1e2c641dba894077cf9cfea9d7115f788a5d9dd3"
+    },
+    {
+      "path": "web/features/contact/contact-form.tsx",
+      "bytes": 5148,
+      "sha256": "030507371b468dec33ba9344fd4065a7291dcdc187ca029d4e25fc3174256b7e"
+    },
+    {
+      "path": "web/features/content/repository.ts",
+      "bytes": 4451,
+      "sha256": "77261f1333ad2295e3a8185947fff7bacecc8643e878987ad85e9fb597c2bf2d"
+    },
+    {
+      "path": "web/features/creative/repository.ts",
+      "bytes": 2226,
+      "sha256": "9bcb91167f1f41c73a2f5387725db9d46adc998e9af9ca6e36f8217256adf3e4"
+    },
+    {
+      "path": "web/features/offers/repository.ts",
+      "bytes": 5984,
+      "sha256": "ba1fc94d4d9cabbdccae480ac450b3779833f037373d5f87b595ef694a45d025"
+    },
+    {
+      "path": "web/lib/admin-auth.ts",
+      "bytes": 1445,
+      "sha256": "10a9cc9ee02db576e207fd5e8bc8e488cfe7d217e5226b5988b957486eb7f585"
+    },
+    {
+      "path": "web/lib/admin-rest.ts",
+      "bytes": 3032,
+      "sha256": "8c3e129c55a36cf8eea587f4b992d97321926472885a72fbf8e9ad7148e792ab"
+    },
+    {
+      "path": "web/lib/supabase/public.ts",
+      "bytes": 1330,
+      "sha256": "200ee06b1ab6daf4a1dece2a6226136307ba85632995253e0b66d88c72ee727e"
+    },
+    {
+      "path": "web/lib/worker-env.ts",
+      "bytes": 347,
+      "sha256": "94a63e480fdb346562343453baad348c4ed2fe14c6c852243e80cfd09f6cce94"
+    },
+    {
+      "path": "web/public/brand/lsv-crest.jpg",
+      "bytes": 864870,
+      "sha256": "14d4c8d3abb1f5001fe58faf6e521a702b80520894d56ad680116e8c3d265acc"
+    },
+    {
+      "path": "web/public/favicon.ico",
+      "bytes": 16146,
+      "sha256": "3e23086970955567c4c0ea3afc6fd0c9688fd120c5d855534375b61c76cf69ab"
+    },
+    {
+      "path": "web/public/images/404-broken-gear.png",
+      "bytes": 1012666,
+      "sha256": "438500548668a305ae16ccf8074ae7dc091828c63e66030e6e9bcb396e535d40"
+    },
+    {
+      "path": "web/public/images/digital-suite.jpg",
+      "bytes": 82727,
+      "sha256": "661a38dacf5a304339f33750008f35d66efbdde72bd2c4b22415b4b9efdd60f7"
+    },
+    {
+      "path": "web/public/images/hero-clockwork.png",
+      "bytes": 652115,
+      "sha256": "b72398de94d7724cf2dc96abdd13dc8e3ea0c9043153cafba0f4e3a63786776a"
+    },
+    {
+      "path": "web/public/images/shop-mockup.png",
+      "bytes": 668803,
+      "sha256": "58ae92a6e688e0dde4b98d1fdf4bca6c80bb3c01862794b397451c488dd6b790"
+    },
+    {
+      "path": "web/public/images/studio-interior.jpg",
+      "bytes": 141874,
+      "sha256": "7eed2dc3f06f0da644df3f6b8193bfedce689b7ca062b4558c68498470601d52"
+    },
+    {
+      "path": "web/tests/visual/admin-check.mjs",
+      "bytes": 10202,
+      "sha256": "34e66d02476ed5362e5223958275ea8f3459a9c2c39cb376cbd481bc7e5e0e23"
+    },
+    {
+      "path": "web/tests/visual/detail-fixtures.tsx",
+      "bytes": 5022,
+      "sha256": "5f251e0174a05d9a6df88fa155d520c96d092fe8c175d6de16f3c759404abc78"
+    },
+    {
+      "path": "web/tests/visual/harness.tsx",
+      "bytes": 3094,
+      "sha256": "a57fe384177fd6c05f6aab5a67fc48768d2b41d980006ca69dc46c79addc61ea"
+    },
+    {
+      "path": "web/tests/visual/index.html",
+      "bytes": 294,
+      "sha256": "5002f1218109ef127f5b332d0e345382cf6a59901943d1e7dd532f66ad8c84e2"
+    },
+    {
+      "path": "web/tests/visual/link.tsx",
+      "bytes": 168,
+      "sha256": "dd4f1a1bfb2c93c4930ce6012fe714f3cc333078b68eccfbcb083eea99a3de05"
+    },
+    {
+      "path": "web/tests/visual/navigation.ts",
+      "bytes": 410,
+      "sha256": "b61df21199d93f5dd7c78b7d4fb2fbb8e90bcd406ddd10011a0f3a624f91fb9c"
+    },
+    {
+      "path": "web/tests/visual/public-check.mjs",
+      "bytes": 4137,
+      "sha256": "498e130cd0518c435fac9bd949e18dd0b35918f08733297d24aebe6873480365"
+    },
+    {
+      "path": "web/tests/visual/second-pass-check.mjs",
+      "bytes": 11281,
+      "sha256": "10799af0684afe8c6adcd4b571653ade7434aca487bd37cada9976250ad1b399"
+    },
+    {
+      "path": "web/tests/visual/vite.config.ts",
+      "bytes": 476,
+      "sha256": "c66c05f54ff279f2014071939a64560ba0e76ee679ed74df54e66da9d9df60cf"
+    }
+  ]
+}

@@ -1,44 +1,101 @@
 import Link from "next/link";
 import { getPublicPage } from "../../features/content/repository";
-import { ClockworkLens } from "../../components/visuals/clockwork-lens";
-import styles from "../../features/catalog/catalog.module.css";
 
-export const metadata = { title: "À propos — Le Studio Viral", description: "Découvrez la démarche du Studio Viral." };
-
+export const metadata = {
+  title: "À propos — Le Studio Viral",
+  description: "Découvrez la vision et les valeurs du Studio Viral.",
+};
+const values = [
+  {
+    title: "Excellence",
+    body: "Soigner chaque détail, de la première intention à l’expérience finale.",
+  },
+  {
+    title: "Audace",
+    body: "Explorer les possibles et créer des expériences qui sortent du cadre.",
+  },
+  {
+    title: "Engagement",
+    body: "Écouter, comprendre et construire une relation de confiance.",
+  },
+];
 export default async function AboutPage() {
   const page = await getPublicPage("a-propos", "fr");
-  const sections = page?.sections.filter((section) => section.type !== "hero") ?? [];
-
+  const sections =
+    page?.sections.filter((section) => section.type !== "hero") ?? [];
   return (
-    <main className={`${styles.page} aboutPage`}>
-      <section className="about-hero" aria-labelledby="about-title">
-        <div className="about-hero__visual" aria-hidden="true"><ClockworkLens /></div>
-        <div className="about-hero__copy">
-          <p className={styles.eyebrow}>LE STUDIO / À PROPOS</p>
-          <h1 id="about-title">{page?.title ?? "Une maison pour les idées."}</h1>
-          <p>Un studio indépendant à la croisée de la technologie et de la création. Nous imaginons des expériences numériques avec intention, du premier échange jusqu’au dernier détail.</p>
-          <Link className="text-link" href="/contact">Parler de votre projet <span aria-hidden="true">↗</span></Link>
+    <main className="lux-about">
+      <section className="lux-about__hero">
+        <img src="/images/studio-interior.jpg" alt="" />
+        <div>
+          <p className="lux-eyebrow">UNE MAISON POUR LES IDÉES</p>
+          <h1>{page?.title ?? "Notre vision."}</h1>
         </div>
-        <span className="about-hero__index" aria-hidden="true">LSV / ABJ</span>
+        <a href="#notre-mission" aria-label="Découvrir notre mission">
+          ↓
+        </a>
       </section>
-      <section className="about-values section-wrap">
-        <div className="section-kicker"><span>01 / NOTRE DÉMARCHE</span><span>TECHNOLOGIE UTILE · CRÉATION EXIGEANTE</span></div>
-        {sections.length ? <div className="about-values__grid">{sections.map((section, index) => {
-          const heading = typeof section.content.heading === "string" ? section.content.heading : "";
-          const body = typeof section.content.body === "string" ? section.content.body : "";
-          const caption = typeof section.content.caption === "string" ? section.content.caption : "";
-          if (!heading && !body && !caption) return null;
-          return <article key={index}><span>{String(index + 1).padStart(2, "0")}</span>{heading && <h2>{heading}</h2>}{body && <p>{body}</p>}{caption && <p>{caption}</p>}</article>;
-        })}</div> : <div className="about-values__grid">
-          <article><span>01</span><h2>Comprendre avant de construire.</h2><p>Chaque projet commence par l’écoute et la compréhension des usages, des contraintes et de l’intention.</p></article>
-          <article><span>02</span><h2>Créer avec intention.</h2><p>Le design et la technologie servent un objectif clair : rendre l’expérience plus simple, plus cohérente et plus mémorable.</p></article>
-          <article><span>03</span><h2>Soigner chaque détail.</h2><p>Une réalisation exigeante se construit dans la durée, du système visuel à la qualité de l’interface.</p></article>
-        </div>}
+      <section className="lux-about__mission" id="notre-mission">
+        <article>
+          <p className="lux-eyebrow">01 / CE QUI NOUS ANIME</p>
+          <h2>Notre mission</h2>
+          <p>
+            Donner vie aux idées en réunissant création, design et technologie.
+            Nous imaginons des expériences numériques utiles, cohérentes et
+            mémorables.
+          </p>
+        </article>
+        <span className="lux-ornament" aria-hidden="true">
+          ◇
+        </span>
+        <article>
+          <p className="lux-eyebrow">02 / CE QUI NOUS GUIDE</p>
+          <h2>L’aspiration</h2>
+          <p>
+            Un studio indépendant où chaque projet se construit avec intention.
+            Comprendre votre vision et lui donner une forme singulière, sans
+            compromis sur le détail.
+          </p>
+        </article>
       </section>
-      <section className="about-contact section-wrap">
-        <p className={styles.eyebrow}>UNE IDÉE À FAIRE GRANDIR ?</p>
-        <h2>Faisons le premier pas.</h2>
-        <Link className="manifesto__cta" href="/contact">Démarrer une conversation <span aria-hidden="true">↗</span></Link>
+      {sections.length > 0 && (
+        <section className="lux-about__editorial">
+          {sections.map((section, index) => (
+            <article key={index}>
+              {typeof section.content.heading === "string" && (
+                <h2>{section.content.heading}</h2>
+              )}
+              {typeof section.content.body === "string" && (
+                <p>{section.content.body}</p>
+              )}
+            </article>
+          ))}
+        </section>
+      )}
+      <section className="lux-values">
+        <p className="lux-eyebrow">NOTRE SOCLE COMMUN</p>
+        <h2>Nos valeurs</h2>
+        <div>
+          {values.map((value, index) => (
+            <article key={value.title}>
+              <b>0{index + 1}</b>
+              <h3>{value.title}</h3>
+              <span aria-hidden="true">── ◇ ──</span>
+              <p>{value.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="lux-about__cta">
+        <p className="lux-eyebrow">UNE VISION À PARTAGER</p>
+        <h2>
+          Votre prochaine histoire
+          <br />
+          s’écrit ici.
+        </h2>
+        <Link className="lux-button" href="/contact">
+          Rencontrons-nous ↗
+        </Link>
       </section>
     </main>
   );

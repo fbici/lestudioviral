@@ -1,7 +1,41 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCatalogItem } from "../../../../features/catalog/repository";
-import styles from "../../../../features/catalog/catalog.module.css";
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> { const { slug } = await params; const item = await getCatalogItem(slug, "en"); return item ? { title: item.translation.seo_title || `${item.translation.title} — Le Studio Viral`, description: item.translation.seo_description || item.translation.excerpt || undefined } : { title: "Project not found" }; }
-export default async function EnglishProjectDetail({ params }: { params: Promise<{ slug: string }> }) { const { slug } = await params; const item = await getCatalogItem(slug, "en"); if (!item) notFound(); const cover = item.media.find((media) => media.role === "cover" || media.role === "gallery"); return <main className={styles.page}><article className={styles.detail}><p className={styles.eyebrow}>{item.item_type.toUpperCase()} / {item.progress_status.replaceAll("_", " ").toUpperCase()}</p><h1>{item.translation.title}</h1>{item.translation.excerpt && <p className={styles.detailLead}>{item.translation.excerpt}</p>}{cover && <figure className={styles.detailCover}><img src={cover.url} alt={cover.alt} />{cover.caption && <figcaption>{cover.caption}</figcaption>}</figure>}<div className={styles.detailSection}>{item.translation.description && <p>{item.translation.description}</p>}{item.translation.objectives && <><h2>Objectives</h2><p>{item.translation.objectives}</p></>}{item.translation.problem_statement && <><h2>The challenge</h2><p>{item.translation.problem_statement}</p></>}{item.translation.solution && <><h2>Our approach</h2><p>{item.translation.solution}</p></>}{item.translation.features.length > 0 && <ul>{item.translation.features.map((feature, index) => <li key={index}>{feature}</li>)}</ul>}</div><nav className={styles.detailLinks} aria-label="Project navigation"><Link href="/en/projects">All projects</Link><Link href="/contact">Start a conversation</Link></nav></article></main>; }
+import {
+  getCatalogItem,
+  listCatalog,
+} from "../../../../features/catalog/repository";
+import { ProjectCase } from "../../../../components/project-case";
+type Props = { params: Promise<{ slug: string }> };
+export async function generateMetadata({ params }: Props) {
+  const { slug } = await params;
+  const item = await getCatalogItem(slug, "en");
+  return item
+    ? {
+        title:
+          item.translation.seo_title ||
+          `${item.translation.title} — Le Studio Viral`,
+        description:
+          item.translation.seo_description ||
+          item.translation.excerpt ||
+          undefined,
+      }
+    : { title: "Project not found" };
+}
+export default async function ProjectDetail({ params }: Props) {
+  const { slug } = await params;
+  const item = await getCatalogItem(slug, "en");
+  if (!item) notFound();
+  const related = await listCatalog({
+    locale: "en",
+    type: item.item_type,
+    pageSize: 4,
+  });
+  return (
+    <ProjectCase
+      item={item}
+      related={related.items
+        .filter((entry) => entry.id !== item.id)
+        .slice(0, 3)}
+      locale="en"
+    />
+  );
+}

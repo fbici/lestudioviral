@@ -1,0 +1,8 @@
+{
+  "checks": [
+    "6 missing detail routes return 404 with shared header",
+    "English about anchor exists",
+    "favicon valid ICO bytes served HTTP200"
+  ],
+  "errors": []
+}

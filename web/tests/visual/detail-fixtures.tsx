@@ -1,0 +1,157 @@
+// Fictional public content. These fixtures exist only in the Vite test harness.
+import { ProjectCase } from "../../components/project-case";
+import { ProductDetail } from "../../components/product-detail";
+import { ExpertiseDetail } from "../../components/expertise-detail";
+import { ArticleDetail } from "../../components/article-detail";
+import type { CatalogItem } from "../../features/catalog/types";
+const body =
+  "Une expérience de test pour vérifier le rendu des contenus du studio.\n\n## Une idée prend forme\n\nUn texte **important**, un passage *en italique* et un [lien sûr](https://example.com).\n\n- Concevoir une expérience claire\n- Respecter chaque détail\n- Construire pour durer\n\n> La précision fait la différence.\n\n![Illustration de test](/images/studio-interior.jpg)\n\n<script>alert('unsafe')</script>\n\n[Unsafe](javascript:alert)";
+const project: CatalogItem = {
+  id: "test-only",
+  item_type: "project",
+  progress_status: "completed",
+  featured: true,
+  start_date: "2026-01-01",
+  completion_date: "2026-12-01",
+  translation: {
+    locale: "fr",
+    title: "Une autre idée du numérique",
+    slug: "test-only",
+    excerpt:
+      "Une réalisation fictive pour vérifier les compositions du site, sans publier de contenu de démonstration.",
+    description: body,
+    objectives:
+      "Réunir une vision claire, une identité forte et une expérience utile.",
+    problem_statement:
+      "Comment transformer une intuition en une expérience accessible et durable ?",
+    solution: "Une démarche sur mesure, de la conception au dernier détail.",
+    features: [
+      "Design soigné",
+      "Interface accessible",
+      "Expérience responsive",
+    ],
+    target_audience: "Les équipes qui souhaitent donner forme à leurs idées.",
+    seo_title: null,
+    seo_description: null,
+  },
+  technologies: [
+    { id: "a", name: "React", slug: "react" },
+    { id: "b", name: "Design", slug: "design" },
+  ],
+  categories: [{ id: "c", name: "Création numérique", slug: "creation" }],
+  links: [
+    {
+      id: "d",
+      label: "Explorer le projet de test",
+      url: "https://example.com",
+      link_type: "website",
+    },
+  ],
+  media: [
+    {
+      url: "/images/studio-interior.jpg",
+      mime_type: "image/jpeg",
+      alt: "Illustration fictive du studio",
+      role: "cover",
+      caption: null,
+    },
+  ],
+};
+export const detailFixtures = {
+  "detail-project": (
+    <ProjectCase
+      item={project}
+      related={[
+        {
+          ...project,
+          id: "related",
+          translation: {
+            ...project.translation,
+            title: "L’atelier des possibles",
+          },
+        },
+      ]}
+    />
+  ),
+  "detail-project-en": (
+    <ProjectCase
+      item={{
+        ...project,
+        translation: {
+          ...project.translation,
+          title: "A new perspective on digital",
+          locale: "en",
+        },
+      }}
+      locale="en"
+    />
+  ),
+  "detail-product": (
+    <ProductDetail
+      product={{
+        id: "test-only",
+        slug: "test-only",
+        title: "Le guide des idées qui prennent vie",
+        excerpt:
+          "Une ressource fictive pour vérifier la présentation des produits du studio.",
+        description: body,
+        features: [
+          "Des méthodes concrètes",
+          "Une démarche pas à pas",
+          "Des ressources pour progresser",
+          "Une nouvelle perspective",
+        ],
+        targetAudience: "Créateurs, indépendants et équipes ambitieuses.",
+        productType: "digital",
+        availability: "available",
+        price: { amount: 19000, currency: "XOF" },
+        purchaseUrl: "https://example.com",
+        storeKey: "lsv",
+        coverImageUrl: "/images/shop-mockup.png",
+        faq: [
+          {
+            question: "Comment accéder au produit ?",
+            answer: "La commande est gérée par la boutique officielle.",
+          },
+          {
+            question: "À qui s’adresse cette ressource ?",
+            answer: "Aux personnes qui souhaitent apprendre et créer.",
+          },
+        ],
+      }}
+    />
+  ),
+  "detail-expertise": (
+    <ExpertiseDetail
+      item={{
+        id: "test-only",
+        slug: "test-only",
+        title: "Des expériences pensées pour durer.",
+        description: body,
+        benefits: [
+          "Une vision qui vous ressemble",
+          "Un accompagnement sur mesure",
+          "Une réalisation exigeante",
+        ],
+        featured: true,
+      }}
+    />
+  ),
+  "detail-article": (
+    <ArticleDetail
+      post={{
+        id: "test-only",
+        slug: "test-only",
+        title: "L’art du détail : quand une idée devient une expérience",
+        excerpt:
+          "Prendre le temps de penser, de concevoir et de raconter autrement.",
+        body,
+        publishedAt: "2026-12-01T12:00:00Z",
+        featured: true,
+        seoTitle: null,
+        seoDescription: null,
+        categories: [{ name: "Création", slug: "creation" }],
+      }}
+    />
+  ),
+};

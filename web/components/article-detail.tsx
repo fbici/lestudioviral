@@ -1,0 +1,62 @@
+import Link from "next/link";
+import type { BlogPost } from "../features/content/repository";
+import { getReadingTime } from "../features/content/repository";
+import { ArticleReadingProgress } from "./article-reading-progress";
+import { MarkdownContent } from "./markdown-content";
+export function ArticleDetail({
+  post,
+  locale = "fr",
+}: {
+  post: BlogPost;
+  locale?: "fr" | "en";
+}) {
+  const en = locale === "en";
+  return (
+    <main className="public-article-page">
+      <ArticleReadingProgress />
+      <header className="public-article-header">
+        <Link className="case-back" href={en ? "/en/blog" : "/blog"}>
+          ← {en ? "Back to the journal" : "Retour au journal"}
+        </Link>
+        <p className="lux-eyebrow">
+          JOURNAL / {getReadingTime(post.body)}{" "}
+          {en ? "MIN READ" : "MIN DE LECTURE"}
+        </p>
+        <h1>{post.title}</h1>
+        <div className="public-article-meta">
+          {post.publishedAt && (
+            <time dateTime={post.publishedAt}>
+              {new Date(post.publishedAt).toLocaleDateString(
+                en ? "en-GB" : "fr-FR",
+                { day: "numeric", month: "long", year: "numeric" },
+              )}
+            </time>
+          )}
+          {post.categories.map((category) => (
+            <span key={category.slug}>{category.name}</span>
+          ))}
+        </div>
+        {post.excerpt && (
+          <p className="public-article-excerpt">{post.excerpt}</p>
+        )}
+      </header>
+      <article className="public-article-body">
+        <MarkdownContent text={post.body} />
+      </article>
+      <footer className="public-article-footer">
+        <span>◇</span>
+        <p>
+          {en
+            ? "An idea worth exploring together?"
+            : "Une idée à explorer ensemble ?"}
+        </p>
+        <Link href="/contact" className="lux-button lux-button--outline">
+          {en ? "Start a conversation" : "Poursuivons la conversation"} ↗
+        </Link>
+        <Link className="public-return" href={en ? "/en/blog" : "/blog"}>
+          {en ? "All articles" : "Tous les articles"} →
+        </Link>
+      </footer>
+    </main>
+  );
+}

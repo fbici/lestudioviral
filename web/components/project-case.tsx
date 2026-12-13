@@ -1,0 +1,247 @@
+import Link from "next/link";
+import type { CatalogItem } from "../features/catalog/types";
+import { MarkdownContent } from "./markdown-content";
+import { Icon } from "./ui/icon";
+const progress = {
+  fr: {
+    unspecified: "Non précisé",
+    planned: "Prévu",
+    in_progress: "En cours",
+    paused: "En pause",
+    completed: "Terminé",
+  },
+  en: {
+    unspecified: "Not specified",
+    planned: "Planned",
+    in_progress: "In progress",
+    paused: "Paused",
+    completed: "Completed",
+  },
+};
+export function ProjectCase({
+  item,
+  related = [],
+  locale = "fr",
+}: {
+  item: CatalogItem;
+  related?: CatalogItem[];
+  locale?: "fr" | "en";
+}) {
+  const en = locale === "en",
+    index = en ? "/en/projects" : "/projets",
+    t = item.translation;
+  const cover = item.media.find(
+    (media) =>
+      media.mime_type.startsWith("image/") &&
+      (media.role === "cover" || media.role === "gallery"),
+  );
+  const gallery = item.media.filter(
+    (media) =>
+      media.url !== cover?.url &&
+      ["gallery", "video", "audio", "document"].includes(media.role),
+  );
+  const blocks = [
+    { title: en ? "The project" : "Le projet", text: t.description },
+    {
+      title: en ? "Context & challenge" : "Contexte & problématique",
+      text: t.problem_statement,
+    },
+    { title: en ? "Our objectives" : "Les objectifs", text: t.objectives },
+    { title: en ? "The solution" : "La solution", text: t.solution },
+    { title: en ? "Who it is for" : "Pour qui ?", text: t.target_audience },
+  ].filter((block) => block.text);
+  return (
+    <main className="public-case-page">
+      <section className={`case-cover ${cover ? "has-cover" : ""}`}>
+        {cover ? (
+          <img className="case-cover__image" src={cover.url} alt={cover.alt} />
+        ) : (
+          <div className="case-cover__placeholder" aria-hidden="true">
+            <Icon name="layers" width="130" height="130" />
+          </div>
+        )}
+        <div className="case-cover__shade" />
+        <div className="case-cover__copy">
+          <Link className="case-back" href={index}>
+            ← {en ? "All projects" : "Tous les projets"}
+          </Link>
+          <p className="lux-eyebrow">
+            {en ? "SELECTED WORK" : "UNE CRÉATION DU STUDIO"}
+            {item.featured ? " / SÉLECTION LSV" : ""}
+          </p>
+          <h1>{t.title}</h1>
+          {t.excerpt && <p>{t.excerpt}</p>}
+          <div className="case-tags">
+            {item.categories.map((category) => (
+              <span key={category.id}>{category.name}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+      <div className="public-case-grid">
+        <article className="public-case-body">
+          {blocks.map((block, i) => (
+            <section key={block.title}>
+              <span className="public-section-number">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h2>{block.title}</h2>
+              <MarkdownContent text={block.text!} />
+            </section>
+          ))}
+          {t.features.length > 0 && (
+            <section>
+              <h2>{en ? "Key features" : "Ce qui fait la différence"}</h2>
+              <ul className="case-feature-list">
+                {t.features.map((feature) => (
+                  <li key={feature}>
+                    <Icon name="check" width="18" height="18" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {gallery.length > 0 && (
+            <section>
+              <h2>{en ? "Inside the project" : "Au cœur du projet"}</h2>
+              <div className="case-media-gallery">
+                {gallery.map((media) => (
+                  <figure key={media.url}>
+                    {media.mime_type.startsWith("image/") ? (
+                      <img src={media.url} alt={media.alt} loading="lazy" />
+                    ) : media.mime_type.startsWith("video/") ? (
+                      <video
+                        controls
+                        preload="metadata"
+                        src={media.url}
+                        aria-label={media.alt}
+                      />
+                    ) : media.mime_type.startsWith("audio/") ? (
+                      <audio
+                        controls
+                        preload="none"
+                        src={media.url}
+                        aria-label={media.alt}
+                      />
+                    ) : (
+                      <a href={media.url} target="_blank" rel="noreferrer">
+                        {media.alt ||
+                          (en ? "Open document" : "Ouvrir le document")}{" "}
+                        ↗
+                      </a>
+                    )}
+                    {media.caption && <figcaption>{media.caption}</figcaption>}
+                  </figure>
+                ))}
+              </div>
+            </section>
+          )}
+        </article>
+        <aside className="public-case-facts">
+          <p className="lux-eyebrow">
+            {en ? "PROJECT DETAILS" : "LE PROJET EN BREF"}
+          </p>
+          <dl>
+            <div>
+              <dt>{en ? "Status" : "Avancement"}</dt>
+              <dd>
+                <span className="case-status">
+                  {progress[locale][item.progress_status]}
+                </span>
+              </dd>
+            </div>
+            {item.start_date && (
+              <div>
+                <dt>{en ? "Started" : "Début"}</dt>
+                <dd>
+                  {new Date(`${item.start_date}T00:00:00`).toLocaleDateString(
+                    en ? "en-GB" : "fr-FR",
+                    { year: "numeric", month: "long" },
+                  )}
+                </dd>
+              </div>
+            )}
+            {item.completion_date && (
+              <div>
+                <dt>{en ? "Delivered" : "Livraison"}</dt>
+                <dd>
+                  {new Date(
+                    `${item.completion_date}T00:00:00`,
+                  ).toLocaleDateString(en ? "en-GB" : "fr-FR", {
+                    year: "numeric",
+                    month: "long",
+                  })}
+                </dd>
+              </div>
+            )}
+          </dl>
+          {item.technologies.length > 0 && (
+            <>
+              <h2>{en ? "Technologies" : "Savoir-faire & technologies"}</h2>
+              <div className="case-tags">
+                {item.technologies.map((tech) => (
+                  <span key={tech.id}>{tech.name}</span>
+                ))}
+              </div>
+            </>
+          )}
+          {item.links.length > 0 && (
+            <nav
+              className="case-external-links"
+              aria-label={en ? "Project links" : "Liens du projet"}
+            >
+              {item.links.map((link) => (
+                <a
+                  href={link.url}
+                  key={link.id}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {link.label} ↗
+                </a>
+              ))}
+            </nav>
+          )}
+          <Link className="lux-button" href="/contact">
+            {en ? "Start a conversation" : "Parlons de votre projet"} ↗
+          </Link>
+        </aside>
+      </div>
+      {related.length > 0 && (
+        <section className="case-related">
+          <div className="lux-section-line">
+            <h2>{en ? "Other perspectives" : "D’autres perspectives"}</h2>
+            <Link href={index}>
+              {en ? "All projects" : "Tous les projets"} ↗
+            </Link>
+          </div>
+          <div>
+            {related.map((entry) => {
+              const image = entry.media.find((media) =>
+                media.mime_type.startsWith("image/"),
+              );
+              return (
+                <Link
+                  key={entry.id}
+                  href={`${index}/${encodeURIComponent(entry.translation.slug)}`}
+                >
+                  {image ? (
+                    <img src={image.url} alt={image.alt} loading="lazy" />
+                  ) : (
+                    <div className="case-related-placeholder">
+                      <Icon name="layers" width="40" height="40" />
+                    </div>
+                  )}
+                  <span>{entry.categories[0]?.name || "LE STUDIO VIRAL"}</span>
+                  <h3>{entry.translation.title}</h3>
+                  <b>{en ? "Explore" : "Découvrir"} ↗</b>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+    </main>
+  );
+}

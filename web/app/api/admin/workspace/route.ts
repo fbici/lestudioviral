@@ -10,6 +10,15 @@ import {
 
 type Resource = "categories" | "pages" | "testimonials" | "settings" | "audit" | "redirects" | "users";
 const resources = new Set<Resource>(["categories", "pages", "testimonials", "settings", "audit", "redirects", "users"]);
+const tableNames: Record<Resource, string> = {
+  categories: "categories",
+  pages: "pages",
+  testimonials: "testimonials",
+  settings: "site_settings",
+  audit: "audit_logs",
+  redirects: "redirects",
+  users: "admin_users",
+};
 const uuidParam = (request: Request) => new URL(request.url).searchParams.get("id");
 const text = (value: unknown, min: number, max: number) => typeof value === "string" && value.trim().length >= min && value.trim().length <= max;
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -43,7 +52,7 @@ export async function GET(request: Request) {
     redirects: "id,source_path,destination_path,status_code,is_active",
     users: "id,display_name,is_active,last_login_at,created_at",
   };
-  const path = `${resource}?select=${encodeURIComponent(selects[resource])}&order=${resource === "categories" ? "sort_order.asc" : resource === "audit" ? "created_at.desc" : "id.asc"}&limit=200`;
+  const path = `${tableNames[resource]}?select=${encodeURIComponent(selects[resource])}&order=${resource === "categories" ? "sort_order.asc" : resource === "audit" ? "created_at.desc" : "id.asc"}&limit=200`;
   const response = await adminFetch(context, path, { cache: "no-store" });
   if (!response.ok) return errorResponse(`Impossible de charger ${resource}.`, 502);
   return adminJson({ items: await response.json() as unknown[] });
