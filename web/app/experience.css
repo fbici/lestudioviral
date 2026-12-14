@@ -37,7 +37,7 @@
   line-height: 1.5;
   margin-bottom: 18px;
 }
-.journal-card h2 {
+.journal-card :is(h2, h3) {
   font: 500 clamp(25px, 2.5vw, 35px) / 1.12 var(--font-display);
   margin: 0 0 15px;
   color: #ede5d6;
@@ -106,7 +106,7 @@
 .journal-card--featured .journal-card__copy {
   padding: 40px;
 }
-.journal-card--featured h2 {
+.journal-card--featured :is(h2, h3) {
   font-size: clamp(32px, 3.5vw, 48px);
 }
 .journal-card--featured .journal-card__copy > p {
@@ -460,7 +460,7 @@
     margin-left: 0;
     display: block;
   }
-  .journal-card--featured h2 {
+  .journal-card--featured :is(h2, h3) {
     font-size: 34px;
   }
 }
@@ -480,8 +480,8 @@
   .journal-card--featured .journal-card__copy {
     padding: 24px;
   }
-  .journal-card h2,
-  .journal-card--featured h2 {
+  .journal-card :is(h2, h3),
+  .journal-card--featured :is(h2, h3) {
     font-size: 32px;
   }
   .journal-card__copy > p {
@@ -528,5 +528,57 @@
   }
   .lsv-back-top {
     border-color: ButtonText;
+  }
+}
+
+/* Homepage journal: a single story fills the section, never a third of it. */
+.home-journal__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.home-journal__grid > .journal-card--featured {
+  grid-column: 1 / -1;
+  min-height: 320px;
+}
+.home-journal .journal-card,
+.home-journal .journal-card:hover,
+.home-journal .journal-card:focus-visible {
+  text-decoration: none;
+}
+.home-journal .journal-card :is(h2, h3) {
+  font-size: clamp(26px, 2.6vw, 34px);
+  line-height: 1.15;
+  margin: 0 0 18px;
+}
+.home-journal .journal-card--featured :is(h2, h3) {
+  font-size: clamp(30px, 3.2vw, 43px);
+}
+.home-journal .journal-card__visual--empty {
+  background:
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      transparent 0 38px,
+      #c4a56720 39px 40px,
+      transparent 41px 65px
+    ),
+    radial-gradient(ellipse at 50% 50%, #5b482c66, #151619 72%);
+}
+@media (max-width: 960px) {
+  .home-journal__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .home-discoveries .home-journal > header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .home-journal__grid > .journal-card--featured {
+    min-height: 0;
+  }
+  .home-journal .journal-card__copy {
+    padding: 24px;
   }
 }

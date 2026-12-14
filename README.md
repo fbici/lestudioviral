@@ -73,6 +73,8 @@ L’envoi du formulaire utilise désormais l’API transactionnelle Brevo. Ajout
 
 Consultez le [guide Brevo, journal et animations](docs/BREVO-JOURNAL-ANIMATIONS.md) pour la configuration, le template, les tests et les limites de validation.
 
+Le [correctif Cloudflare et journal de l’accueil](docs/CORRECTIF-DEPLOIEMENT-ACCUEIL.md) documente l’alignement du réglage Issues et les cartes adaptatives de la page d’accueil.
+
 ## Documentation technique
 
 - [Architecture](docs/architecture.md)

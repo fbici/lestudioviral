@@ -6,6 +6,8 @@ export default defineConfig({
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-05",
     compatibilityFlags: ["nodejs_compat"],
+    // Match the existing dashboard setting; avoid a destructive --force deploy.
+    observability: { issues: { enabled: true } },
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",

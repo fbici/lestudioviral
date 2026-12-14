@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "worker": "lestudioviral",
+  "observability": {
+    "issues": {
+      "enabled": true
+    }
+  },
+  "scope": "Generated local build artifact only. No upload or live Cloudflare account verification."
+}

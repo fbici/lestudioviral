@@ -2,6 +2,7 @@
 import { ProjectCase } from "../../components/project-case";
 import { ProductDetail } from "../../components/product-detail";
 import { ExpertiseDetail } from "../../components/expertise-detail";
+import { HomeJournal } from "../../components/home-journal";
 import { JournalCard } from "../../components/journal-card";
 import { ArticleDetail } from "../../components/article-detail";
 import type { CatalogItem } from "../../features/catalog/types";
@@ -73,6 +74,32 @@ const journalPost = {
   coverUrl: "/images/studio-interior.jpg",
 };
 export const detailFixtures = {
+  ...Object.fromEntries(
+    [0, 1, 2, 3].flatMap((count) =>
+      [false, true].map((cover) => [
+        `detail-home-journal-${count}-${cover ? "cover" : "empty"}`,
+        <main
+          className="homepage"
+          style={{ padding: "30px 0", minHeight: "100vh" }}
+        >
+          <div className="home-discoveries">
+            <HomeJournal
+              posts={Array.from({ length: count }, (_, i) => ({
+                ...journalPost,
+                id: `home-fixture-${i}`,
+                slug: `home-fixture-${i}`,
+                title:
+                  i === 0
+                    ? "Du concept à la réalité : pourquoi la technologie et la créativité doivent avancer ensemble"
+                    : "Les coulisses d’une expérience numérique pensée pour durer",
+                coverUrl: cover ? journalPost.coverUrl : null,
+              }))}
+            />
+          </div>
+        </main>,
+      ]),
+    ),
+  ),
   "detail-journal": (
     <main style={{ padding: "30px var(--page-gutter)", minHeight: "100vh" }}>
       <h1 style={{ font: "44px var(--font-display)", marginBottom: 30 }}>

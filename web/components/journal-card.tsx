@@ -4,12 +4,15 @@ export function JournalCard({
   post,
   locale = "fr",
   featured = false,
+  headingLevel = 2,
 }: {
   post: BlogPost;
   locale?: "fr" | "en";
   featured?: boolean;
+  headingLevel?: 2 | 3;
 }) {
   const en = locale === "en";
+  const Heading = headingLevel === 3 ? "h3" : "h2";
   return (
     <Link
       href={`${en ? "/en" : ""}/blog/${encodeURIComponent(post.slug)}`}
@@ -30,7 +33,7 @@ export function JournalCard({
             <span key={c.slug}>{c.name}</span>
           ))}
         </div>
-        <h2>{post.title}</h2>
+        <Heading>{post.title}</Heading>
         {post.excerpt && <p>{post.excerpt}</p>}
         <span className="journal-card__read">
           {en ? "Read the story" : "Lire l’article"}{" "}

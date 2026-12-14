@@ -1,0 +1,254 @@
+{
+  "status": "PASS",
+  "views": [
+    {
+      "width": 1376,
+      "count": 0,
+      "cover": false
+    },
+    {
+      "width": 1376,
+      "count": 0,
+      "cover": true
+    },
+    {
+      "width": 1376,
+      "count": 1,
+      "cover": false
+    },
+    {
+      "width": 1376,
+      "count": 1,
+      "cover": true
+    },
+    {
+      "width": 1376,
+      "count": 2,
+      "cover": false
+    },
+    {
+      "width": 1376,
+      "count": 2,
+      "cover": true
+    },
+    {
+      "width": 1376,
+      "count": 3,
+      "cover": false
+    },
+    {
+      "width": 1376,
+      "count": 3,
+      "cover": true
+    },
+    {
+      "width": 1024,
+      "count": 0,
+      "cover": false
+    },
+    {
+      "width": 1024,
+      "count": 0,
+      "cover": true
+    },
+    {
+      "width": 1024,
+      "count": 1,
+      "cover": false
+    },
+    {
+      "width": 1024,
+      "count": 1,
+      "cover": true
+    },
+    {
+      "width": 1024,
+      "count": 2,
+      "cover": false
+    },
+    {
+      "width": 1024,
+      "count": 2,
+      "cover": true
+    },
+    {
+      "width": 1024,
+      "count": 3,
+      "cover": false
+    },
+    {
+      "width": 1024,
+      "count": 3,
+      "cover": true
+    },
+    {
+      "width": 820,
+      "count": 0,
+      "cover": false
+    },
+    {
+      "width": 820,
+      "count": 0,
+      "cover": true
+    },
+    {
+      "width": 820,
+      "count": 1,
+      "cover": false
+    },
+    {
+      "width": 820,
+      "count": 1,
+      "cover": true
+    },
+    {
+      "width": 820,
+      "count": 2,
+      "cover": false
+    },
+    {
+      "width": 820,
+      "count": 2,
+      "cover": true
+    },
+    {
+      "width": 820,
+      "count": 3,
+      "cover": false
+    },
+    {
+      "width": 820,
+      "count": 3,
+      "cover": true
+    },
+    {
+      "width": 540,
+      "count": 0,
+      "cover": false
+    },
+    {
+      "width": 540,
+      "count": 0,
+      "cover": true
+    },
+    {
+      "width": 540,
+      "count": 1,
+      "cover": false
+    },
+    {
+      "width": 540,
+      "count": 1,
+      "cover": true
+    },
+    {
+      "width": 540,
+      "count": 2,
+      "cover": false
+    },
+    {
+      "width": 540,
+      "count": 2,
+      "cover": true
+    },
+    {
+      "width": 540,
+      "count": 3,
+      "cover": false
+    },
+    {
+      "width": 540,
+      "count": 3,
+      "cover": true
+    },
+    {
+      "width": 390,
+      "count": 0,
+      "cover": false
+    },
+    {
+      "width": 390,
+      "count": 0,
+      "cover": true
+    },
+    {
+      "width": 390,
+      "count": 1,
+      "cover": false
+    },
+    {
+      "width": 390,
+      "count": 1,
+      "cover": true
+    },
+    {
+      "width": 390,
+      "count": 2,
+      "cover": false
+    },
+    {
+      "width": 390,
+      "count": 2,
+      "cover": true
+    },
+    {
+      "width": 390,
+      "count": 3,
+      "cover": false
+    },
+    {
+      "width": 390,
+      "count": 3,
+      "cover": true
+    },
+    {
+      "width": 320,
+      "count": 0,
+      "cover": false
+    },
+    {
+      "width": 320,
+      "count": 0,
+      "cover": true
+    },
+    {
+      "width": 320,
+      "count": 1,
+      "cover": false
+    },
+    {
+      "width": 320,
+      "count": 1,
+      "cover": true
+    },
+    {
+      "width": 320,
+      "count": 2,
+      "cover": false
+    },
+    {
+      "width": 320,
+      "count": 2,
+      "cover": true
+    },
+    {
+      "width": 320,
+      "count": 3,
+      "cover": false
+    },
+    {
+      "width": 320,
+      "count": 3,
+      "cover": true
+    }
+  ],
+  "checks": [
+    "48 responsive cases: zero/one/two/three posts, covers/no covers",
+    "No horizontal overflow at 320–1376px",
+    "Single/lead card fills row; balanced two-card layout",
+    "Visible right-hand desktop covers; stacked mobile covers; designed fallback",
+    "No underlined card content; h2/h3 hierarchy; keyboard focus; correct article links",
+    "No browser runtime errors"
+  ],
+  "errors": []
+}

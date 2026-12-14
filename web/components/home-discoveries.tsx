@@ -1,5 +1,6 @@
 import { ManagedText, ManagedImage } from "./managed-page-content";
 import Link from "next/link";
+import { HomeJournal } from "./home-journal";
 import { listProducts } from "../features/offers/repository";
 import { listBlogPosts } from "../features/content/repository";
 import { queryPublicRest } from "../lib/supabase/public";
@@ -86,32 +87,14 @@ export async function HomeDiscoveries() {
           />
         </section>
       )}
-      {posts.items.length > 0 && (
-        <section>
-          <header>
-            <h2>
-              <ManagedText pageKey="home" field="discover-journal">
-                Dans le journal du studio.
-              </ManagedText>
-            </h2>
-            <Link href="/blog">Tous les articles ↗</Link>
-          </header>
-          <div className="home-discovery-grid">
-            {posts.items.map((p) => (
-              <Link
-                className="home-discovery-card"
-                key={p.id}
-                href={`/blog/${p.slug}`}
-              >
-                {p.coverUrl && <img src={p.coverUrl} alt="" loading="lazy" />}
-                <h3>{p.title}</h3>
-                <p>{p.excerpt}</p>
-                <span>Lire l’article ↗</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+      <HomeJournal
+        posts={posts.items}
+        title={
+          <ManagedText pageKey="home" field="discover-journal">
+            Dans le journal du studio.
+          </ManagedText>
+        }
+      />
       {testimonials.data?.length ? (
         <section>
           <h2>
