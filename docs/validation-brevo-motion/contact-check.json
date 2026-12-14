@@ -1,0 +1,16 @@
+{
+  "scope": "Mocked HTTPS calls only. No live email sent; no production credentials used.",
+  "checks": [
+    "Valid request verifies CAPTCHA, stores first, then notifies the fixed team inbox with visitor Reply-To and idempotency key.",
+    "Malformed/oversized input, header injection, invalid fields, absent consent and missing CAPTCHA token are rejected before external calls.",
+    "Same-origin and JSON content type enforced.",
+    "Rate limit enforced.",
+    "Missing API key refuses the request without pretending to send email.",
+    "Honeypot returns a neutral response without storing or notifying.",
+    "Failed or wrong-host Turnstile never reaches storage or Brevo.",
+    "Storage failure prevents email and reports failure.",
+    "Provider errors/timeouts/malformed acceptance keep the stored message, return received (not emailed), and are logged for manual recovery.",
+    "Personalized HTML escapes visitor input; text alternative retains the message; no visitor-controlled HTML executes.",
+    "Verified sender override supported independently of the fixed recipient."
+  ]
+}

@@ -67,6 +67,12 @@ npm run test:visual:second
 npm run test:visual:public
 ```
 
+## Contact Brevo et animations
+
+L’envoi du formulaire utilise désormais l’API transactionnelle Brevo. Ajoutez le secret Worker `BREVO_API_KEY` et validez l’expéditeur `lestudioviral@gmail.com` dans Brevo (ou configurez une adresse de domaine authentifiée). Les demandes restent sauvegardées dans l’administration ; aucune migration supplémentaire n’est nécessaire pour cette notification.
+
+Consultez le [guide Brevo, journal et animations](docs/BREVO-JOURNAL-ANIMATIONS.md) pour la configuration, le template, les tests et les limites de validation.
+
 ## Documentation technique
 
 - [Architecture](docs/architecture.md)
