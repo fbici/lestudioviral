@@ -72,6 +72,7 @@ export function EditorialBodyEditor({
       form.append("altFr", image.name.replace(/\.[^.]+$/, ""));
       const response = await fetch("/api/admin/media", {
         method: "POST",
+        credentials: "include",
         body: form,
       });
       const result = (await response.json()) as {

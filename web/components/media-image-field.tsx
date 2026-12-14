@@ -36,7 +36,11 @@ export function MediaImageField({
       const form = new FormData();
       form.append("file", file);
       form.append("altFr", label);
-      const r = await fetch("/api/admin/media", { method: "POST", body: form });
+      const r = await fetch("/api/admin/media", {
+        method: "POST",
+        credentials: "include",
+        body: form,
+      });
       const d = (await r.json()) as {
         id?: string;
         key?: string;
@@ -66,7 +70,10 @@ export function MediaImageField({
     setBusy(true);
     onBusy?.(true);
     try {
-      const r = await fetch("/api/admin/media", { cache: "no-store" });
+      const r = await fetch("/api/admin/media", {
+        cache: "no-store",
+        credentials: "include",
+      });
       const d = (await r.json()) as { items?: Asset[]; error?: string };
       if (!r.ok) throw new Error(d.error || "Médiathèque indisponible.");
       setAssets((d.items ?? []).filter((a) => a.mimeType.startsWith("image/")));

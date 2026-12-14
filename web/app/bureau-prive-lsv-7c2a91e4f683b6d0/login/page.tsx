@@ -13,7 +13,7 @@ export default function AdminLoginPage() {
     event.preventDefault(); setError(""); setBusy(true);
     const data = new FormData(event.currentTarget);
     try {
-      const response = await fetch("/api/admin/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: data.get("email"), password: data.get("password") }) });
+      const response = await fetch("/api/admin/session", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: data.get("email"), password: data.get("password") }) });
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error || "Connexion impossible.");
       router.push("/bureau-prive-lsv-7c2a91e4f683b6d0"); router.refresh();

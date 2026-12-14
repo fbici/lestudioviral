@@ -53,7 +53,7 @@ export function AdminPostEditor({ id }: { id?: string }) {
   useEffect(() => {
     if (!id) return;
     let active = true;
-    void fetch(`/api/admin/blog?id=${id}`, { cache: "no-store" })
+    void fetch(`/api/admin/blog?id=${id}`, { cache: "no-store", credentials: "include" })
       .then(async (r) => {
         const d = (await r.json()) as {
           posts: Post[];
@@ -110,6 +110,7 @@ export function AdminPostEditor({ id }: { id?: string }) {
     try {
       const r = await fetch("/api/admin/blog", {
         method: id ? "PATCH" : "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...v,
