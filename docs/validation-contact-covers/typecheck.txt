@@ -1,0 +1,7 @@
+
+> le-studio-viral-web@0.1.0 typecheck
+> cf workers types && tsc --noEmit
+
+{
+  "path": ".cloudflare/types/index.d.ts"
+}

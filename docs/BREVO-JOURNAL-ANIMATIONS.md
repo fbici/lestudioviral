@@ -55,7 +55,9 @@ Nous n’avons pas envoyé de véritable e-mail depuis l’environnement de dév
 
 Le template noir/or présente la personne, l’organisation facultative, le type de demande, l’objet, la date (heure du Bénin), le message et le lien vers l’administration. Toutes les valeurs du visiteur sont échappées dans le HTML. Son adresse est utilisée comme **Reply-To**, jamais comme expéditeur technique. Aucun accusé de réception automatique n’est envoyé au visiteur, pour éviter de transformer le formulaire en relais d’e-mails vers des tiers.
 
-Si la clé ou la configuration indispensable manque, le formulaire signale une indisponibilité et propose l’adresse e-mail directe. Si la base refuse l’enregistrement, aucun e-mail n’est envoyé. Si le stockage réussit mais que Brevo échoue, la demande reste reçue et consultable dans Messages ; l’application ne prétend pas qu’un e-mail a été remis.
+Si la configuration indispensable au stockage ou à Turnstile manque, le formulaire signale une indisponibilité et propose l’adresse e-mail directe. L’absence de clé Brevo ne bloque plus l’enregistrement d’une demande vérifiée : elle est conservée dans Messages sans notification, avec une réponse 202. Si la base refuse l’enregistrement, aucun e-mail n’est envoyé. Si le stockage réussit mais que Brevo échoue, la demande reste reçue et consultable dans Messages ; l’application ne prétend pas qu’un e-mail a été remis.
+
+Le [guide contact et couvertures](CONTACT-COUVERTURES.md) détaille les deux clés Turnstile, la lecture de la clé publique au niveau du Worker à l’exécution et la résolution de la couverture enregistrée dans le CMS.
 
 Un administrateur peut utiliser **Notifier l’équipe par e-mail** depuis la demande stockée. Cette opération ne crée pas de deuxième demande. Une clé d’idempotence liée à la demande est transmise à Brevo ; sa fenêtre de déduplication dépend du fournisseur. Ce bouton est une récupération manuelle, pas une file d’attente automatique ni une garantie de livraison. Les échecs sont journalisés avec la référence de demande et un code technique, sans clé API ni corps du message.
 

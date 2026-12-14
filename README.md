@@ -75,6 +75,8 @@ Consultez le [guide Brevo, journal et animations](docs/BREVO-JOURNAL-ANIMATIONS.
 
 Le [correctif Cloudflare et journal de l’accueil](docs/CORRECTIF-DEPLOIEMENT-ACCUEIL.md) documente l’alignement du réglage Issues et les cartes adaptatives de la page d’accueil.
 
+Le [guide contact et couvertures](docs/CONTACT-COUVERTURES.md) précise l’activation Turnstile, le formulaire révisé et l’affichage de la couverture enregistrée sur l’accueil, le journal et le détail.
+
 ## Documentation technique
 
 - [Architecture](docs/architecture.md)

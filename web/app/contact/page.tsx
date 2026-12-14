@@ -1,3 +1,4 @@
+import { env } from "../../lib/worker-env";
 import {
   ManagedLink,
   ManagedAnchor,
@@ -19,6 +20,13 @@ export const metadata = {
 };
 
 export default function ContactPage() {
+  // Worker runtime binding is authoritative; this public value is safe to pass
+  // to the client, unlike TURNSTILE_SECRET_KEY which stays server-side.
+  const siteKey = (
+    env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
+    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
+    ""
+  ).trim();
   return (
     <main className="lux-contact-page">
       <section
@@ -65,7 +73,7 @@ export default function ContactPage() {
               Une idée, une envie, une ambition ? Tout commence par un échange.
             </PageIntro>
           </p>
-          <ContactForm />
+          <ContactForm siteKey={siteKey} />
         </div>
       </section>
       <ManagedPageContent pageKey="contact" locale="fr" />

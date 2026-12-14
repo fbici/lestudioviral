@@ -107,7 +107,7 @@ export async function handleContact(
   const config = emailConfig(env),
     supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, ""),
     service = env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!config || !supabaseUrl || !service || !env.TURNSTILE_SECRET_KEY)
+  if (!supabaseUrl || !service || !env.TURNSTILE_SECRET_KEY)
     return json(
       {
         error:
@@ -174,12 +174,9 @@ export async function handleContact(
       503,
     );
   }
-  const notification = await sendContactNotification(
-    contact,
-    config,
-    origin,
-    fetcher,
-  );
+  const notification = config
+    ? await sendContactNotification(contact, config, origin, fetcher)
+    : { ok: false as const, status: 0, code: "provider_not_configured" };
   if (!notification.ok)
     console.error("Contact email not accepted; message retained in admin", {
       contactId: contact.id,

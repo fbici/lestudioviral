@@ -29,15 +29,38 @@ import { detailFixtures } from "./detail-fixtures";
 const pages: Record<string, React.ReactNode> = {
   ...detailFixtures,
   "detail-contact": (
-    <main
-      style={{
-        padding: "30px var(--page-gutter)",
-        maxWidth: 1000,
-        margin: "auto",
-      }}
-    >
-      <h1>Parlons de votre projet.</h1>
-      <ContactForm />
+    <main className="lux-contact-page">
+      <section
+        className="lux-contact-layout"
+        aria-label="Contactez Le Studio Viral"
+      >
+        <div className="lux-contact-picture">
+          <img src="/images/studio-interior.jpg" alt="" />
+          <div>
+            <h1>L’innovation prend vie.</h1>
+            <a className="lux-whatsapp" href="https://example.org">
+              CANAL WHATSAPP OFFICIEL ↗
+            </a>
+          </div>
+        </div>
+        <div className="lux-contact-form">
+          <h2>Créons la suite.</h2>
+          <p>
+            Une idée, une envie, une ambition ? Tout commence par un échange.
+          </p>
+          <ContactForm siteKey="fixture-only-runtime-site-key" />
+        </div>
+      </section>
+    </main>
+  ),
+  "detail-contact-unconfigured": (
+    <main className="lux-contact-page">
+      <section className="lux-contact-layout">
+        <div className="lux-contact-form">
+          <h1>Contact</h1>
+          <ContactForm siteKey="" />
+        </div>
+      </section>
     </main>
   ),
   "site-content": <AdminSitePages />,

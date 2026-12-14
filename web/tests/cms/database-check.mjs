@@ -268,6 +268,79 @@ await assert.rejects(() =>
 checks.push(
   "article cover, category, body and publication saved atomically; FK protects cover",
 );
+// A cover used only by a post must follow that post's publication lifecycle.
+const isolatedMedia = (
+  await db.query(
+    "insert into media_assets(storage_key,file_name,mime_type,file_size) values('uploads/article-cover-only','cover.jpg','image/jpeg',128) returning id",
+  )
+).rows[0].id;
+const coverDraft = (
+  await db.query("select cms_save_post($1,$2) as id", [
+    {
+      status: "draft",
+      coverMediaId: isolatedMedia,
+      translations: [
+        {
+          ...translation,
+          slug: "cover-only",
+          body: "A dedicated article cover test",
+        },
+      ],
+    },
+    admin,
+  ])
+).rows[0].id;
+await db.exec("set role anon");
+assert.equal(
+  (await db.query("select id from blog_posts where id=$1", [coverDraft])).rows
+    .length,
+  0,
+);
+assert.equal(
+  (await db.query("select id from media_assets where id=$1", [isolatedMedia]))
+    .rows.length,
+  0,
+);
+await db.exec("reset role");
+await db.query("select cms_save_post($1,$2)", [
+  { id: coverDraft, status: "published", translations: [] },
+  admin,
+]);
+await db.exec("set role anon");
+assert.equal(
+  (
+    await db.query("select cover_media_id from blog_posts where id=$1", [
+      coverDraft,
+    ])
+  ).rows[0].cover_media_id,
+  isolatedMedia,
+);
+assert.equal(
+  (await db.query("select id from media_assets where id=$1", [isolatedMedia]))
+    .rows.length,
+  1,
+);
+await db.exec("reset role");
+await db.query("select cms_save_post($1,$2)", [
+  { id: coverDraft, status: "archived", translations: [] },
+  admin,
+]);
+await db.exec("set role anon");
+assert.equal(
+  (await db.query("select id from blog_posts where id=$1", [coverDraft])).rows
+    .length,
+  0,
+);
+assert.equal(
+  (await db.query("select id from media_assets where id=$1", [isolatedMedia]))
+    .rows.length,
+  0,
+);
+await db.exec("reset role");
+checks.push(
+  "Article-only cover: saved ID retained when publishing, anonymous post/cover visible only while published, private again after archival.",
+);
+
 await db.query("select cms_save_page($1,$2,$3,$4,$5)", [
   "home",
   "fr",

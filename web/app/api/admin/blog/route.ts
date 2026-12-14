@@ -21,7 +21,7 @@ export async function GET(r: Request) {
     return adminJson({ error: "Identifiant invalide." }, 400);
   const q = new URLSearchParams({
     select:
-      "*,translations:blog_post_translations(*),cover:media_assets(storage_key),categoryLinks:blog_post_category_links(category_id,category:blog_categories(translations:blog_category_translations(locale,name)))",
+      "*,translations:blog_post_translations(*),cover:media_assets!blog_posts_cover_media_id_fkey(storage_key),categoryLinks:blog_post_category_links(category_id,category:blog_categories(translations:blog_category_translations(locale,name)))",
     order: "updated_at.desc",
     limit: "200",
   });

@@ -582,3 +582,193 @@
     padding: 24px;
   }
 }
+
+/* Contact: readable labels, aligned paired fields and a calmer editorial split. */
+#site-content > .lux-contact-page {
+  padding-top: 28px;
+}
+#site-content .lux-contact-layout {
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  max-width: 1180px;
+  align-items: stretch;
+  background: linear-gradient(140deg, #1c1d20, #131417);
+}
+#site-content .lux-contact-picture {
+  min-height: 520px;
+  align-items: flex-end;
+}
+#site-content .lux-contact-picture > img {
+  object-position: 55% center;
+}
+#site-content .lux-contact-picture > div {
+  padding: 38px;
+}
+#site-content .lux-contact-picture h1 {
+  font-size: clamp(36px, 4vw, 54px) !important;
+  max-width: 340px;
+}
+#site-content .lux-contact-form {
+  min-width: 0;
+  padding: 34px clamp(24px, 3.3vw, 46px) 22px;
+}
+#site-content .lux-contact-form h2 {
+  text-align: left;
+  margin: 0 0 12px;
+  font-size: clamp(32px, 3.2vw, 42px);
+}
+#site-content .lux-contact-form > p:not(.lux-eyebrow) {
+  text-align: left;
+  font-size: 13px;
+  margin: 0 0 26px;
+  max-width: 440px;
+}
+#site-content .lux-contact-form .contact-fields {
+  gap: 20px 16px;
+}
+#site-content .lux-contact-form .contact-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #d9d2c5;
+}
+#site-content .lux-contact-form .contact-fields label:first-child,
+#site-content .lux-contact-form .contact-fields label:nth-child(2) {
+  grid-column: auto;
+}
+#site-content .lux-contact-form .contact-fields .contact-field-label {
+  font-size: inherit;
+  line-height: inherit;
+}
+.contact-field-label small {
+  font-size: 10px;
+  color: #b1a89a;
+  margin-left: 4px;
+}
+#site-content > .lux-contact-page .contact-fields :is(input, select, textarea) {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  font-size: 14px;
+  line-height: 1.5;
+  background: #101114;
+  padding: 12px 14px;
+  border: 1px solid #4d493f;
+  border-radius: 7px;
+  color-scheme: dark;
+}
+#site-content > .lux-contact-page .contact-fields textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+#site-content
+  > .lux-contact-page
+  .contact-fields
+  :is(input, textarea)::placeholder {
+  color: #969187;
+  opacity: 1;
+}
+#site-content
+  > .lux-contact-page
+  .contact-fields
+  :is(input, select, textarea):focus-visible {
+  outline: 2px solid #d5b977;
+  outline-offset: 3px;
+  border-color: #d5b977;
+}
+#site-content .lux-contact-form .contact-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12px;
+  margin: 22px 0 16px;
+}
+#site-content .lux-contact-form .contact-consent input {
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  margin: 2px 0 0;
+  accent-color: #d5b977;
+}
+.contact-verification {
+  margin: 14px 0;
+  min-width: 0;
+}
+.contact-verification__status {
+  color: #b7ad9b;
+  font-size: 11px;
+  line-height: 1.7;
+  margin: 6px 0;
+}
+.contact-captcha-retry {
+  border: 1px solid #ae945f;
+  border-radius: 5px;
+  background: transparent;
+  color: #e0c88f;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+#site-content .lux-contact-form .contact-direct {
+  font-size: 12px;
+  margin: 15px 0 20px;
+  overflow-wrap: anywhere;
+}
+#site-content .lux-contact-form .contact-submit {
+  min-height: 50px;
+  font-size: 13px;
+  border-radius: 7px;
+}
+@media (max-width: 900px) {
+  #site-content .lux-contact-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #site-content .lux-contact-picture {
+    min-height: 240px;
+  }
+  #site-content .lux-contact-picture > img {
+    object-position: center 58%;
+  }
+  #site-content .lux-contact-picture > div {
+    padding: 28px;
+  }
+}
+@media (max-width: 540px) {
+  #site-content .lux-contact-form {
+    padding: 26px 20px 14px;
+  }
+  #site-content .lux-contact-form .contact-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #site-content .lux-contact-form .contact-fields :is(input, select, textarea) {
+    font-size: 16px;
+  }
+  #site-content .lux-contact-picture {
+    min-height: 210px;
+  }
+}
+#site-content .lux-contact-form .contact-form {
+  gap: 0;
+}
+#site-content .lux-contact-form .turnstile-slot {
+  min-height: 0;
+}
+#site-content .lux-contact-form .contact-notice:empty {
+  min-height: 0;
+  margin: 0;
+}
+#site-content .lux-contact-form .contact-notice:not(:empty) {
+  margin-top: 16px;
+  line-height: 1.7;
+}
+#site-content .lux-contact-picture {
+  align-items: flex-start;
+}
+#site-content .lux-contact-form .contact-field-label {
+  color: #d9d2c5;
+}

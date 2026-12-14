@@ -157,12 +157,31 @@ assert.equal(
       mock(),
     )
   ).status,
-  503,
+  202,
 );
-assert.equal(calls.length, 0);
+assert.equal(calls.length, 2);
+assert.ok(calls.some((call) => call.url.includes("contact_messages")));
+assert.ok(!calls.some((call) => call.url.includes("api.brevo.com")));
 checks.push(
-  "Missing API key refuses the request without pretending to send email.",
+  "Missing email API key still saves a verified message, without pretending to send email.",
 );
+for (const missing of [
+  "TURNSTILE_SECRET_KEY",
+  "SUPABASE_SERVICE_ROLE_KEY",
+] as const) {
+  calls = [];
+  assert.equal(
+    (
+      await handleContact(
+        request(),
+        { ...config, [missing]: undefined },
+        mock(),
+      )
+    ).status,
+    503,
+  );
+  assert.equal(calls.length, 0);
+}
 calls = [];
 assert.equal(
   (await handleContact(request({ ...base, website: "spam" }), config, mock()))

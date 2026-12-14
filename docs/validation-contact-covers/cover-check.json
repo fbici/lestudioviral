@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "scope": "Mocked REST/R2, no live database or secrets",
+  "checks": [
+    "Public post gate uses anonymous permissions, published status and elapsed schedule before reading exactly its linked cover with server-only privileges.",
+    "Hidden/draft/future posts, no cover, missing media/object, invalid ID/path, non-raster assets and upstream failures do not expose an R2 object.",
+    "Accueil, journal et détail use the exact same saved cover ID even when the anonymous media metadata join returns null."
+  ]
+}

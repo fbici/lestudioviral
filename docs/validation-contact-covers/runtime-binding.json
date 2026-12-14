@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "scope": "Actual production bundle built without site key; fictional runtime text binding injected only into local preview worker.config.json after build. Provider mocked, no live Cloudflare account, no mail.",
+  "checks": [
+    "Built server reads public Worker runtime binding and passes it to hydrated browser",
+    "Form accepts verified callback and enables send without rebuilding"
+  ],
+  "keyIsFictional": true
+}

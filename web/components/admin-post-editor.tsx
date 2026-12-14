@@ -53,7 +53,10 @@ export function AdminPostEditor({ id }: { id?: string }) {
   useEffect(() => {
     if (!id) return;
     let active = true;
-    void fetch(`/api/admin/blog?id=${id}`, { cache: "no-store", credentials: "include" })
+    void fetch(`/api/admin/blog?id=${id}`, {
+      cache: "no-store",
+      credentials: "include",
+    })
       .then(async (r) => {
         const d = (await r.json()) as {
           posts: Post[];
@@ -279,6 +282,10 @@ export function AdminPostEditor({ id }: { id?: string }) {
             </Link>
           </fieldset>
           <section className="admin-panel">
+            <p className="cms-field-help">
+              La couverture choisie ici est utilisée sur l’accueil, dans le
+              journal et en tête de l’article après publication.
+            </p>
             <MediaImageField
               label="Couverture de l’article"
               allowUrl={false}
