@@ -1,3 +1,4 @@
+import { JournalCard } from "../../../components/journal-card";
 import {
   ManagedLink,
   ManagedAnchor,
@@ -75,27 +76,9 @@ export default async function EnglishBlog() {
           </p>
         </section>
       ) : (
-        <section className={styles.results}>
+        <section className="journal-feed" aria-label="Articles">
           {items.map((post) => (
-            <Link
-              className={styles.card}
-              href={`/en/blog/${encodeURIComponent(post.slug)}`}
-              key={post.id}
-            >
-              <p className={styles.eyebrow}>
-                {post.featured ? "FEATURED" : "STUDIO JOURNAL"}
-              </p>
-              {post.coverUrl && (
-                <img
-                  className="blog-entry-cover"
-                  src={post.coverUrl}
-                  alt=""
-                  loading="lazy"
-                />
-              )}
-              <h2>{post.title}</h2>
-              <p>{post.excerpt}</p>
-            </Link>
+            <JournalCard key={post.id} post={post} locale="en" />
           ))}
         </section>
       )}

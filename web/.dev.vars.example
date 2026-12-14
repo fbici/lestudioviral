@@ -1,0 +1,6 @@
+# Local development only. Copy to .dev.vars (ignored by Git).
+# Use your EXISTING Supabase and Turnstile configuration as well.
+BREVO_API_KEY=replace-with-your-brevo-api-key
+# Optional: leave unset to use lestudioviral@gmail.com (must be verified in Brevo).
+# BREVO_SENDER_EMAIL=contact@your-verified-domain.example
+# BREVO_SENDER_NAME=Le Studio Viral

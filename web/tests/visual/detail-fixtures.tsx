@@ -2,6 +2,7 @@
 import { ProjectCase } from "../../components/project-case";
 import { ProductDetail } from "../../components/product-detail";
 import { ExpertiseDetail } from "../../components/expertise-detail";
+import { JournalCard } from "../../components/journal-card";
 import { ArticleDetail } from "../../components/article-detail";
 import type { CatalogItem } from "../../features/catalog/types";
 const body =
@@ -57,7 +58,49 @@ const project: CatalogItem = {
     },
   ],
 };
+const journalPost = {
+  id: "fixture-journal",
+  slug: "fixture-journal",
+  title: "L’art du détail : quand une idée devient une expérience",
+  excerpt:
+    "Créer avec intention, raconter autrement et donner du sens à chaque interaction.",
+  body,
+  featured: true,
+  publishedAt: "2026-12-13T10:00:00Z",
+  categories: [{ name: "Création", slug: "creation" }],
+  seoTitle: null,
+  seoDescription: null,
+  coverUrl: "/images/studio-interior.jpg",
+};
 export const detailFixtures = {
+  "detail-journal": (
+    <main style={{ padding: "30px var(--page-gutter)", minHeight: "100vh" }}>
+      <h1 style={{ font: "44px var(--font-display)", marginBottom: 30 }}>
+        Idées en mouvement.
+      </h1>
+      <div className="journal-feature">
+        <JournalCard post={journalPost} featured />
+      </div>
+      <section className="journal-feed">
+        <JournalCard
+          post={{
+            ...journalPost,
+            id: "two",
+            title: "Du code à l’émotion : créer autrement",
+            featured: false,
+          }}
+        />
+        <JournalCard
+          post={{
+            ...journalPost,
+            id: "three",
+            title: "Les coulisses d’une expérience numérique",
+            featured: false,
+          }}
+        />
+      </section>
+    </main>
+  ),
   "detail-project": (
     <ProjectCase
       item={project}
@@ -140,6 +183,8 @@ export const detailFixtures = {
   "detail-article": (
     <ArticleDetail
       post={{
+        coverUrl: "/images/studio-interior.jpg",
+        coverAlt: "Illustration du studio",
         id: "test-only",
         slug: "test-only",
         title: "L’art du détail : quand une idée devient une expérience",

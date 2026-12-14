@@ -2,6 +2,7 @@ import { queryPublicRest } from "../../lib/supabase/public";
 
 export type BlogPost = {
   coverUrl?: string | null;
+  coverAlt?: string;
   id: string;
   featured: boolean;
   publishedAt: string | null;
@@ -15,7 +16,7 @@ export type BlogPost = {
 };
 
 type PostRow = {
-  cover?: { storage_key: string } | null;
+  cover?: { storage_key: string; alt_text?: Record<string, string> } | null;
   id: string;
   featured: boolean;
   published_at: string | null;
@@ -42,7 +43,7 @@ type PostRow = {
 };
 
 const select =
-  "id,featured,published_at,cover:media_assets(storage_key),translation:blog_post_translations!inner(locale,title,slug,excerpt,body,seo_title,seo_description),categoryLinks:blog_post_category_links(category:blog_categories(slug,category_translations:blog_category_translations!inner(locale,name)))";
+  "id,featured,published_at,cover:media_assets(storage_key,alt_text),translation:blog_post_translations!inner(locale,title,slug,excerpt,body,seo_title,seo_description),categoryLinks:blog_post_category_links(category:blog_categories(slug,category_translations:blog_category_translations!inner(locale,name)))";
 
 function mapPost(row: PostRow, locale: "fr" | "en"): BlogPost | null {
   const t = row.translation.find((entry) => entry.locale === locale);
@@ -54,6 +55,7 @@ function mapPost(row: PostRow, locale: "fr" | "en"): BlogPost | null {
     return localized ? [{ name: localized.name, slug: category!.slug }] : [];
   });
   return {
+    coverAlt: row.cover?.alt_text?.[locale] || "",
     coverUrl: row.cover ? `/api/media/${row.cover.storage_key}` : null,
     id: row.id,
     featured: row.featured,

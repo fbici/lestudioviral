@@ -1,3 +1,5 @@
+import { ContactForm } from "../../features/contact/contact-form";
+import { PublicMotion } from "../../components/public-motion";
 import { AdminSitePages } from "../../components/admin-site-pages";
 import { AdminServices } from "../../components/admin-services";
 // Isolated UI fixtures only. Not a production route; does not bypass server auth.
@@ -26,6 +28,18 @@ import { AdminCatalogEditor } from "../../components/admin-catalog-editor";
 import { detailFixtures } from "./detail-fixtures";
 const pages: Record<string, React.ReactNode> = {
   ...detailFixtures,
+  "detail-contact": (
+    <main
+      style={{
+        padding: "30px var(--page-gutter)",
+        maxWidth: 1000,
+        margin: "auto",
+      }}
+    >
+      <h1>Parlons de votre projet.</h1>
+      <ContactForm />
+    </main>
+  ),
   "site-content": <AdminSitePages />,
   services: <AdminServices />,
   "": <Dashboard />,
@@ -74,7 +88,10 @@ function VisualHarness() {
       </div>
       <div id="site-content">
         {view.startsWith("detail-") ? (
-          pages[view]
+          <>
+            {pages[view]}
+            <PublicMotion />
+          </>
         ) : (
           <AdminShell>
             <Fragment key={view}>

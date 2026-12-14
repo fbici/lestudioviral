@@ -119,6 +119,36 @@ export default function AdminMessagesPage() {
     }
   }
 
+  async function notify(id: string) {
+    if (
+      !confirm(
+        "Transmettre cette demande à lestudioviral@gmail.com via Brevo ?",
+      )
+    )
+      return;
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const r = await fetch("/api/admin/messages", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const data = (await r.json()) as { error?: string; warning?: string };
+      if (!r.ok) throw new Error(data.error || "Notification impossible.");
+      setNotice(
+        data.warning ||
+          "Notification acceptée par Brevo. La réception finale peut être vérifiée dans les journaux Brevo.",
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Notification impossible.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   const active = items.find((item) => item.id === activeId);
 
   return (
@@ -235,6 +265,14 @@ export default function AdminMessagesPage() {
               >
                 Répondre ↗
               </a>
+              <button
+                className="admin-secondary admin-notify-button"
+                type="button"
+                disabled={saving}
+                onClick={() => void notify(active.id)}
+              >
+                {saving ? "Traitement…" : "Notifier l’équipe par e-mail ↗"}
+              </button>
               <p className="admin-message__body">{active.message}</p>
               <label className="admin-internal-note">
                 Note interne

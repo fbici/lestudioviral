@@ -6,6 +6,11 @@ const path = (name: string) => fileURLToPath(new URL(name, import.meta.url));
 export default defineConfig({
   root: path("../.."),
   plugins: [react()],
+  define: {
+    "process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY": JSON.stringify(
+      "fixture-only-public-site-key",
+    ),
+  },
   resolve: {
     alias: {
       "next/link": path("./link.tsx"),

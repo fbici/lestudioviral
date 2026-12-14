@@ -9,7 +9,9 @@ const router = {
 };
 export const useRouter = () => router;
 export const usePathname = () =>
-  `/bureau-prive-lsv-7c2a91e4f683b6d0/${new URLSearchParams(window.location.search).get("view") || ""}`.replace(
-    /\/$/,
-    "",
-  );
+  new URLSearchParams(window.location.search).get("view")?.startsWith("detail-")
+    ? "/validation-publique"
+    : `/bureau-prive-lsv-7c2a91e4f683b6d0/${new URLSearchParams(window.location.search).get("view") || ""}`.replace(
+        /\/$/,
+        "",
+      );

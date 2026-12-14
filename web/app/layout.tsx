@@ -1,3 +1,4 @@
+import { PublicMotion } from "../components/public-motion";
 import { getSitePage } from "../features/site-content/repository";
 import type { Metadata } from "next";
 import "@fontsource-variable/inter";
@@ -51,6 +52,7 @@ export default async function RootLayout({
         </div>
         <SiteWatermark identity={identity} />
         <SiteFooter identity={identity} content={content} />
+        <PublicMotion />
       </body>
     </html>
   );

@@ -1,3 +1,4 @@
+import { JournalCard } from "../../components/journal-card";
 import {
   ManagedLink,
   ManagedAnchor,
@@ -93,65 +94,14 @@ export default async function BlogPage({
       ) : (
         <>
           {featured && (
-            <Link
-              className="blog-featured"
-              href={`/blog/${encodeURIComponent(featured.slug)}`}
-            >
-              <span className={styles.eyebrow}>
-                À LA UNE
-                {featured.publishedAt
-                  ? ` · ${new Date(featured.publishedAt).toLocaleDateString("fr-FR")}`
-                  : ""}
-              </span>
-              <div>
-                {featured.coverUrl && (
-                  <img
-                    className="blog-entry-cover"
-                    src={featured.coverUrl}
-                    alt=""
-                    loading="lazy"
-                  />
-                )}
-                <h2>{featured.title}</h2>
-                {featured.excerpt && <p>{featured.excerpt}</p>}
-                <b>
-                  Lire l’article <span aria-hidden="true">↗</span>
-                </b>
-              </div>
-            </Link>
+            <div className="journal-feature">
+              <JournalCard post={featured} featured />
+            </div>
           )}
           {remaining.length > 0 && (
-            <section
-              className={`${styles.results} blog-grid`}
-              aria-label="Articles"
-            >
+            <section className="journal-feed" aria-label="Articles">
               {remaining.map((post) => (
-                <Link
-                  className={styles.card}
-                  href={`/blog/${encodeURIComponent(post.slug)}`}
-                  key={post.id}
-                >
-                  <div className={styles.cardMeta}>
-                    <span>
-                      {post.publishedAt
-                        ? new Date(post.publishedAt).toLocaleDateString("fr-FR")
-                        : "Journal"}
-                    </span>
-                    {post.categories.slice(0, 1).map((category) => (
-                      <span key={category.slug}>{category.name}</span>
-                    ))}
-                  </div>
-                  {post.coverUrl && (
-                    <img
-                      className="blog-entry-cover"
-                      src={post.coverUrl}
-                      alt=""
-                      loading="lazy"
-                    />
-                  )}
-                  <h2>{post.title}</h2>
-                  <p>{post.excerpt}</p>
-                </Link>
+                <JournalCard key={post.id} post={post} />
               ))}
             </section>
           )}
