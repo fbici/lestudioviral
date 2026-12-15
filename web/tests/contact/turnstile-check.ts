@@ -11,12 +11,12 @@ const secret = "fixture-private-key-not-a-credential",
 const req = new Request("https://studio.example.test/api/contact", {
   headers: { "cf-connecting-ip": "192.0.2.1" },
 });
-const mock = (response: unknown) =>
+const mock = (response: unknown, status = 200) =>
   (async (_input: unknown, init?: RequestInit) => {
     const params = new URLSearchParams(String(init?.body));
     assert.equal(params.get("secret"), secret);
     assert.equal(params.get("response"), token);
-    return Response.json(response);
+    return Response.json(response, { status });
   }) as typeof fetch;
 try {
   assert.equal(
@@ -44,18 +44,40 @@ try {
     ["invalid-input-response", "captcha_invalid", 400],
     ["internal-error", "captcha_unavailable", 503],
   ] as const) {
+    for (const httpStatus of [200, 400]) {
+      const r = await verifyContactCaptcha(
+        req,
+        secret,
+        token,
+        mock({ success: false, "error-codes": [providerCode] }, httpStatus),
+      );
+      assert.equal(r.ok, false);
+      if (!r.ok) {
+        assert.equal(r.code, code);
+        assert.equal(r.status, status);
+      }
+    }
+  }
+  for (const [status, body] of [
+    [502, "upstream failure"],
+    [200, "not json"],
+    [200, "null"],
+    [200, "[]"],
+    [200, "{}"],
+    [503, JSON.stringify({ success: true, hostname: "studio.example.test" })],
+  ] as const) {
     const r = await verifyContactCaptcha(
       req,
       secret,
       token,
-      mock({ success: false, "error-codes": [providerCode] }),
+      (async () => new Response(body, { status })) as typeof fetch,
     );
-    assert.equal(r.ok, false);
-    if (!r.ok) {
-      assert.equal(r.code, code);
-      assert.equal(r.status, status);
-    }
+    assert.ok(!r.ok && r.code === "captcha_unavailable");
   }
+  assert.ok(JSON.stringify(logs).includes('"httpStatus":400'));
+  checks.push(
+    "HTTP 400 structured refusals parsed just like HTTP 200; HTTP/non-JSON/shape failures remain closed; non-2xx success never accepted",
+  );
   for (const value of [
     { success: true, hostname: "evil.example" },
     { success: true },
@@ -112,10 +134,13 @@ try {
     },
     (async () => {
       upstreamCalls++;
-      return Response.json({
-        success: false,
-        "error-codes": ["invalid-input-secret"],
-      });
+      return Response.json(
+        {
+          success: false,
+          "error-codes": ["invalid-input-secret"],
+        },
+        { status: 400 },
+      );
     }) as typeof fetch,
   );
   assert.equal(r.status, 503);

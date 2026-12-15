@@ -3,6 +3,7 @@
   "scope": "Isolated mocked provider, no real secret/mail",
   "checks": [
     "Valid hostname/action accepted; pasted whitespace removed from secret, no protection bypass",
+    "HTTP 400 structured refusals parsed just like HTTP 200; HTTP/non-JSON/shape failures remain closed; non-2xx success never accepted",
     "Invalid secret, invalid response, expired/replayed token, provider failure, missing/wrong hostname and wrong action classified and rejected",
     "Operational error codes logged, never secret/token/IP/contact content",
     "English API reports configuration error accurately; neither storage nor Brevo called on CAPTCHA refusal"

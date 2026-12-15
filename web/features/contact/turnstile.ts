@@ -21,6 +21,9 @@ export async function verifyContactCaptcha(
     "error-codes"?: string[];
   };
   let result: Verification | null = null;
+  let httpStatus = 0;
+  let stage: "request" | "response_json" | "response_shape" = "request";
+  let failureKind = "invalid_response";
   try {
     const response = await fetcher(
       "https://challenges.cloudflare.com/turnstile/v0/siteverify",
@@ -31,13 +34,41 @@ export async function verifyContactCaptcha(
         body,
       },
     );
-    if (response.ok) result = (await response.json()) as Verification;
-  } catch {
-    /* Classified below; no sensitive exception is logged. */
+    httpStatus = response.status;
+    stage = "response_json";
+    // Siteverify also returns structured refusals (e.g. invalid-input-secret)
+    // with HTTP 400. Do not discard their diagnostic as a network outage.
+    const value: unknown = await response.json();
+    stage = "response_shape";
+    if (
+      value &&
+      typeof value === "object" &&
+      !Array.isArray(value) &&
+      "success" in value &&
+      typeof value.success === "boolean"
+    ) {
+      // Never accept success on an unsuccessful HTTP response.
+      if (value.success === false || response.ok)
+        result = value as Verification;
+    }
+  } catch (error) {
+    // Allowlisted types only: exception messages may contain credentials/URLs.
+    const name = error instanceof Error ? error.name : "";
+    failureKind = [
+      "AbortError",
+      "TimeoutError",
+      "TypeError",
+      "SyntaxError",
+    ].includes(name)
+      ? name
+      : "other_exception";
   }
   if (!result) {
     console.error("Contact captcha rejected", {
       reason: "provider_unavailable",
+      httpStatus,
+      stage,
+      failureKind,
     });
     return fail(
       "captcha_unavailable",
@@ -61,6 +92,7 @@ export async function verifyContactCaptcha(
   if (result.success !== true) {
     console.error("Contact captcha rejected", {
       reason: "siteverify",
+      httpStatus,
       codes: safeCodes,
     });
     if (

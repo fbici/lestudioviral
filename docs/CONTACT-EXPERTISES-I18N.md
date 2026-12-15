@@ -62,3 +62,21 @@ node tests/visual/admin-check.mjs
 Résultats : compilation/types réussis ; 11 contrôles contact, 4 groupes Turnstile, 3 groupes langue/services, 12 groupes PostgreSQL isolé ; 44 vues bilingues, 28 vues publiques de non-régression, 28 vues admin, 16 vues d’expertises illustrées, import/retrait CMS et récupération du formulaire. Rapports spécifiques dans `docs/validation-i18n-services/`, base isolée dans `docs/validation-cms/database-check.json`.
 
 **Limites** : les tests de fournisseur et d’API sont simulés ; les tests SQL utilisent une base isolée. La migration n’a pas été appliquée en production, aucun déploiement ni envoi réel Brevo n’a été effectué pendant cette intervention. La cause réelle du refus de production reste à confirmer dans les journaux avec les clés réelles. L’aperçu sans secrets ne permet pas un envoi réel ni l’affichage des contenus privés du CMS.
+
+
+## Correctif : réponses HTTP d’erreur Siteverify
+
+Un test direct, dans workerd avec des valeurs volontairement invalides et non sensibles, a confirmé que Siteverify renvoie **HTTP 400** avec `success: false` et `invalid-input-secret`. La version précédente ne lisait le JSON que si `response.ok` était vrai : ce refus de configuration était donc incorrectement classé `provider_unavailable`.
+
+Le vérificateur lit maintenant les refus JSON structurés même sur HTTP non-2xx. Un succès n’est jamais accepté sur un statut HTTP d’erreur. Les réponses non JSON, le format inattendu et les exceptions restent refusés ; les journaux ajoutent `httpStatus`, la phase (`request`, `response_json`, `response_shape`) et un type d’erreur autorisé, sans message d’exception brut ni données sensibles.
+
+Le journal de production fourni (`provider_unavailable`, requête terminée en 23 ms) ne conservait ni le statut HTTP Siteverify ni son corps. Il ne permet donc pas de conclure avec certitude à une mauvaise clé pour cette tentative précise. Le défaut de classification, lui, est reproduit et corrigé. Après déploiement, `siteverify / httpStatus: 400 / invalid-input-secret` établira qu’il faut remplacer le secret du Worker par la clé secrète du même widget que la clé publique, puis redéployer et recharger le formulaire.
+
+Validation supplémentaire : 5 groupes de classification/sécurité, 11 contrôles du handler, types et build réussis ; 6 contrôles dans workerd dont un appel réel à Siteverify avec une clé **intentionnellement invalide**. Aucun secret de production, jeton valide, message utilisateur, stockage ou e-mail n’a été utilisé.
+
+```sh
+# Tests workerd isolés par défaut :
+node tests/contact/turnstile-runtime-check.mjs
+# Optionnel, appel réel avec uniquement des valeurs de test volontairement invalides :
+TURNSTILE_LIVE_INVALID_KEY_TEST=1 node tests/contact/turnstile-runtime-check.mjs
+```
