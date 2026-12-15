@@ -285,6 +285,13 @@ export function ContactForm({
           )}
         </span>
       </label>
+      <p className="contact-privacy-link">
+        <a href={localizedPath("/confidentialite", locale)}>
+          {locale === "en"
+            ? "How your enquiry data is used ↗"
+            : "Comment les données de votre demande sont utilisées ↗"}
+        </a>
+      </p>
       <label className="contact-honeypot" aria-hidden="true">
         {t("Ne pas remplir")}
         <input name="website" tabIndex={-1} autoComplete="off" />

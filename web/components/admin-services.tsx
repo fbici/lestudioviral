@@ -12,7 +12,13 @@ type T = {
   seo_title: string;
   seo_description: string;
 };
+type Category = {
+  id: string;
+  is_active: boolean;
+  translations: { locale: string; name: string; slug: string }[];
+};
 type Offer = {
+  categoryLinks?: { category_id: string }[];
   illustration_media_id?: string | null;
   illustration?: {
     storage_key: string;
@@ -34,6 +40,9 @@ const blank = (locale: string): T => ({
   seo_description: "",
 });
 export function AdminServices() {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [categoryIds, setCategoryIds] = useState<string[]>([]);
+  const [categoriesEnabled, setCategoriesEnabled] = useState(false);
   const [illustrationsEnabled, setIllustrationsEnabled] = useState(true);
   const [illustration, setIllustration] = useState(""),
     [illustrationId, setIllustrationId] = useState(""),
@@ -56,11 +65,15 @@ export function AdminServices() {
       const d = (await r.json()) as {
         items: Offer[];
         illustrationsEnabled?: boolean;
+        categoriesEnabled?: boolean;
+        categories?: Category[];
         id: string;
         error?: string;
       };
       if (!r.ok) throw new Error(d.error);
       setItems(d.items);
+      setCategories(d.categories || []);
+      setCategoriesEnabled(d.categoriesEnabled === true);
       setIllustrationsEnabled(d.illustrationsEnabled !== false);
       setReady(true);
     } catch (e) {
@@ -94,6 +107,7 @@ export function AdminServices() {
         },
         body: JSON.stringify({
           ...v,
+          ...(categoriesEnabled ? { categoryIds } : {}),
           ...(illustrationsEnabled
             ? { illustrationMediaId: illustrationId }
             : {}),
@@ -164,6 +178,7 @@ export function AdminServices() {
             type="button"
             onClick={() => {
               setRecord(null);
+              setCategoryIds([]);
               setIllustration("");
               setIllustrationId("");
               setTs([blank("fr")]);
@@ -181,6 +196,9 @@ export function AdminServices() {
               aria-pressed={record?.id === item.id}
               onClick={() => {
                 setRecord(item);
+                setCategoryIds(
+                  (item.categoryLinks || []).map((link) => link.category_id),
+                );
                 setIllustrationId(item.illustration_media_id || "");
                 setIllustration(
                   item.illustration
@@ -202,6 +220,57 @@ export function AdminServices() {
             disabled={!ready || busy || mediaBusy}
             className="cms-form-body"
           >
+            <section className="admin-service-categories">
+              <h2>Catégories de l’expertise</h2>
+              <p>
+                Choisissez les catégories existantes. Sans sélection,
+                l’expertise reste « Non classée ». Aucun classement automatique
+                par mots-clés.
+              </p>
+              {!categoriesEnabled ? (
+                <p role="status">
+                  Appliquez la migration 202612130003_service_categories.sql et
+                  vérifiez l’accès aux catégories pour activer ce classement.
+                </p>
+              ) : (
+                <>
+                  <div className="service-category-options">
+                    {categories
+                      .filter((c) => c.is_active || categoryIds.includes(c.id))
+                      .map((c) => (
+                        <label key={c.id}>
+                          <input
+                            type="checkbox"
+                            checked={categoryIds.includes(c.id)}
+                            disabled={
+                              !c.is_active && !categoryIds.includes(c.id)
+                            }
+                            onChange={(e) =>
+                              setCategoryIds(
+                                e.target.checked
+                                  ? [...categoryIds, c.id]
+                                  : categoryIds.filter((id) => id !== c.id),
+                              )
+                            }
+                          />
+                          {c.translations.find((t) => t.locale === "fr")
+                            ?.name ||
+                            c.translations[0]?.name ||
+                            "Catégorie sans libellé"}
+                          {!c.is_active
+                            ? " (inactive — retirez-la avant de sauvegarder)"
+                            : ""}
+                        </label>
+                      ))}
+                  </div>
+                  {!categories.some((c) => c.is_active) && (
+                    <p>
+                      Aucune catégorie active. Créez-en une dans « Catégories ».
+                    </p>
+                  )}
+                </>
+              )}
+            </section>
             <div className="cms-language-tabs">
               {["fr", "en"].map((l) => (
                 <button

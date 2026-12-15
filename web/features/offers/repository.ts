@@ -1,6 +1,18 @@
+import {
+  publicationLocaleFilter,
+  pickPublicationTranslation,
+} from "../../lib/i18n/publication";
 import { contentUrl } from "../site-content/schema";
 import { queryPublicRest } from "../../lib/supabase/public";
+export type ExpertiseCategory = {
+  id: string;
+  name: string;
+  slug: string;
+  contentLocale?: string;
+};
 export type Expertise = {
+  categories?: ExpertiseCategory[];
+  contentLocale?: string;
   illustrationUrl?: string | null;
   illustrationAlt?: string;
   id: string;
@@ -11,6 +23,7 @@ export type Expertise = {
   featured: boolean;
 };
 export type Product = {
+  contentLocale?: string;
   id: string;
   slug: string;
   title: string;
@@ -33,6 +46,13 @@ export type Product = {
   }[];
 };
 type ExpertiseRow = {
+  categoryLinks?: {
+    category: {
+      id: string;
+      is_active: boolean;
+      translations: { locale: string; name: string; slug: string }[];
+    } | null;
+  }[];
   illustration?: {
     storage_key: string;
     alt_text?: Record<string, string>;
@@ -79,14 +99,21 @@ const safePurchaseUrl = (value: string | null) => {
   }
 };
 async function queryExpertises(params: URLSearchParams) {
-  const result = await queryPublicRest<ExpertiseRow[]>(
-    "service_offers",
-    params,
-  );
+  let result = await queryPublicRest<ExpertiseRow[]>("service_offers", params);
   if (!result.error) return result;
-  // Preserve the existing catalogue while the additive illustration migration
-  // is being applied; never fabricate an illustration or drop existing offers.
+  // Optional additive migrations: degrade to unclassified, never keyword guesses.
   const legacy = new URLSearchParams(params);
+  legacy.set(
+    "select",
+    (legacy.get("select") || "").replace(
+      /,categoryLinks:service_offer_categories\(category:categories\(id,is_active,translations:category_translations\(locale,name,slug\)\)\)/,
+      "",
+    ),
+  );
+  if (legacy.get("select") !== params.get("select")) {
+    result = await queryPublicRest<ExpertiseRow[]>("service_offers", legacy);
+    if (!result.error) return result;
+  }
   legacy.set(
     "select",
     (legacy.get("select") || "").replace(
@@ -96,22 +123,43 @@ async function queryExpertises(params: URLSearchParams) {
   );
   return queryPublicRest<ExpertiseRow[]>("service_offers", legacy);
 }
+function expertiseCategories(
+  row: ExpertiseRow,
+  locale: "fr" | "en",
+): ExpertiseCategory[] {
+  return (row.categoryLinks || []).flatMap(({ category }) => {
+    if (!category || !category.is_active) return [];
+    const tr = pickPublicationTranslation(category.translations, locale);
+    return tr
+      ? [
+          {
+            id: category.id,
+            name: tr.name,
+            slug: tr.slug,
+            contentLocale: tr.locale,
+          },
+        ]
+      : [];
+  });
+}
 
 export async function listExpertises(locale: "fr" | "en") {
   const params = new URLSearchParams({
     select:
-      "id,featured,illustration:media_assets!service_offers_illustration_media_id_fkey(storage_key,alt_text),translation:service_offer_translations!inner(locale,title,slug,description,benefits)",
+      "id,featured,illustration:media_assets!service_offers_illustration_media_id_fkey(storage_key,alt_text),translation:service_offer_translations!inner(locale,title,slug,description,benefits),categoryLinks:service_offer_categories(category:categories(id,is_active,translations:category_translations(locale,name,slug)))",
     status: "eq.published",
-    "translation.locale": `eq.${locale}`,
+    "translation.locale": publicationLocaleFilter(locale),
     order: "featured.desc,sort_order.asc",
   });
   const result = await queryExpertises(params);
   const items = (result.data ?? []).flatMap((row) => {
-    const translation = row.translation.find((item) => item.locale === locale);
+    const translation = pickPublicationTranslation(row.translation, locale);
     return translation
       ? [
           {
             id: row.id,
+            contentLocale: translation.locale,
+            categories: expertiseCategories(row, locale),
             illustrationUrl: row.illustration
               ? `/api/media/${row.illustration.storage_key}`
               : null,
@@ -133,18 +181,22 @@ export async function listExpertises(locale: "fr" | "en") {
 export async function getExpertise(slug: string, locale: "fr" | "en") {
   const params = new URLSearchParams({
     select:
-      "id,featured,illustration:media_assets!service_offers_illustration_media_id_fkey(storage_key,alt_text),translation:service_offer_translations!inner(locale,title,slug,description,benefits,seo_title,seo_description)",
+      "id,featured,illustration:media_assets!service_offers_illustration_media_id_fkey(storage_key,alt_text),translation:service_offer_translations!inner(locale,title,slug,description,benefits,seo_title,seo_description),categoryLinks:service_offer_categories(category:categories(id,is_active,translations:category_translations(locale,name,slug)))",
     status: "eq.published",
-    "translation.locale": `eq.${locale}`,
+    "translation.locale": publicationLocaleFilter(locale),
     "translation.slug": `eq.${slug}`,
     limit: "1",
   });
   const result = await queryExpertises(params);
   const row = result.data?.[0];
-  const translation = row?.translation.find((item) => item.locale === locale);
+  const translation = row
+    ? pickPublicationTranslation(row.translation, locale)
+    : undefined;
   return row && translation
     ? {
         id: row.id,
+        contentLocale: translation.locale,
+        categories: expertiseCategories(row, locale),
         illustrationUrl: row.illustration
           ? `/api/media/${row.illustration.storage_key}`
           : null,
@@ -174,7 +226,7 @@ export async function listProducts(locale: "fr" | "en") {
     item_type: "eq.product",
     status: "eq.published",
     visibility: "eq.public",
-    "translation.locale": `eq.${locale}`,
+    "translation.locale": publicationLocaleFilter(locale),
     or: `(published_at.is.null,published_at.lte.${new Date().toISOString()})`,
     order: "featured.desc,sort_order.asc,published_at.desc.nullslast",
   });
@@ -191,7 +243,7 @@ export async function getProduct(slug: string, locale: "fr" | "en") {
     item_type: "eq.product",
     status: "eq.published",
     visibility: "eq.public",
-    "translation.locale": `eq.${locale}`,
+    "translation.locale": publicationLocaleFilter(locale),
     "translation.slug": `eq.${slug}`,
     or: `(published_at.is.null,published_at.lte.${new Date().toISOString()})`,
     limit: "1",
@@ -200,7 +252,7 @@ export async function getProduct(slug: string, locale: "fr" | "en") {
   return result.data?.[0] ? mapProduct(result.data[0], locale) : null;
 }
 function mapProduct(row: ProductRow, locale: "fr" | "en"): Product | null {
-  const t = row.translation.find((item) => item.locale === locale);
+  const t = pickPublicationTranslation(row.translation, locale);
   const details = row.product[0];
   if (!t || !details) return null;
   const faq = Array.isArray(details.faq)
@@ -213,6 +265,7 @@ function mapProduct(row: ProductRow, locale: "fr" | "en"): Product | null {
     : [];
   return {
     id: row.id,
+    contentLocale: t.locale,
     slug: t.slug,
     title: t.title,
     excerpt: t.excerpt,

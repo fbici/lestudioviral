@@ -315,6 +315,17 @@ export function SiteFooter({
         <Link href={english ? "/en/privacy" : "/confidentialite"}>
           {english ? "Privacy" : "Confidentialité"}
         </Link>
+        <Link href={english ? "/en/terms" : "/conditions-utilisation"}>
+          {english ? "Terms of use" : "Conditions d’utilisation"}
+        </Link>
+        <Link href={english ? "/en/cookies" : "/cookies"}>
+          {english
+            ? "Cookies & external services"
+            : "Cookies & services externes"}
+        </Link>
+        <Link href={english ? "/en/purchases" : "/informations-achats"}>
+          {english ? "Purchases & services" : "Achats & prestations"}
+        </Link>
       </div>
       <div>
         <b>{english ? "Our houses" : "Nos maisons"}</b>

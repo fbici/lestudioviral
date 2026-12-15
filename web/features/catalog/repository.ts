@@ -1,5 +1,17 @@
-import { getPublicSupabaseConfig, queryPublicRest } from "../../lib/supabase/public";
-import type { CatalogFilters, CatalogItem, CatalogPage, CatalogTranslation } from "./types";
+import {
+  publicationLocaleFilter,
+  pickPublicationTranslation,
+} from "../../lib/i18n/publication";
+import {
+  getPublicSupabaseConfig,
+  queryPublicRest,
+} from "../../lib/supabase/public";
+import type {
+  CatalogFilters,
+  CatalogItem,
+  CatalogPage,
+  CatalogTranslation,
+} from "./types";
 
 const itemSelect = [
   "id,item_type,progress_status,featured,start_date,completion_date",
@@ -12,20 +24,40 @@ const itemSelect = [
 ].join(",");
 
 type RestCatalogRow = Record<string, unknown>;
-type RestCategoryLink = { category: { id: string; category_translations: { locale: string; name: string; slug: string }[] } };
-type RestTechnologyLink = { technology: { id: string; name: string; slug: string } };
-type RestLink = { id: string; label: string; url: string; link_type: string; is_public: boolean; sort_order: number };
+type RestCategoryLink = {
+  category: {
+    id: string;
+    category_translations: { locale: string; name: string; slug: string }[];
+  };
+};
+type RestTechnologyLink = {
+  technology: { id: string; name: string; slug: string };
+};
+type RestLink = {
+  id: string;
+  label: string;
+  url: string;
+  link_type: string;
+  is_public: boolean;
+  sort_order: number;
+};
 type RestMedia = {
   media_role: string;
   sort_order: number;
   caption: Record<string, string> | null;
-  asset: { storage_key: string; mime_type: string; alt_text: Record<string, string> | null } | null;
+  asset: {
+    storage_key: string;
+    mime_type: string;
+    alt_text: Record<string, string> | null;
+  } | null;
 };
 
 function safeExternalUrl(value: string) {
   try {
     const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+    return url.protocol === "https:" || url.protocol === "http:"
+      ? url.toString()
+      : null;
   } catch {
     return null;
   }
@@ -33,13 +65,15 @@ function safeExternalUrl(value: string) {
 
 function mapItem(row: RestCatalogRow, locale: "fr" | "en"): CatalogItem | null {
   const translations = (row.translation as CatalogTranslation[] | null) ?? [];
-  const translation = translations.find((item) => item.locale === locale);
+  const translation = pickPublicationTranslation(translations, locale);
   if (!translation) return null;
   const categoryLinks = (row.categoryLinks as RestCategoryLink[] | null) ?? [];
-  const technologyLinks = (row.technologyLinks as RestTechnologyLink[] | null) ?? [];
+  const technologyLinks =
+    (row.technologyLinks as RestTechnologyLink[] | null) ?? [];
   const links = (row.links as RestLink[] | null) ?? [];
   const media = (row.media as RestMedia[] | null) ?? [];
-  const product = ((row.product as CatalogItem["product"][] | null) ?? [])[0] ?? null;
+  const product =
+    ((row.product as CatalogItem["product"][] | null) ?? [])[0] ?? null;
 
   return {
     id: String(row.id),
@@ -50,35 +84,70 @@ function mapItem(row: RestCatalogRow, locale: "fr" | "en"): CatalogItem | null {
     completion_date: row.completion_date ? String(row.completion_date) : null,
     translation,
     categories: categoryLinks.flatMap(({ category }) => {
-      const localized = category.category_translations.find((item) => item.locale === locale);
-      return localized ? [{ id: category.id, name: localized.name, slug: localized.slug }] : [];
+      if (!category) return [];
+      const localized = pickPublicationTranslation(
+        category.category_translations,
+        locale,
+      );
+      return localized
+        ? [{ id: category.id, name: localized.name, slug: localized.slug }]
+        : [];
     }),
-    technologies: technologyLinks.flatMap(({ technology }) => technology ? [technology] : []),
-    links: links.filter((link) => link.is_public && safeExternalUrl(link.url)).sort((a, b) => a.sort_order - b.sort_order).map(({ id, label, url, link_type }) => ({ id, label, url, link_type })),
-    media: media.flatMap((entry) => {
-      if (!entry.asset) return [];
-      const key = entry.asset.storage_key.split("/").map(encodeURIComponent).join("/");
-      return [{
-        url: `/api/media/${key}`,
-        mime_type: entry.asset.mime_type,
-        alt: entry.asset.alt_text?.[locale] ?? translation.title,
-        role: entry.media_role,
-        caption: entry.caption?.[locale] ?? null,
-      }];
-    }).sort((a, b) => a.role === "cover" ? -1 : b.role === "cover" ? 1 : a.role.localeCompare(b.role)),
+    technologies: technologyLinks.flatMap(({ technology }) =>
+      technology ? [technology] : [],
+    ),
+    links: links
+      .filter((link) => link.is_public && safeExternalUrl(link.url))
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map(({ id, label, url, link_type }) => ({ id, label, url, link_type })),
+    media: media
+      .flatMap((entry) => {
+        if (!entry.asset) return [];
+        const key = entry.asset.storage_key
+          .split("/")
+          .map(encodeURIComponent)
+          .join("/");
+        return [
+          {
+            url: `/api/media/${key}`,
+            mime_type: entry.asset.mime_type,
+            alt: entry.asset.alt_text?.[locale] ?? translation.title,
+            role: entry.media_role,
+            caption: entry.caption?.[locale] ?? null,
+          },
+        ];
+      })
+      .sort((a, b) =>
+        a.role === "cover"
+          ? -1
+          : b.role === "cover"
+            ? 1
+            : a.role.localeCompare(b.role),
+      ),
     product,
   };
 }
 
-export async function listCatalog(filters: CatalogFilters): Promise<CatalogPage> {
+export async function listCatalog(
+  filters: CatalogFilters,
+): Promise<CatalogPage> {
   const page = Math.max(1, Math.floor(filters.page ?? 1));
-  const pageSize = Math.min(48, Math.max(1, Math.floor(filters.pageSize ?? 12)));
-  const empty = { items: [], total: 0, page, pageSize, configured: Boolean(getPublicSupabaseConfig()) };
+  const pageSize = Math.min(
+    48,
+    Math.max(1, Math.floor(filters.pageSize ?? 12)),
+  );
+  const empty = {
+    items: [],
+    total: 0,
+    page,
+    pageSize,
+    configured: Boolean(getPublicSupabaseConfig()),
+  };
   const params = new URLSearchParams({
     select: itemSelect,
     status: "eq.published",
     visibility: "eq.public",
-    "translation.locale": `eq.${filters.locale}`,
+    "translation.locale": publicationLocaleFilter(filters.locale),
     or: `(published_at.is.null,published_at.lte.${new Date().toISOString()})`,
     order: "featured.desc,sort_order.asc,published_at.desc.nullslast",
     limit: String(pageSize),
@@ -86,26 +155,45 @@ export async function listCatalog(filters: CatalogFilters): Promise<CatalogPage>
   });
 
   if (filters.type) params.set("item_type", `eq.${filters.type}`);
-  if (filters.type === "product" && filters.category) params.set("product.store_key", `eq.${filters.category}`);
+  if (filters.type === "product" && filters.category)
+    params.set("product.store_key", `eq.${filters.category}`);
   if (filters.featured) params.set("featured", "eq.true");
   if (filters.progress) params.set("progress_status", `eq.${filters.progress}`);
   if (filters.query) {
-    const term = filters.query.replace(/[,*()%]/g, " ").trim().slice(0, 80);
-    if (term) params.set("translation.or", `(title.ilike.*${term}*,excerpt.ilike.*${term}*)`);
+    const term = filters.query
+      .replace(/[,*()%]/g, " ")
+      .trim()
+      .slice(0, 80);
+    if (term)
+      params.set(
+        "translation.or",
+        `(title.ilike.*${term}*,excerpt.ilike.*${term}*)`,
+      );
   }
-  if (filters.category) params.set("categoryLinks.category_id", `eq.${filters.category}`);
-  if (filters.technology) params.set("technologyLinks.technology_id", `eq.${filters.technology}`);
+  if (filters.category)
+    params.set("categoryLinks.category_id", `eq.${filters.category}`);
+  if (filters.technology)
+    params.set("technologyLinks.technology_id", `eq.${filters.technology}`);
   if (filters.year) {
     params.set("start_date", `gte.${filters.year}-01-01`);
     params.set("and", `(start_date.lte.${filters.year}-12-31)`);
   }
 
-  const result = await queryPublicRest<RestCatalogRow[]>("catalog_items", params, true);
+  const result = await queryPublicRest<RestCatalogRow[]>(
+    "catalog_items",
+    params,
+    true,
+  );
   if (!result.data) return { ...empty, configured: result.configured };
-  return { ...empty, configured: true, items: result.data.flatMap((row) => {
-    const item = mapItem(row, filters.locale);
-    return item ? [item] : [];
-  }), total: result.count };
+  return {
+    ...empty,
+    configured: true,
+    items: result.data.flatMap((row) => {
+      const item = mapItem(row, filters.locale);
+      return item ? [item] : [];
+    }),
+    total: result.count,
+  };
 }
 
 export async function getCatalogItem(slug: string, locale: "fr" | "en") {
@@ -113,22 +201,48 @@ export async function getCatalogItem(slug: string, locale: "fr" | "en") {
     select: itemSelect,
     status: "eq.published",
     visibility: "eq.public",
-    "translation.locale": `eq.${locale}`,
+    "translation.locale": publicationLocaleFilter(locale),
     "translation.slug": `eq.${slug}`,
     or: `(published_at.is.null,published_at.lte.${new Date().toISOString()})`,
     limit: "1",
   });
-  const result = await queryPublicRest<RestCatalogRow[]>("catalog_items", params);
+  const result = await queryPublicRest<RestCatalogRow[]>(
+    "catalog_items",
+    params,
+  );
   if (!result.data?.[0]) return null;
   return mapItem(result.data[0], locale);
 }
 
 export async function listCatalogFacets(locale: "fr" | "en") {
-  const categoriesParams = new URLSearchParams({ select: "category_id,name,slug,locale", locale: `eq.${locale}`, order: "name.asc" });
-  const technologyParams = new URLSearchParams({ select: "id,name,slug", order: "name.asc" });
+  const categoriesParams = new URLSearchParams({
+    select: "category_id,name,slug,locale",
+    locale: publicationLocaleFilter(locale),
+    order: "name.asc",
+  });
+  const technologyParams = new URLSearchParams({
+    select: "id,name,slug",
+    order: "name.asc",
+  });
   const [categories, technologies] = await Promise.all([
-    queryPublicRest<{ category_id: string; name: string; slug: string }[]>("category_translations", categoriesParams),
-    queryPublicRest<{ id: string; name: string; slug: string }[]>("technologies", technologyParams),
+    queryPublicRest<
+      { category_id: string; name: string; slug: string; locale: string }[]
+    >("category_translations", categoriesParams),
+    queryPublicRest<{ id: string; name: string; slug: string }[]>(
+      "technologies",
+      technologyParams,
+    ),
   ]);
-  return { categories: categories.data ?? [], technologies: technologies.data ?? [] };
+  return {
+    categories: Array.from(
+      new Set((categories.data || []).map((c) => c.category_id)),
+    ).flatMap((id) => {
+      const translation = pickPublicationTranslation(
+        (categories.data || []).filter((c) => c.category_id === id),
+        locale,
+      );
+      return translation ? [translation] : [];
+    }),
+    technologies: technologies.data ?? [],
+  };
 }

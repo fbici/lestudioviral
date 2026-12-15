@@ -1,3 +1,4 @@
+import { AboutDepth } from "../../components/about-depth";
 import { type Locale } from "../../lib/i18n";
 import { translator, localizedPath } from "../../lib/i18n";
 import {
@@ -126,6 +127,7 @@ export default async function AboutPage({
           ))}
         </section>
       )}
+      <AboutDepth locale={locale} />
       <section className="lux-values">
         <h2>
           <ManagedText pageKey="about" locale={locale} field="text-6">

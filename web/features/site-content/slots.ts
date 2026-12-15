@@ -1,3 +1,10 @@
+import { aboutDepthData } from "./about-copy";
+import {
+  legalDocument,
+  legalRoutes,
+  legalCompletion,
+  type LegalKind,
+} from "./legal-documents";
 export type ContentSlot = {
   label: string;
   type: "text" | "image" | "link";
@@ -1058,3 +1065,44 @@ export const contentSlots: Record<string, Record<string, ContentSlot>> = {
     },
   },
 };
+
+// Shared source of truth for new editorial defaults and their CMS form fields.
+for (const locale of ["fr", "en"] as const) {
+  for (const kind of Object.keys(legalRoutes) as LegalKind[]) {
+    const doc = legalDocument(kind, locale);
+    const slots: Record<string, ContentSlot> = {};
+    const add = (field: string, value: string) => {
+      slots[`document-${field}`] = {
+        type: "text",
+        label: value.slice(0, 90),
+        value,
+      };
+    };
+    add("title", doc.title);
+    add("intro", doc.intro);
+    for (const section of doc.sections) {
+      add(`${section.id}-title`, section.title);
+      add(`${section.id}-body`, section.body);
+    }
+    if (kind === "legal") add("completion", legalCompletion[locale]);
+    contentSlots[`${kind}:${locale}`] = slots;
+  }
+  const copy = aboutDepthData(locale);
+  const slots = (contentSlots[`about:${locale}`] ||= {});
+  const add = (field: string, value: string) => {
+    slots[`depth-${field}`] = {
+      type: "text",
+      label: value.slice(0, 90),
+      value,
+    };
+  };
+  for (const [field, value] of Object.entries(copy.texts)) add(field, value);
+  for (const [i, [title, body]] of copy.capabilities.entries()) {
+    add(`practice-${i}-title`, title);
+    add(`practice-${i}-body`, body);
+  }
+  for (const [i, [title, body]] of copy.steps.entries()) {
+    add(`step-${i}-title`, title);
+    add(`step-${i}-body`, body);
+  }
+}

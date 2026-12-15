@@ -1,3 +1,4 @@
+import { ContentLanguageNote } from "../../components/content-language-note";
 import { type Locale } from "../../lib/i18n";
 import { translator, localizedPath } from "../../lib/i18n";
 import {
@@ -292,7 +293,11 @@ export default async function ProjectsPage({
                 </span>
                 {item.featured && <span>{t("À la une")}</span>}
               </div>
-              <h2>{item.translation.title}</h2>
+              <ContentLanguageNote
+                locale={locale}
+                contentLocale={item.translation.locale}
+              />
+              <h2 lang={item.translation.locale}>{item.translation.title}</h2>
               <p>{item.translation.excerpt}</p>
               <div className={styles.tags}>
                 {item.categories.slice(0, 2).map((category) => (

@@ -12,6 +12,7 @@
     "article cover, category, body and publication saved atomically; FK protects cover",
     "Article-only cover: saved ID retained when publishing, anonymous post/cover visible only while published, private again after archival.",
     "unpublishing removes public personalization",
-    "Service illustration lifecycle: private draft, published image, FR/EN translations retained, omitted image preserved, explicit removal, archive privacy, rollback and deletion protection."
+    "Service illustration lifecycle: private draft, published image, FR/EN translations retained, omitted image preserved, explicit removal, archive privacy, rollback and deletion protection.",
+    "Explicit service categories: deduplication, draft privacy, public active categories, omitted selection and illustration preservation, invalid/inactive category rollback, restricted deletion, explicit clearing and RPC privileges."
   ]
 }

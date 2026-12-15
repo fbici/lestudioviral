@@ -1,3 +1,4 @@
+import { ContentLanguageNote } from "./content-language-note";
 import { type Locale } from "../lib/i18n";
 import { translator, localizedPath } from "../lib/i18n";
 import Link from "next/link";
@@ -20,7 +21,12 @@ export function ExpertiseDetail({
         </Link>
         <div className="expertise-detail-introduction">
           <div className="expertise-detail-copy">
-            <h1>{item.title}</h1>
+            <ContentLanguageNote
+              locale={locale}
+              contentLocale={item.contentLocale}
+              detail
+            />
+            <h1 lang={item.contentLocale}>{item.title}</h1>
             {item.description && <MarkdownContent text={item.description} />}
             <Link
               className="lux-button"

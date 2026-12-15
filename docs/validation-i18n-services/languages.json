@@ -114,25 +114,25 @@
       "route": "/mentions-legales",
       "width": 1376,
       "status": 200,
-      "template": "_page_3zg75_1 legal-page"
+      "template": "_page_3zg75_1 legal-page legal-document"
     },
     {
       "route": "/en/legal",
       "width": 1376,
       "status": 200,
-      "template": "_page_3zg75_1 legal-page"
+      "template": "_page_3zg75_1 legal-page legal-document"
     },
     {
       "route": "/confidentialite",
       "width": 1376,
       "status": 200,
-      "template": "_page_3zg75_1 legal-page"
+      "template": "_page_3zg75_1 legal-page legal-document"
     },
     {
       "route": "/en/privacy",
       "width": 1376,
       "status": 200,
-      "template": "_page_3zg75_1 legal-page"
+      "template": "_page_3zg75_1 legal-page legal-document"
     },
     {
       "route": "/",
@@ -246,25 +246,25 @@
       "route": "/mentions-legales",
       "width": 390,
       "status": 200,
-      "template": "_page_3zg75_1 legal-page"
+      "template": "_page_3zg75_1 legal-page legal-document"
     },
     {
       "route": "/en/legal",
       "width": 390,
       "status": 200,
-      "template": "_page_3zg75_1 legal-page"
+      "template": "_page_3zg75_1 legal-page legal-document"
     },
     {
       "route": "/confidentialite",
       "width": 390,
       "status": 200,
-      "template": "_page_3zg75_1 legal-page"
+      "template": "_page_3zg75_1 legal-page legal-document"
     },
     {
       "route": "/en/privacy",
       "width": 390,
       "status": 200,
-      "template": "_page_3zg75_1 legal-page"
+      "template": "_page_3zg75_1 legal-page legal-document"
     }
   ],
   "checks": [

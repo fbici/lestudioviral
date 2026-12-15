@@ -117,6 +117,13 @@ export const detailFixtures = {
             items={[
               {
                 id: "image-service",
+                categories: [
+                  {
+                    id: "development",
+                    name: locale === "en" ? "Development" : "Développement",
+                    slug: "development",
+                  },
+                ],
                 slug: "image-service",
                 title:
                   locale === "en"
@@ -218,6 +225,55 @@ export const detailFixtures = {
       ]}
     />
   ),
+  "detail-fallback-expertises": (
+    <main className="lux-expertises">
+      <h1>Our Expertise</h1>
+      <ExpertiseCatalog
+        configured
+        locale="en"
+        items={[
+          {
+            id: "fixture-ai",
+            slug: "ia-fr",
+            title: "Développement intelligent",
+            description: "Développement web et programmation",
+            benefits: [],
+            featured: true,
+            contentLocale: "fr",
+            categories: [
+              { id: "ai", name: "Intelligence artificielle", slug: "ia" },
+            ],
+          },
+          {
+            id: "fixture-design",
+            slug: "design-fr",
+            title: "Développement créatif",
+            description: "Un autre développement web",
+            benefits: [],
+            featured: false,
+            contentLocale: "fr",
+            categories: [{ id: "design", name: "Design", slug: "design" }],
+          },
+          {
+            id: "fixture-none",
+            slug: "none-fr",
+            title: "Développement sans catégorie",
+            description: "Web mobile programmation",
+            benefits: [],
+            featured: false,
+            contentLocale: "fr",
+          },
+        ]}
+      />
+    </main>
+  ),
+  "detail-fallback-journal": (
+    <JournalCard post={{ ...journalPost, contentLocale: "fr" }} locale="en" />
+  ),
+  "detail-fallback-article": (
+    <ArticleDetail post={{ ...journalPost, contentLocale: "fr" }} locale="en" />
+  ),
+  "detail-fallback-project": <ProjectCase item={project} locale="en" />,
   "detail-project-en": (
     <ProjectCase
       item={{

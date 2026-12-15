@@ -40,10 +40,14 @@ try {
   let noTranslation = false;
   globalThis.fetch = (async (input: unknown) => {
     const u = new URL(String(input));
-    assert.equal(u.searchParams.get("locale"), "eq.en");
+    assert.ok(["eq.en", "eq.fr"].includes(u.searchParams.get("locale") || ""));
     assert.equal(u.searchParams.get("post_id"), "eq.fixture-article-id");
     return Response.json(
-      noTranslation ? [] : [{ slug: "different-english-slug" }],
+      noTranslation
+        ? u.searchParams.get("locale") === "eq.fr"
+          ? [{ slug: "original-fr-slug" }]
+          : []
+        : [{ slug: "different-english-slug" }],
     );
   }) as typeof fetch;
   assert.deepEqual(
@@ -53,10 +57,10 @@ try {
   noTranslation = true;
   assert.deepEqual(
     await resolveLocaleAlternate("blog", "fixture-article-id", "fr"),
-    { href: "/en/blog", available: false },
+    { href: "/en/blog/original-fr-slug", available: false },
   );
   checks.push(
-    "Language switch resolves the corresponding editorial slug by public content ID; missing translations fall back to the matching index, not a broken URL",
+    "Language switch resolves the corresponding editorial slug by public content ID; missing English translations retain the French publication in the English layout, not a broken URL",
   );
   let legacy = false,
     calls = 0;
@@ -104,7 +108,7 @@ try {
   const fallback = await listExpertises("en");
   assert.equal(fallback.items[0].title, "Published English service");
   assert.equal(fallback.items[0].illustrationUrl, null);
-  assert.equal(calls, 2);
+  assert.equal(calls, 3);
   checks.push(
     "Services expose chosen localized illustrations in list/detail; pre-migration schema keeps catalogue visible without inventing an image",
   );

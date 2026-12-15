@@ -83,6 +83,10 @@ Le [correctif Cloudflare et journal de l’accueil](docs/CORRECTIF-DEPLOIEMENT-A
 
 Le [guide contact et couvertures](docs/CONTACT-COUVERTURES.md) précise l’activation Turnstile, le formulaire révisé et l’affichage de la couverture enregistrée sur l’accueil, le journal et le détail.
 
+## Pages publiques et catégories d’expertises
+
+Le [guide des pages publiques, publications EN et catégories](docs/PAGES-PUBLICATIONS-CATEGORIES.md) décrit les améliorations, les limites Gmail et juridiques, les tests et la migration **202612130003_service_categories.sql** à appliquer avant de classer les expertises existantes.
+
 ## Documentation technique
 
 - [Architecture](docs/architecture.md)

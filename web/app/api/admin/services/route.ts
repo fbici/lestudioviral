@@ -16,23 +16,37 @@ export async function GET(r: Request) {
       },
       401,
     );
-  let result = await adminFetch(
-    auth,
-    "service_offers?select=*,illustration:media_assets!service_offers_illustration_media_id_fkey(storage_key),translations:service_offer_translations(*)&order=sort_order.asc&limit=200",
-  );
-  let illustrationsEnabled = true;
-  if (!result.ok && [400, 404].includes(result.status)) {
-    // Additive migration may not be installed yet: retain existing management.
-    result = await adminFetch(
+  const baseSelect = "*,translations:service_offer_translations(*)";
+  const imageSelect =
+    ",illustration:media_assets!service_offers_illustration_media_id_fkey(storage_key)";
+  const categorySelect = ",categoryLinks:service_offer_categories(category_id)";
+  const query = (select: string) =>
+    adminFetch(
       auth,
-      "service_offers?select=*,translations:service_offer_translations(*)&order=sort_order.asc&limit=200",
+      `service_offers?select=${select}&order=sort_order.asc&limit=200`,
     );
-    illustrationsEnabled = false;
+  let illustrationsEnabled = true,
+    categoriesEnabled = true;
+  let result = await query(baseSelect + imageSelect + categorySelect);
+  if (!result.ok && [400, 404].includes(result.status)) {
+    categoriesEnabled = false;
+    result = await query(baseSelect + imageSelect);
   }
+  if (!result.ok && [400, 404].includes(result.status)) {
+    illustrationsEnabled = false;
+    result = await query(baseSelect);
+  }
+  const categoryResult = await adminFetch(
+    auth,
+    "categories?select=id,is_active,sort_order,translations:category_translations(locale,name,slug)&order=sort_order.asc&limit=1000",
+  );
+  const categories = categoryResult.ok ? await categoryResult.json() : [];
   return result.ok
     ? adminJson({
         items: await result.json(),
         illustrationsEnabled,
+        categoriesEnabled: categoriesEnabled && categoryResult.ok,
+        categories,
       })
     : adminJson(
         {
@@ -79,6 +93,24 @@ async function save(r: Request, patch: boolean) {
       sortOrder,
       availability,
     };
+    if (body.categoryIds !== undefined) {
+      if (
+        !Array.isArray(body.categoryIds) ||
+        body.categoryIds.length > 20 ||
+        body.categoryIds.some((id) => !validUuid(id))
+      )
+        throw new Error("Catégories invalides.");
+      data.categoryIds = [...new Set(body.categoryIds)];
+      // Prevent a legacy RPC from silently ignoring the new field before migration.
+      const probe = await adminFetch(
+        auth,
+        "service_offer_categories?select=service_id&limit=0",
+      );
+      if (!probe.ok)
+        throw new Error(
+          "Appliquez la migration des catégories d’expertises avant de les enregistrer.",
+        );
+    }
     if (body.illustrationMediaId !== undefined) {
       if (body.illustrationMediaId && !validUuid(body.illustrationMediaId))
         throw new Error("Illustration invalide.");

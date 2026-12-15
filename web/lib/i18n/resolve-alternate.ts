@@ -42,7 +42,20 @@ export async function resolveLocaleAlternate(
       limit: "1",
     }),
   );
-  const slug = result.data?.[0]?.slug;
+  let slug = result.data?.[0]?.slug;
+  const translated = !!slug;
+  if (!slug && !result.error && target === "en") {
+    const original = await queryPublicRest<{ slug: string }[]>(
+      source.table,
+      new URLSearchParams({
+        select: "slug",
+        [source.column]: `eq.${id}`,
+        locale: "eq.fr",
+        limit: "1",
+      }),
+    );
+    slug = original.data?.[0]?.slug;
+  }
   const href = source[target] + (slug ? `/${encodeURIComponent(slug)}` : "");
-  return { href, available: !!slug };
+  return { href, available: translated };
 }

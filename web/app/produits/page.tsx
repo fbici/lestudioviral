@@ -1,3 +1,4 @@
+import { ContentLanguageNote } from "../../components/content-language-note";
 import { type Locale } from "../../lib/i18n";
 import { translator, localizedPath } from "../../lib/i18n";
 import { getSitePage } from "../../features/site-content/repository";
@@ -208,6 +209,10 @@ export default async function ProductsPage({
                   </span>
                 )}
               </div>
+              <ContentLanguageNote
+                locale={locale}
+                contentLocale={item.contentLocale}
+              />
               <h2>
                 <Link
                   href={localizedPath(

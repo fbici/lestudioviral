@@ -1,3 +1,4 @@
+import { ContentLanguageNote } from "../components/content-language-note";
 import { type Locale } from "../lib/i18n";
 import { translator, localizedPath } from "../lib/i18n";
 import { ManagedLink, ManagedAnchor } from "../components/managed-page-content";
@@ -93,6 +94,10 @@ export default async function Home({
                 />
               )}
               <Icon name={item.icon} width="32" height="32" />
+              <ContentLanguageNote
+                locale={locale}
+                contentLocale={expertise.items[index]?.contentLocale}
+              />
               <h2>{expertise.items[index]?.title ?? item.title}</h2>
               <p>{expertise.items[index]?.description ?? item.text}</p>
               <span aria-hidden="true">↗</span>
@@ -221,7 +226,13 @@ export default async function Home({
                           .map((category) => category.name)
                           .join(" · ") || t("CRÉATION LSV")}
                       </span>
-                      <h3>{item.translation.title}</h3>
+                      <ContentLanguageNote
+                        locale={locale}
+                        contentLocale={item.translation.locale}
+                      />
+                      <h3 lang={item.translation.locale}>
+                        {item.translation.title}
+                      </h3>
                       <p>{item.translation.excerpt}</p>
                       <b>{t("Voir le projet ↗")}</b>
                     </div>

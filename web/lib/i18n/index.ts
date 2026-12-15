@@ -14,6 +14,9 @@ const paths = [
   ["/contact", "/en/contact"],
   ["/mentions-legales", "/en/legal"],
   ["/confidentialite", "/en/privacy"],
+  ["/conditions-utilisation", "/en/terms"],
+  ["/cookies", "/en/cookies"],
+  ["/informations-achats", "/en/purchases"],
 ];
 // Only known public routes are localized: media/API/admin and external URLs stay intact.
 export function localizedPath(value: string, locale: Locale): string {

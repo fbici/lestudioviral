@@ -481,6 +481,26 @@ await db.exec("reset role");
 checks.push(
   "Service illustration lifecycle: private draft, published image, FR/EN translations retained, omitted image preserved, explicit removal, archive privacy, rollback and deletion protection.",
 );
+
+const categoryA="10000000-0000-4000-8000-000000000081",categoryB="10000000-0000-4000-8000-000000000082",categoryInactive="10000000-0000-4000-8000-000000000083";
+await db.query("insert into categories(id,is_active) values($1,true),($2,true),($3,false)",[categoryA,categoryB,categoryInactive]);
+await db.query("select cms_save_service($1,$2)",[{id:illustrated,status:"draft",translations:[],categoryIds:[categoryA,categoryB,categoryA]},admin]);
+assert.equal((await db.query("select * from service_offer_categories where service_id=$1",[illustrated])).rows.length,2);
+await db.exec("set role anon");assert.equal((await db.query("select * from service_offer_categories")).rows.length,0);await db.exec("reset role");
+await db.query("select cms_save_service($1,$2)",[{id:illustrated,status:"published",translations:[]},admin]);
+await db.exec("set role anon");assert.equal((await db.query("select * from service_offer_categories where service_id=$1",[illustrated])).rows.length,2);await db.exec("reset role");
+assert.equal((await db.query("select illustration_media_id from service_offers where id=$1",[illustrated])).rows[0].illustration_media_id,serviceMedia);
+await assert.rejects(db.query("select cms_save_service($1,$2)",[{id:illustrated,status:"draft",translations:[],categoryIds:[categoryInactive]},admin]));
+assert.equal((await db.query("select status from service_offers where id=$1",[illustrated])).rows[0].status,"published");
+assert.equal((await db.query("select * from service_offer_categories where service_id=$1",[illustrated])).rows.length,2);
+await assert.rejects(db.query("select cms_save_service($1,$2)",[{id:illustrated,status:"published",translations:[],categoryIds:["10000000-0000-4000-8000-000000000099"]},admin]));
+await db.query("update categories set is_active=false where id=$1",[categoryA]);
+await db.exec("set role anon");assert.equal((await db.query("select * from service_offer_categories where service_id=$1",[illustrated])).rows.length,1);await db.exec("reset role");
+await assert.rejects(db.query("delete from categories where id=$1",[categoryB]));
+await db.query("select cms_save_service($1,$2)",[{id:illustrated,status:"published",translations:[],categoryIds:[]},admin]);
+assert.equal((await db.query("select * from service_offer_categories where service_id=$1",[illustrated])).rows.length,0);
+await db.exec("set role anon");await assert.rejects(db.query("select cms_save_service($1,$2)",[{id:illustrated,status:"published",translations:[],categoryIds:[categoryB]},admin]));await db.exec("reset role");
+checks.push("Explicit service categories: deduplication, draft privacy, public active categories, omitted selection and illustration preservation, invalid/inactive category rollback, restricted deletion, explicit clearing and RPC privileges.");
 fs.mkdirSync("../docs/validation-cms", { recursive: true });
 fs.writeFileSync(
   "../docs/validation-cms/database-check.json",

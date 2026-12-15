@@ -1,6 +1,11 @@
+import {
+  publicationLocaleFilter,
+  pickPublicationTranslation,
+} from "../../lib/i18n/publication";
 import { queryPublicRest } from "../../lib/supabase/public";
 
 export type BlogPost = {
+  contentLocale?: string;
   coverUrl?: string | null;
   coverAlt?: string;
   id: string;
@@ -47,11 +52,12 @@ const select =
   "id,featured,published_at,cover_media_id,cover:media_assets!blog_posts_cover_media_id_fkey(storage_key,alt_text),translation:blog_post_translations!inner(locale,title,slug,excerpt,body,seo_title,seo_description),categoryLinks:blog_post_category_links(category:blog_categories(slug,category_translations:blog_category_translations!inner(locale,name)))";
 
 function mapPost(row: PostRow, locale: "fr" | "en"): BlogPost | null {
-  const t = row.translation.find((entry) => entry.locale === locale);
+  const t = pickPublicationTranslation(row.translation, locale);
   if (!t) return null;
   const categories = (row.categoryLinks ?? []).flatMap(({ category }) => {
-    const localized = category?.category_translations.find(
-      (entry) => entry.locale === locale,
+    const localized = pickPublicationTranslation(
+      category?.category_translations ?? [],
+      locale,
     );
     return localized ? [{ name: localized.name, slug: category!.slug }] : [];
   });
@@ -63,6 +69,7 @@ function mapPost(row: PostRow, locale: "fr" | "en"): BlogPost | null {
         ? `/api/media/${row.cover.storage_key}`
         : null,
     id: row.id,
+    contentLocale: t.locale,
     featured: row.featured,
     publishedAt: row.published_at,
     title: t.title,
@@ -84,7 +91,7 @@ export async function listBlogPosts(
   const params = new URLSearchParams({
     select,
     status: "eq.published",
-    "translation.locale": `eq.${locale}`,
+    "translation.locale": publicationLocaleFilter(locale),
     or: `(published_at.is.null,published_at.lte.${new Date().toISOString()})`,
     order: "featured.desc,published_at.desc.nullslast",
     limit: String(Math.min(48, Math.max(1, limit))),
@@ -112,7 +119,7 @@ export async function getBlogPost(slug: string, locale: "fr" | "en") {
   const params = new URLSearchParams({
     select,
     status: "eq.published",
-    "translation.locale": `eq.${locale}`,
+    "translation.locale": publicationLocaleFilter(locale),
     "translation.slug": `eq.${slug}`,
     or: `(published_at.is.null,published_at.lte.${new Date().toISOString()})`,
     limit: "1",
@@ -153,8 +160,8 @@ export async function getPublicPage(
       "title,seo_title,seo_description,sections:page_sections(section_type,content_json,sort_order)",
     slug: `eq.${slug}`,
     locale: `eq.${locale}`,
-    "page_sections.is_visible": "eq.true",
-    order: "page_sections.sort_order.asc",
+    "sections.is_visible": "eq.true",
+    "sections.order": "sort_order.asc",
     limit: "1",
   });
   const result = await queryPublicRest<

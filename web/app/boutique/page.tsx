@@ -86,21 +86,36 @@ export default async function ShopPage({
           </ManagedText>
         </ManagedLink>
       </header>
-      <section className={`${styles.intro} product-intro`}>
-        <h1>
-          <PageTitle pageKey="shop" locale={locale}>
-            {t("La Boutique")}
-          </PageTitle>
-        </h1>
-        <p>
-          <PageIntro pageKey="shop" locale={locale}>
-            {t(
-              "Deux écosystèmes exclusifs conçus pour accélérer votre évolution.",
-            )}
-          </PageIntro>
-        </p>
+      <section className={`${styles.intro} product-intro shop-hero`}>
+        <div className="shop-hero__copy">
+          <h1>
+            <PageTitle pageKey="shop" locale={locale}>
+              {t("La Boutique")}
+            </PageTitle>
+          </h1>
+          <p>
+            <PageIntro pageKey="shop" locale={locale}>
+              {t(
+                "Deux écosystèmes exclusifs conçus pour accélérer votre évolution.",
+              )}
+            </PageIntro>
+          </p>
+          <a className="lux-button lux-button--outline" href="#boutiques">
+            {locale === "en"
+              ? "Explore the two universes ↓"
+              : "Explorer les deux univers ↓"}
+          </a>
+        </div>
+        <div className="shop-hero__visual" aria-hidden="true">
+          <span className="shop-orbit" />
+          <img src="/images/digital-suite.jpg" alt="" />
+          <span className="shop-hero__signature">
+            LSV <i>×</i> AD
+          </span>
+        </div>
       </section>
       <section
+        id="boutiques"
         className={`${styles.shopGrid} creator-shop-grid`}
         aria-label={t("Boutiques Chariow")}
       >
@@ -130,7 +145,7 @@ export default async function ShopPage({
               <span aria-hidden="true">↗</span>
             </Link>
             <a
-              className="creator-shop-card__direct"
+              className="creator-shop-card__direct lux-button lux-button--outline"
               href={localizedPath(shop.url, locale)}
               target="_blank"
               rel="noopener noreferrer"
@@ -145,7 +160,7 @@ export default async function ShopPage({
           </article>
         ))}
       </section>
-      <aside className={styles.shopCommunity}>
+      <aside className={`${styles.shopCommunity} shop-community`}>
         <h2>
           <ManagedText pageKey="shop" locale={locale} field="text-4">
             {t("Suivre les nouvelles du studio")}
@@ -157,6 +172,7 @@ export default async function ShopPage({
           </ManagedText>
         </p>
         <ManagedAnchor
+          className="lux-button"
           href={localizedPath(
             "https://whatsapp.com/channel/0029Vb6JfD1KwqSN8kqw8F1f",
             locale,

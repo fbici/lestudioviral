@@ -1,3 +1,4 @@
+import { ContentLanguageNote } from "./content-language-note";
 import { type Locale } from "../lib/i18n";
 import { translator, localizedPath } from "../lib/i18n";
 import Link from "next/link";
@@ -43,6 +44,9 @@ export function ProductDetail({
     purchase = product.purchaseUrl || store.url;
   return (
     <main className="public-product-detail">
+      <Link className="case-back" href={localizedPath("/produits", locale)}>
+        {locale === "en" ? "← All products" : "← Tous les produits"}
+      </Link>
       <nav className="public-breadcrumb" aria-label={t("Fil d’Ariane")}>
         <Link href={localizedPath("/boutique", locale)}>
           {t("La Boutique")}
@@ -75,7 +79,12 @@ export function ProductDetail({
           )}
         </div>
         <div className="public-product-copy">
-          <h1>{product.title}</h1>
+          <ContentLanguageNote
+            locale={locale}
+            contentLocale={product.contentLocale}
+            detail
+          />
+          <h1 lang={product.contentLocale}>{product.title}</h1>
           <span
             className={`product-availability-pill ${product.availability === "available" ? "is-available" : ""}`}
           >

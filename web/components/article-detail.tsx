@@ -1,3 +1,4 @@
+import { ContentLanguageNote } from "./content-language-note";
 import Link from "next/link";
 import type { BlogPost } from "../features/content/repository";
 import { getReadingTime } from "../features/content/repository";
@@ -21,7 +22,12 @@ export function ArticleDetail({
           <Link className="case-back" href={en ? "/en/blog" : "/blog"}>
             ← {en ? "Back to the journal" : "Retour au journal"}
           </Link>
-          <h1>{post.title}</h1>
+          <ContentLanguageNote
+            locale={locale}
+            contentLocale={post.contentLocale}
+            detail
+          />
+          <h1 lang={post.contentLocale}>{post.title}</h1>
           <div className="public-article-meta">
             <span>
               {getReadingTime(post.body)} {en ? "min read" : "min de lecture"}

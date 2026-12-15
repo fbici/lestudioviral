@@ -1,3 +1,5 @@
+import { StudioSignals } from "../../components/studio-signals";
+import { ContentLanguageNote } from "../../components/content-language-note";
 import { type Locale } from "../../lib/i18n";
 import { translator, localizedPath } from "../../lib/i18n";
 import {
@@ -69,8 +71,7 @@ export default async function CreativeStudioPage({
         <div className="creative-hero__copy">
           <h1>
             <PageTitle pageKey="studio" locale={locale}>
-              {t("Le studio")}
-              <em>{t("créatif.")}</em>
+              {t("Le studio")} <em>{t("créatif.")}</em>
             </PageTitle>
           </h1>
           <p>
@@ -80,12 +81,22 @@ export default async function CreativeStudioPage({
               )}
             </PageIntro>
           </p>
+          <Link
+            href="#studio-creations"
+            className="lux-button lux-button--outline"
+          >
+            {locale === "en"
+              ? "Explore the creations ↓"
+              : "Explorer les créations ↓"}
+          </Link>
         </div>
+        <StudioSignals locale={locale} />
         <div className="creative-hero__visual" aria-hidden="true">
           <ClockworkLens locale={locale} />
         </div>
       </section>
       <nav
+        id="studio-creations"
         className={styles.creativeFilters}
         aria-label={t("Filtrer les créations")}
       >
@@ -162,7 +173,11 @@ export default async function CreativeStudioPage({
                 <span className={styles.eyebrow}>
                   {item.type.toUpperCase()}
                 </span>
-                <h2>{item.title}</h2>
+                <ContentLanguageNote
+                  locale={locale}
+                  contentLocale={item.contentLocale}
+                />
+                <h2 lang={item.contentLocale}>{item.title}</h2>
                 {item.excerpt && <p>{item.excerpt}</p>}
               </Link>
               <div className={styles.creativeCard__media}>

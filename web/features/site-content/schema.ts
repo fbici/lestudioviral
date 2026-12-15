@@ -11,6 +11,17 @@ export const pageRegistry = [
   { key: "contact", path: "/contact", label: "Contact" },
   { key: "legal", path: "/mentions-legales", label: "Mentions légales" },
   { key: "privacy", path: "/confidentialite", label: "Confidentialité" },
+  {
+    key: "terms",
+    path: "/conditions-utilisation",
+    label: "Conditions d’utilisation",
+  },
+  { key: "cookies", path: "/cookies", label: "Cookies & services externes" },
+  {
+    key: "purchases",
+    path: "/informations-achats",
+    label: "Achats & prestations",
+  },
 ] as const;
 export type SiteSection = {
   id: string;

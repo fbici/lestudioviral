@@ -1,0 +1,207 @@
+{
+  "status": "PASS",
+  "views": [
+    {
+      "route": "/boutique",
+      "width": 1376
+    },
+    {
+      "route": "/studio",
+      "width": 1376
+    },
+    {
+      "route": "/a-propos",
+      "width": 1376
+    },
+    {
+      "route": "/projets",
+      "width": 1376
+    },
+    {
+      "route": "/blog",
+      "width": 1376
+    },
+    {
+      "route": "/mentions-legales",
+      "width": 1376
+    },
+    {
+      "route": "/confidentialite",
+      "width": 1376
+    },
+    {
+      "route": "/conditions-utilisation",
+      "width": 1376
+    },
+    {
+      "route": "/cookies",
+      "width": 1376
+    },
+    {
+      "route": "/informations-achats",
+      "width": 1376
+    },
+    {
+      "route": "/en/shop",
+      "width": 1376
+    },
+    {
+      "route": "/en/studio",
+      "width": 1376
+    },
+    {
+      "route": "/en/about",
+      "width": 1376
+    },
+    {
+      "route": "/en/terms",
+      "width": 1376
+    },
+    {
+      "route": "/en/cookies",
+      "width": 1376
+    },
+    {
+      "route": "/en/purchases",
+      "width": 1376
+    },
+    {
+      "route": "/boutique",
+      "width": 390
+    },
+    {
+      "route": "/studio",
+      "width": 390
+    },
+    {
+      "route": "/a-propos",
+      "width": 390
+    },
+    {
+      "route": "/projets",
+      "width": 390
+    },
+    {
+      "route": "/blog",
+      "width": 390
+    },
+    {
+      "route": "/mentions-legales",
+      "width": 390
+    },
+    {
+      "route": "/confidentialite",
+      "width": 390
+    },
+    {
+      "route": "/conditions-utilisation",
+      "width": 390
+    },
+    {
+      "route": "/cookies",
+      "width": 390
+    },
+    {
+      "route": "/informations-achats",
+      "width": 390
+    },
+    {
+      "route": "/en/shop",
+      "width": 390
+    },
+    {
+      "route": "/en/studio",
+      "width": 390
+    },
+    {
+      "route": "/en/about",
+      "width": 390
+    },
+    {
+      "route": "/en/terms",
+      "width": 390
+    },
+    {
+      "route": "/en/cookies",
+      "width": 390
+    },
+    {
+      "route": "/en/purchases",
+      "width": 390
+    },
+    {
+      "route": "/boutique",
+      "width": 320
+    },
+    {
+      "route": "/studio",
+      "width": 320
+    },
+    {
+      "route": "/a-propos",
+      "width": 320
+    },
+    {
+      "route": "/projets",
+      "width": 320
+    },
+    {
+      "route": "/blog",
+      "width": 320
+    },
+    {
+      "route": "/mentions-legales",
+      "width": 320
+    },
+    {
+      "route": "/confidentialite",
+      "width": 320
+    },
+    {
+      "route": "/conditions-utilisation",
+      "width": 320
+    },
+    {
+      "route": "/cookies",
+      "width": 320
+    },
+    {
+      "route": "/informations-achats",
+      "width": 320
+    },
+    {
+      "route": "/en/shop",
+      "width": 320
+    },
+    {
+      "route": "/en/studio",
+      "width": 320
+    },
+    {
+      "route": "/en/about",
+      "width": 320
+    },
+    {
+      "route": "/en/terms",
+      "width": 320
+    },
+    {
+      "route": "/en/cookies",
+      "width": 320
+    },
+    {
+      "route": "/en/purchases",
+      "width": 320
+    }
+  ],
+  "checks": [
+    "48 responsive public views, including every new FR/EN policy route; one main heading, no horizontal overflow or JS errors",
+    "WhatsApp and both real Chariow links are styled accessible buttons, correct external destinations preserved",
+    "Studio retains all ten original rotating wheels, adds three themed layers, fixes joined words, honors reduced motion and links to the gallery",
+    "Search input is rounded without removing labels, native form controls or filters",
+    "About retains founder portrait and approved sections while adding four disciplines, four method steps and a collaboration section",
+    "Legal pages have valid anchor targets, cross-links, contact route and English navigation; missing legal facts are explicit, not fabricated"
+  ],
+  "errors": [],
+  "scope": "Compiled site without production database credentials"
+}

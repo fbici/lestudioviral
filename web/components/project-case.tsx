@@ -1,3 +1,4 @@
+import { ContentLanguageNote } from "./content-language-note";
 import Link from "next/link";
 import type { CatalogItem } from "../features/catalog/types";
 import { MarkdownContent } from "./markdown-content";
@@ -65,7 +66,12 @@ export function ProjectCase({
           <Link className="case-back" href={index}>
             ← {en ? "All projects" : "Tous les projets"}
           </Link>
-          <h1>{t.title}</h1>
+          <ContentLanguageNote
+            locale={locale}
+            contentLocale={t.locale}
+            detail
+          />
+          <h1 lang={t.locale}>{t.title}</h1>
           {t.excerpt && <p>{t.excerpt}</p>}
           <div className="case-tags">
             {item.categories.map((category) => (
@@ -227,6 +233,10 @@ export function ProjectCase({
                     </div>
                   )}
                   <span>{entry.categories[0]?.name || "LE STUDIO VIRAL"}</span>
+                  <ContentLanguageNote
+                    locale={locale}
+                    contentLocale={entry.translation.locale}
+                  />
                   <h3>{entry.translation.title}</h3>
                   <b>{en ? "Explore" : "Découvrir"} ↗</b>
                 </Link>

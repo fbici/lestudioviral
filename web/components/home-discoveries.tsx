@@ -1,3 +1,5 @@
+import { pickPublicationTranslation } from "../lib/i18n/publication";
+import { ContentLanguageNote } from "./content-language-note";
 import { type Locale } from "../lib/i18n";
 import { translator, localizedPath } from "../lib/i18n";
 import { ManagedText, ManagedImage } from "./managed-page-content";
@@ -65,7 +67,11 @@ export async function HomeDiscoveries({
                 {p.coverImageUrl && (
                   <img src={p.coverImageUrl} alt={p.title} loading="lazy" />
                 )}
-                <h3>{p.title}</h3>
+                <ContentLanguageNote
+                  locale={locale}
+                  contentLocale={p.contentLocale}
+                />
+                <h3 lang={p.contentLocale}>{p.title}</h3>
                 <p>{p.excerpt}</p>
                 <span>{t("Découvrir ↗")}</span>
               </Link>
@@ -142,11 +148,24 @@ export async function HomeDiscoveries({
           </h2>
           <div className="home-discovery-grid">
             {testimonials.data
-              .filter((t) => t.translations.some((x) => x.locale === locale))
+              .filter((t) => pickPublicationTranslation(t.translations, locale))
               .map((t) => (
                 <figure className="home-quote" key={t.id}>
-                  <blockquote>
-                    {t.translations.find((x) => x.locale === locale)?.content}
+                  <ContentLanguageNote
+                    locale={locale}
+                    contentLocale={
+                      pickPublicationTranslation(t.translations, locale)?.locale
+                    }
+                  />
+                  <blockquote
+                    lang={
+                      pickPublicationTranslation(t.translations, locale)?.locale
+                    }
+                  >
+                    {
+                      pickPublicationTranslation(t.translations, locale)
+                        ?.content
+                    }
                   </blockquote>
                   <figcaption>
                     <b>{t.author_name}</b>

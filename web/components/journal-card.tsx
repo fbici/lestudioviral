@@ -1,3 +1,4 @@
+import { ContentLanguageNote } from "./content-language-note";
 import Link from "next/link";
 import type { BlogPost } from "../features/content/repository";
 export function JournalCard({
@@ -33,7 +34,11 @@ export function JournalCard({
             <span key={c.slug}>{c.name}</span>
           ))}
         </div>
-        <Heading>{post.title}</Heading>
+        <ContentLanguageNote
+          locale={locale}
+          contentLocale={post.contentLocale}
+        />
+        <Heading lang={post.contentLocale}>{post.title}</Heading>
         {post.excerpt && <p>{post.excerpt}</p>}
         <span className="journal-card__read">
           {en ? "Read the story" : "Lire l’article"}{" "}
