@@ -1,3 +1,4 @@
+import { translator, localizedPath } from "../../lib/i18n";
 import { emptyDocument, type SiteDocument, type SiteSection } from "./schema";
 const section = (
   id: string,
@@ -92,8 +93,19 @@ export const defaultDocuments: Record<string, SiteDocument> = {
     ],
   },
 };
-export function documentDefaults(key: string, locale = "fr") {
-  return locale === "fr"
-    ? defaultDocuments[key] || emptyDocument
-    : emptyDocument;
+export function documentDefaults(key: string, locale = "fr"): SiteDocument {
+  const source = defaultDocuments[key] || emptyDocument;
+  if (locale !== "en") return source;
+  const translate = translator("en");
+  // Translate only bundled defaults, never silently reuse French CMS content.
+  const visit = (value: unknown): unknown => {
+    if (typeof value === "string") return localizedPath(translate(value), "en");
+    if (Array.isArray(value)) return value.map(visit);
+    if (value && typeof value === "object")
+      return Object.fromEntries(
+        Object.entries(value).map(([k, v]) => [k, visit(v)]),
+      );
+    return value;
+  };
+  return visit(source) as SiteDocument;
 }

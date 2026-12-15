@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "views": [
+    {
+      "view": "detail-illustrated-expertise-fr",
+      "width": 1376
+    },
+    {
+      "view": "detail-expertise-catalog-fr",
+      "width": 1376
+    },
+    {
+      "view": "detail-illustrated-expertise-en",
+      "width": 1376
+    },
+    {
+      "view": "detail-expertise-catalog-en",
+      "width": 1376
+    },
+    {
+      "view": "detail-illustrated-expertise-fr",
+      "width": 820
+    },
+    {
+      "view": "detail-expertise-catalog-fr",
+      "width": 820
+    },
+    {
+      "view": "detail-illustrated-expertise-en",
+      "width": 820
+    },
+    {
+      "view": "detail-expertise-catalog-en",
+      "width": 820
+    },
+    {
+      "view": "detail-illustrated-expertise-fr",
+      "width": 390
+    },
+    {
+      "view": "detail-expertise-catalog-fr",
+      "width": 390
+    },
+    {
+      "view": "detail-illustrated-expertise-en",
+      "width": 390
+    },
+    {
+      "view": "detail-expertise-catalog-en",
+      "width": 390
+    },
+    {
+      "view": "detail-illustrated-expertise-fr",
+      "width": 320
+    },
+    {
+      "view": "detail-expertise-catalog-fr",
+      "width": 320
+    },
+    {
+      "view": "detail-illustrated-expertise-en",
+      "width": 320
+    },
+    {
+      "view": "detail-expertise-catalog-en",
+      "width": 320
+    }
+  ],
+  "checks": [
+    "16 service detail/catalog responsive views across FR/EN; chosen image loaded, no-image state retained, filters localized, mobile stacking and links correct",
+    "Admin saved illustration loads; explicit removal and direct upload save correct asset ID while preserving both translations",
+    "Missing migration is explained in admin rather than silently discarding an image or hiding existing offers"
+  ],
+  "errors": [],
+  "scope": "Isolated UI and mocked authenticated API, no real upload or database changes"
+}

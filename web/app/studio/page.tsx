@@ -1,3 +1,5 @@
+import { type Locale } from "../../lib/i18n";
+import { translator, localizedPath } from "../../lib/i18n";
 import {
   ManagedLink,
   ManagedAnchor,
@@ -15,138 +17,146 @@ import Link from "next/link";
 import { listCreative } from "../../features/creative/repository";
 import { ClockworkLens } from "../../components/visuals/clockwork-lens";
 import styles from "../../features/catalog/catalog.module.css";
-
 export const metadata = {
   title: "Studio créatif — Le Studio Viral",
   description:
     "Les créations visuelles, vidéos, productions 3D et projets sonores publiés par Le Studio Viral.",
 };
-
 export default async function CreativeStudioPage({
   searchParams,
+  locale = "fr",
 }: {
-  searchParams: Promise<{ type?: string }>;
+  searchParams: Promise<{
+    type?: string;
+  }>;
+  locale?: Locale;
 }) {
+  const t = translator(locale);
   const params = await searchParams;
   const validType = ["cover", "gallery", "video", "audio", "document"].includes(
     params.type ?? "",
   )
     ? params.type
     : undefined;
-  const { configured, items } = await listCreative("fr", validType);
+  const { configured, items } = await listCreative(locale, validType);
   return (
     <main className={styles.page}>
       <header className={styles.header}>
         <ManagedLink
           className={styles.brand}
-          href="/"
+          href={localizedPath("/", locale)}
           pageKey="studio"
-          locale="fr"
+          locale={locale}
           field="link-1"
         >
-          <ManagedText pageKey="studio" locale="fr" field="text-1">
+          <ManagedText pageKey="studio" locale={locale} field="text-1">
             LE STUDIO VIRAL
           </ManagedText>
         </ManagedLink>
         <ManagedLink
           className={styles.back}
-          href="/"
+          href={localizedPath("/", locale)}
           pageKey="studio"
-          locale="fr"
+          locale={locale}
           field="link-2"
         >
-          <ManagedText pageKey="studio" locale="fr" field="text-2">
-            ← Accueil
+          <ManagedText pageKey="studio" locale={locale} field="text-2">
+            {t("← Accueil")}
           </ManagedText>
         </ManagedLink>
       </header>
       <section className="creative-hero">
         <div className="creative-hero__copy">
           <h1>
-            <PageTitle pageKey="studio" locale="fr">
-              Le studio <em>créatif.</em>
+            <PageTitle pageKey="studio" locale={locale}>
+              {t("Le studio")}
+              <em>{t("créatif.")}</em>
             </PageTitle>
           </h1>
           <p>
-            <PageIntro pageKey="studio" locale="fr">
-              Explorez les créations visuelles, sonores et éditoriales publiées
-              par le studio.
+            <PageIntro pageKey="studio" locale={locale}>
+              {t(
+                "Explorez les créations visuelles, sonores et éditoriales publiées par le studio.",
+              )}
             </PageIntro>
           </p>
         </div>
         <div className="creative-hero__visual" aria-hidden="true">
-          <ClockworkLens />
+          <ClockworkLens locale={locale} />
         </div>
       </section>
       <nav
         className={styles.creativeFilters}
-        aria-label="Filtrer les créations"
+        aria-label={t("Filtrer les créations")}
       >
         <ManagedLink
-          href="/studio"
+          href={localizedPath("/studio", locale)}
           aria-current={!validType ? "page" : undefined}
           pageKey="studio"
-          locale="fr"
+          locale={locale}
           field="link-3"
         >
-          <ManagedText pageKey="studio" locale="fr" field="text-3">
-            Tout
+          <ManagedText pageKey="studio" locale={locale} field="text-3">
+            {t("Tout")}
           </ManagedText>
         </ManagedLink>
         <ManagedLink
-          href="/studio?type=video"
+          href={localizedPath("/studio?type=video", locale)}
           aria-current={validType === "video" ? "page" : undefined}
           pageKey="studio"
-          locale="fr"
+          locale={locale}
           field="link-4"
         >
-          <ManagedText pageKey="studio" locale="fr" field="text-4">
-            Vidéo &amp; 3D
+          <ManagedText pageKey="studio" locale={locale} field="text-4">
+            {t("Vidéo & 3D")}
           </ManagedText>
         </ManagedLink>
         <ManagedLink
-          href="/studio?type=audio"
+          href={localizedPath("/studio?type=audio", locale)}
           aria-current={validType === "audio" ? "page" : undefined}
           pageKey="studio"
-          locale="fr"
+          locale={locale}
           field="link-5"
         >
-          <ManagedText pageKey="studio" locale="fr" field="text-5">
-            Musique &amp; audio
+          <ManagedText pageKey="studio" locale={locale} field="text-5">
+            {t("Musique & audio")}
           </ManagedText>
         </ManagedLink>
         <ManagedLink
-          href="/studio?type=gallery"
+          href={localizedPath("/studio?type=gallery", locale)}
           aria-current={validType === "gallery" ? "page" : undefined}
           pageKey="studio"
-          locale="fr"
+          locale={locale}
           field="link-6"
         >
-          <ManagedText pageKey="studio" locale="fr" field="text-6">
-            Galeries
+          <ManagedText pageKey="studio" locale={locale} field="text-6">
+            {t("Galeries")}
           </ManagedText>
         </ManagedLink>
         <ManagedLink
-          href="/studio?type=document"
+          href={localizedPath("/studio?type=document", locale)}
           aria-current={validType === "document" ? "page" : undefined}
           pageKey="studio"
-          locale="fr"
+          locale={locale}
           field="link-7"
         >
-          <ManagedText pageKey="studio" locale="fr" field="text-7">
-            Éditions
+          <ManagedText pageKey="studio" locale={locale} field="text-7">
+            {t("Éditions")}
           </ManagedText>
         </ManagedLink>
       </nav>
       {items.length ? (
         <section
           className={styles.creativeGallery}
-          aria-label="Créations publiées"
+          aria-label={t("Créations publiées")}
         >
           {items.map((item) => (
             <article className={styles.creativeCard} key={item.id}>
               <Link
-                href={`/projets/${encodeURIComponent(item.slug)}`}
+                href={localizedPath(
+                  `/projets/${encodeURIComponent(item.slug)}`,
+                  locale,
+                )}
                 className={styles.creativeCard__title}
               >
                 <span className={styles.eyebrow}>
@@ -165,7 +175,7 @@ export default async function CreativeStudioPage({
                       aria-label={media.alt}
                     >
                       <source src={media.url} type={media.mimeType} />
-                      Votre navigateur ne prend pas en charge la vidéo.
+                      {t("Votre navigateur ne prend pas en charge la vidéo.")}
                     </video>
                   ) : media.mimeType.startsWith("audio/") ? (
                     <audio
@@ -179,12 +189,16 @@ export default async function CreativeStudioPage({
                   ) : media.mimeType === "application/pdf" ? (
                     <a
                       key={media.url}
-                      href={media.url}
+                      href={localizedPath(media.url, locale)}
                       target="_blank"
                       rel="noreferrer"
                     >
-                      <ManagedText pageKey="studio" locale="fr" field="text-8">
-                        Ouvrir l’édition ↗
+                      <ManagedText
+                        pageKey="studio"
+                        locale={locale}
+                        field="text-8"
+                      >
+                        {t("Ouvrir l’édition ↗")}
                       </ManagedText>
                     </a>
                   ) : (
@@ -214,17 +228,20 @@ export default async function CreativeStudioPage({
       ) : (
         <div className={styles.empty}>
           <h2>
-            {configured ? "Aucune création publiée" : "Galerie en préparation"}
+            {configured
+              ? t("Aucune création publiée")
+              : t("Galerie en préparation")}
           </h2>
           <p>
-            <ManagedText pageKey="studio" locale="fr" field="text-9">
-              Les œuvres et productions apparaîtront ici lorsqu’elles auront été
-              publiées dans le catalogue.
+            <ManagedText pageKey="studio" locale={locale} field="text-9">
+              {t(
+                "Les œuvres et productions apparaîtront ici lorsqu’elles auront été publiées dans le catalogue.",
+              )}
             </ManagedText>
           </p>
         </div>
       )}
-      <ManagedPageContent pageKey="studio" locale="fr" />
+      <ManagedPageContent pageKey="studio" locale={locale} />
     </main>
   );
 }

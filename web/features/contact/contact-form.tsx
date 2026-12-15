@@ -1,7 +1,8 @@
 "use client";
 
+import { type Locale } from "../../lib/i18n";
+import { translator, localizedPath } from "../../lib/i18n";
 import { FormEvent, useEffect, useRef, useState } from "react";
-
 declare global {
   interface Window {
     turnstile?: {
@@ -10,6 +11,8 @@ declare global {
         options: {
           sitekey: string;
           theme: "dark";
+          action: "contact";
+          language: "fr" | "en";
           size: "compact" | "flexible";
           callback: (token: string) => void;
           "expired-callback": () => void;
@@ -21,14 +24,20 @@ declare global {
     };
   }
 }
-
-type Notice = { tone: "success" | "error"; message: string } | null;
-
+type Notice = {
+  tone: "success" | "error";
+  message: string;
+  code?: string;
+} | null;
 export function ContactForm({
   siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "",
+  locale = "fr",
 }: {
   siteKey?: string;
+  locale?: Locale;
 }) {
+  const t = translator(locale);
+  const pending = useRef(false);
   const captcha = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
   const [token, setToken] = useState("");
@@ -38,7 +47,9 @@ export function ContactForm({
   const [captchaAttempt, setCaptchaAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
-
+  useEffect(() => {
+    setNotice(null);
+  }, [locale]);
   useEffect(() => {
     if (!siteKey || !captcha.current) return;
     setCaptchaState("loading");
@@ -55,10 +66,20 @@ export function ContactForm({
         widgetId.current = window.turnstile.render(captcha.current, {
           sitekey: siteKey,
           theme: "dark",
+          action: "contact",
+          language: locale,
           size: captcha.current.clientWidth < 300 ? "compact" : "flexible",
           callback: (value) => {
             setToken(value);
             setCaptchaState("ready");
+            setNotice((current) =>
+              current?.tone === "error" &&
+              ["captcha_invalid", "captcha_expired"].includes(
+                current.code || "",
+              )
+                ? null
+                : current,
+            );
           },
           "expired-callback": () => {
             setToken("");
@@ -108,52 +129,65 @@ export function ContactForm({
       script.removeEventListener("error", failed);
       unmountWidget();
     };
-  }, [siteKey, captchaAttempt]);
-
+  }, [siteKey, captchaAttempt, locale]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending.current) return;
     const formElement = event.currentTarget;
     setNotice(null);
     if (!token) {
       setNotice({
         tone: "error",
-        message: "Validez le contrôle anti-spam avant l’envoi.",
+        message: t("Validez le contrôle anti-spam avant l’envoi."),
       });
       return;
     }
+    pending.current = true;
     setBusy(true);
     const form = new FormData(formElement);
     const payload = Object.fromEntries(form.entries());
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Accept-Language": locale,
+        },
         body: JSON.stringify({
           ...payload,
           consent: form.get("consent") === "on",
           turnstileToken: token,
-          locale: "fr",
+          locale: locale,
         }),
       });
       const result = (await response.json()) as {
         ok?: boolean;
         error?: string;
         message?: string;
+        code?: string;
       };
-      if (!response.ok || !result.ok)
-        throw new Error(result.error || "Le message n’a pas pu être envoyé.");
+      if (!response.ok || !result.ok) {
+        setNotice({
+          tone: "error",
+          message: result.error || t("Le message n’a pas pu être envoyé."),
+          code: result.code,
+        });
+        return;
+      }
       formElement.reset();
       setNotice({
         tone: "success",
         message:
           result.message ||
-          "Votre message a bien été reçu. Merci pour votre confiance.",
+          t("Votre message a bien été reçu. Merci pour votre confiance."),
       });
     } catch (error) {
       setNotice({
         tone: "error",
         message:
-          error instanceof Error ? error.message : "Une erreur est survenue.",
+          error instanceof Error
+            ? error.message
+            : t("Une erreur est survenue."),
       });
     } finally {
       setToken("");
@@ -164,26 +198,27 @@ export function ContactForm({
           setCaptchaState("error");
         }
       }
+      pending.current = false;
       setBusy(false);
     }
   }
-
+  const serverBlocked = notice?.code === "captcha_configuration";
   return (
     <form className="contact-form" onSubmit={submit}>
       <div className="contact-fields">
         <label>
-          Nom complet
+          {t("Nom complet")}
           <input
             name="name"
             autoComplete="name"
             minLength={2}
             maxLength={120}
             required
-            placeholder="Votre nom"
+            placeholder={t("Votre nom")}
           />
         </label>
         <label>
-          Adresse e-mail
+          {t("Adresse e-mail")}
           <input
             name="email"
             type="email"
@@ -195,35 +230,36 @@ export function ContactForm({
         </label>
         <label>
           <span className="contact-field-label">
-            Organisation <small>(facultatif)</small>
+            {t("Organisation")}
+            <small>{t("(facultatif)")}</small>
           </span>
           <input
             name="organization"
             autoComplete="organization"
-            placeholder="Entreprise ou collectif"
+            placeholder={t("Entreprise ou collectif")}
             maxLength={160}
           />
         </label>
         <label>
-          Type de demande
+          {t("Type de demande")}
           <select name="requestType" required defaultValue="">
             <option value="" disabled>
-              Choisir une option
+              {t("Choisir une option")}
             </option>
-            <option value="project">Nouveau projet</option>
-            <option value="product">Produit</option>
-            <option value="partnership">Partenariat</option>
-            <option value="press">Presse</option>
-            <option value="other">Autre</option>
+            <option value="project">{t("Nouveau projet")}</option>
+            <option value="product">{t("Produit")}</option>
+            <option value="partnership">{t("Partenariat")}</option>
+            <option value="press">{t("Presse")}</option>
+            <option value="other">{t("Autre")}</option>
           </select>
         </label>
         <label className="contact-fields__wide">
-          Objet
+          {t("Objet")}
           <input
             name="subject"
             minLength={2}
             maxLength={180}
-            placeholder="De quoi souhaitez-vous parler ?"
+            placeholder={t("De quoi souhaitez-vous parler ?")}
             required
           />
         </label>
@@ -231,7 +267,9 @@ export function ContactForm({
           Message
           <textarea
             name="message"
-            placeholder="Présentez votre idée, vos besoins et votre calendrier…"
+            placeholder={t(
+              "Présentez votre idée, vos besoins et votre calendrier…",
+            )}
             rows={5}
             minLength={10}
             maxLength={5000}
@@ -242,12 +280,13 @@ export function ContactForm({
       <label className="contact-consent">
         <input name="consent" type="checkbox" required />
         <span>
-          J’accepte que ces informations soient utilisées pour répondre à ma
-          demande.
+          {t(
+            "J’accepte que ces informations soient utilisées pour répondre à ma demande.",
+          )}
         </span>
       </label>
       <label className="contact-honeypot" aria-hidden="true">
-        Ne pas remplir
+        {t("Ne pas remplir")}
         <input name="website" tabIndex={-1} autoComplete="off" />
       </label>
       <div className="contact-verification">
@@ -256,16 +295,24 @@ export function ContactForm({
             <div
               className="turnstile-slot"
               ref={captcha}
-              aria-label="Vérification anti-spam"
+              aria-label={t("Vérification anti-spam")}
             />
             <p className="contact-verification__status" aria-live="polite">
-              {token
-                ? "Vérification effectuée. Vous pouvez envoyer votre message."
-                : captchaState === "expired"
-                  ? "La vérification a expiré. Relancez-la avant l’envoi."
-                  : captchaState === "error"
-                    ? "Le contrôle anti-spam n’a pas pu se charger. Autorisez challenges.cloudflare.com, puis réessayez."
-                    : "Vérification anti-spam en cours…"}
+              {serverBlocked
+                ? t(
+                    "La vérification du navigateur a réussi, mais la configuration serveur doit être corrigée par le studio.",
+                  )
+                : token
+                  ? t(
+                      "Vérification effectuée. Vous pouvez envoyer votre message.",
+                    )
+                  : captchaState === "expired"
+                    ? t("La vérification a expiré. Relancez-la avant l’envoi.")
+                    : captchaState === "error"
+                      ? t(
+                          "Le contrôle anti-spam n’a pas pu se charger. Autorisez challenges.cloudflare.com, puis réessayez.",
+                        )
+                      : t("Vérification anti-spam en cours…")}
             </p>
             {(captchaState === "error" || captchaState === "expired") &&
               !token && (
@@ -278,27 +325,30 @@ export function ContactForm({
                     setCaptchaAttempt((value) => value + 1);
                   }}
                 >
-                  Réessayer la vérification
+                  {t("Réessayer la vérification")}
                 </button>
               )}
           </>
         ) : (
           <p className="contact-unavailable">
-            L’envoi sécurisé est momentanément indisponible. Contactez-nous
-            directement par e-mail ci-dessous.
+            {t(
+              "L’envoi sécurisé est momentanément indisponible. Contactez-nous directement par e-mail ci-dessous.",
+            )}
           </p>
         )}
       </div>
       <p className="contact-direct">
-        Vous préférez votre messagerie ?{" "}
-        <a href="mailto:lestudioviral@gmail.com">lestudioviral@gmail.com ↗</a>
+        {t("Vous préférez votre messagerie ?")}{" "}
+        <a href={localizedPath("mailto:lestudioviral@gmail.com", locale)}>
+          lestudioviral@gmail.com ↗
+        </a>
       </p>
       <button
         className="contact-submit"
         type="submit"
-        disabled={busy || !siteKey || !token}
+        disabled={busy || !siteKey || !token || serverBlocked}
       >
-        {busy ? "Envoi en cours…" : "Envoyer le message"}
+        {busy ? t("Envoi en cours…") : t("Envoyer le message")}
         <span aria-hidden="true">↗</span>
       </button>
       <p

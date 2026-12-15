@@ -1,6 +1,7 @@
 // Fictional public content. These fixtures exist only in the Vite test harness.
 import { ProjectCase } from "../../components/project-case";
 import { ProductDetail } from "../../components/product-detail";
+import { ExpertiseCatalog } from "../../components/expertise-catalog";
 import { ExpertiseDetail } from "../../components/expertise-detail";
 import { HomeJournal } from "../../components/home-journal";
 import { JournalCard } from "../../components/journal-card";
@@ -74,6 +75,80 @@ const journalPost = {
   coverUrl: "/images/studio-interior.jpg",
 };
 export const detailFixtures = {
+  ...Object.fromEntries(
+    ["fr", "en"].map((language) => {
+      const locale = language as "fr" | "en";
+      const item = {
+        id: "fixture-service",
+        slug: "illustrated-service",
+        title:
+          locale === "en"
+            ? "Digital experiences designed to last"
+            : "Des expériences numériques pensées pour durer",
+        description:
+          locale === "en"
+            ? "A considered approach to useful digital experiences."
+            : "Une démarche soignée pour des expériences numériques utiles.",
+        benefits:
+          locale === "en"
+            ? ["A clear vision", "Bespoke support"]
+            : ["Une vision claire", "Un accompagnement sur mesure"],
+        featured: true,
+        illustrationUrl: "/images/studio-interior.jpg",
+        illustrationAlt:
+          locale === "en" ? "Studio illustration" : "Illustration du studio",
+      };
+      return [
+        `detail-illustrated-expertise-${locale}`,
+        <ExpertiseDetail item={item} locale={locale} />,
+      ];
+    }),
+  ),
+  ...Object.fromEntries(
+    ["fr", "en"].map((language) => {
+      const locale = language as "fr" | "en";
+      return [
+        `detail-expertise-catalog-${locale}`,
+        <main className="lux-expertises">
+          <h1>{locale === "en" ? "Our Expertise" : "Nos Expertises"}</h1>
+          <ExpertiseCatalog
+            configured
+            locale={locale}
+            items={[
+              {
+                id: "image-service",
+                slug: "image-service",
+                title:
+                  locale === "en"
+                    ? "Bespoke web development"
+                    : "Développement web sur mesure",
+                description:
+                  locale === "en"
+                    ? "Useful digital experiences."
+                    : "Des expériences numériques utiles.",
+                benefits: [],
+                featured: true,
+                illustrationUrl: "/images/studio-interior.jpg",
+                illustrationAlt: "",
+              },
+              {
+                id: "no-image",
+                slug: "no-image",
+                title:
+                  locale === "en"
+                    ? "Artificial intelligence"
+                    : "Intelligence artificielle",
+                description: null,
+                benefits: [],
+                featured: false,
+              },
+            ]}
+          />
+        </main>,
+      ];
+    }),
+  ),
+
   ...Object.fromEntries(
     [0, 1, 2, 3].flatMap((count) =>
       [false, true].map((cover) => [

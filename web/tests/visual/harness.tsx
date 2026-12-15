@@ -53,6 +53,16 @@ const pages: Record<string, React.ReactNode> = {
       </section>
     </main>
   ),
+  "detail-contact-en": (
+    <main className="lux-contact-page">
+      <section className="lux-contact-layout">
+        <div className="lux-contact-form">
+          <h1>Let’s create what’s next.</h1>
+          <ContactForm locale="en" siteKey="fixture-runtime-key" />
+        </div>
+      </section>
+    </main>
+  ),
   "detail-contact-unconfigured": (
     <main className="lux-contact-page">
       <section className="lux-contact-layout">

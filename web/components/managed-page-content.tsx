@@ -1,3 +1,4 @@
+import { localizedPath } from "../lib/i18n";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { getSitePage } from "../features/site-content/repository";
@@ -27,7 +28,13 @@ export async function PageIntro({
   const page = await getSitePage(pageKey, locale);
   return <>{page.intro || children}</>;
 }
-export function PageDocumentView({ document }: { document: SiteDocument }) {
+export function PageDocumentView({
+  document,
+  locale = "fr",
+}: {
+  document: SiteDocument;
+  locale?: string;
+}) {
   return (
     <div className="managed-page-sections">
       {document.sections
@@ -64,7 +71,10 @@ export function PageDocumentView({ document }: { document: SiteDocument }) {
                   </div>
                 )}
             {s.linkLabel && s.linkUrl && (
-              <Link className="lux-button" href={s.linkUrl}>
+              <Link
+                className="lux-button"
+                href={localizedPath(s.linkUrl, locale === "en" ? "en" : "fr")}
+              >
                 {s.linkLabel} ↗
               </Link>
             )}
@@ -80,9 +90,13 @@ export async function ManagedPageContent({
   pageKey: string;
   locale?: string;
 }) {
-  return <PageDocumentView document={await getSitePage(pageKey, locale)} />;
+  return (
+    <PageDocumentView
+      document={await getSitePage(pageKey, locale)}
+      locale={locale}
+    />
+  );
 }
-
 export async function ManagedText({
   pageKey,
   locale = "fr",
@@ -108,7 +122,16 @@ export async function ManagedImage({
   field: string;
 }) {
   const doc = await getSitePage(pageKey, locale);
-  return <img {...props} src={doc.elements?.[field] || props.src} />;
+  const shared =
+    locale === "en" && !doc.elements?.[field]
+      ? await getSitePage(pageKey, "fr")
+      : null;
+  return (
+    <img
+      {...props}
+      src={doc.elements?.[field] || shared?.elements?.[field] || props.src}
+    />
+  );
 }
 export async function ManagedLink({
   pageKey,
@@ -121,7 +144,15 @@ export async function ManagedLink({
   field: string;
 }) {
   const doc = await getSitePage(pageKey, locale);
-  return <Link {...props} href={doc.elements?.[field] || props.href} />;
+  return (
+    <Link
+      {...props}
+      href={localizedPath(
+        String(doc.elements?.[field] || props.href || ""),
+        locale === "en" ? "en" : "fr",
+      )}
+    />
+  );
 }
 export async function ManagedAnchor({
   pageKey,
@@ -134,5 +165,13 @@ export async function ManagedAnchor({
   field: string;
 }) {
   const doc = await getSitePage(pageKey, locale);
-  return <a {...props} href={doc.elements?.[field] || props.href} />;
+  return (
+    <a
+      {...props}
+      href={localizedPath(
+        String(doc.elements?.[field] || props.href || ""),
+        locale === "en" ? "en" : "fr",
+      )}
+    />
+  );
 }

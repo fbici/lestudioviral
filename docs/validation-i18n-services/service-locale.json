@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Known routes localize with query/hash intact; APIs/external URLs untouched; default home sections/portrait retained with English text",
+    "Language switch resolves the corresponding editorial slug by public content ID; missing translations fall back to the matching index, not a broken URL",
+    "Services expose chosen localized illustrations in list/detail; pre-migration schema keeps catalogue visible without inventing an image"
+  ]
+}

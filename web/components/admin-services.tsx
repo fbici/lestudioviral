@@ -1,5 +1,7 @@
 "use client";
+
 import { useEffect, useState, type FormEvent } from "react";
+import { MediaImageField } from "./media-image-field";
 import styles from "../features/catalog/catalog.module.css";
 type T = {
   locale: string;
@@ -11,6 +13,10 @@ type T = {
   seo_description: string;
 };
 type Offer = {
+  illustration_media_id?: string | null;
+  illustration?: {
+    storage_key: string;
+  } | null;
   id: string;
   status: string;
   featured: boolean;
@@ -28,6 +34,10 @@ const blank = (locale: string): T => ({
   seo_description: "",
 });
 export function AdminServices() {
+  const [illustrationsEnabled, setIllustrationsEnabled] = useState(true);
+  const [illustration, setIllustration] = useState(""),
+    [illustrationId, setIllustrationId] = useState(""),
+    [mediaBusy, setMediaBusy] = useState(false);
   const [items, setItems] = useState<Offer[]>([]),
     [record, setRecord] = useState<Offer | null>(null),
     [ts, setTs] = useState<T[]>([blank("fr")]),
@@ -40,14 +50,18 @@ export function AdminServices() {
     setReady(false);
     setError("");
     try {
-      const r = await fetch("/api/admin/services", { cache: "no-store" });
+      const r = await fetch("/api/admin/services", {
+        cache: "no-store",
+      });
       const d = (await r.json()) as {
         items: Offer[];
+        illustrationsEnabled?: boolean;
         id: string;
         error?: string;
       };
       if (!r.ok) throw new Error(d.error);
       setItems(d.items);
+      setIllustrationsEnabled(d.illustrationsEnabled !== false);
       setReady(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Chargement impossible.");
@@ -60,7 +74,10 @@ export function AdminServices() {
   function update(key: keyof T, value: string | string[]) {
     setTs([
       ...ts.filter((t) => t.locale !== locale),
-      { ...current, [key]: value },
+      {
+        ...current,
+        [key]: value,
+      },
     ]);
   }
   async function save(e: FormEvent<HTMLFormElement>) {
@@ -72,10 +89,19 @@ export function AdminServices() {
     try {
       const r = await fetch("/api/admin/services", {
         method: record ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({
           ...v,
-          ...(record ? { id: record.id } : {}),
+          ...(illustrationsEnabled
+            ? { illustrationMediaId: illustrationId }
+            : {}),
+          ...(record
+            ? {
+                id: record.id,
+              }
+            : {}),
           translations: ts.filter(
             (t) => t.locale === "fr" || t.title || t.slug,
           ),
@@ -134,9 +160,12 @@ export function AdminServices() {
         <aside className="admin-panel">
           <button
             className="contact-submit"
+            disabled={busy || mediaBusy}
             type="button"
             onClick={() => {
               setRecord(null);
+              setIllustration("");
+              setIllustrationId("");
               setTs([blank("fr")]);
               setLocale("fr");
             }}
@@ -146,11 +175,18 @@ export function AdminServices() {
           {items.map((item) => (
             <button
               className="cms-record-button"
+              disabled={busy || mediaBusy}
               type="button"
               key={item.id}
               aria-pressed={record?.id === item.id}
               onClick={() => {
                 setRecord(item);
+                setIllustrationId(item.illustration_media_id || "");
+                setIllustration(
+                  item.illustration
+                    ? `/api/media/${item.illustration.storage_key}`
+                    : "",
+                );
                 setTs(item.translations);
                 setLocale("fr");
                 setNotice("");
@@ -162,7 +198,10 @@ export function AdminServices() {
           ))}
         </aside>
         <form key={record?.id || "new"} className="admin-panel" onSubmit={save}>
-          <fieldset disabled={!ready || busy} className="cms-form-body">
+          <fieldset
+            disabled={!ready || busy || mediaBusy}
+            className="cms-form-body"
+          >
             <div className="cms-language-tabs">
               {["fr", "en"].map((l) => (
                 <button
@@ -176,11 +215,31 @@ export function AdminServices() {
               ))}
             </div>
             {[
-              { key: "title", label: "Titre", max: 180 },
-              { key: "slug", label: "Slug", max: 180 },
-              { key: "description", label: "Description", max: 20000 },
-              { key: "seo_title", label: "Titre SEO", max: 180 },
-              { key: "seo_description", label: "Description SEO", max: 320 },
+              {
+                key: "title",
+                label: "Titre",
+                max: 180,
+              },
+              {
+                key: "slug",
+                label: "Slug",
+                max: 180,
+              },
+              {
+                key: "description",
+                label: "Description",
+                max: 20000,
+              },
+              {
+                key: "seo_title",
+                label: "Titre SEO",
+                max: 180,
+              },
+              {
+                key: "seo_description",
+                label: "Description SEO",
+                max: 320,
+              },
             ].map((f) => (
               <label className="admin-field" key={f.key}>
                 {f.label}
@@ -211,6 +270,27 @@ export function AdminServices() {
                 onChange={(e) => update("benefits", e.target.value.split("\n"))}
               />
             </label>
+            {illustrationsEnabled ? (
+              <MediaImageField
+                label="Illustration de l’expertise"
+                allowUrl={false}
+                value={illustration}
+                onBusy={setMediaBusy}
+                onChange={(url, id) => {
+                  setIllustration(url);
+                  setIllustrationId(id || "");
+                }}
+              />
+            ) : (
+              <p role="status">
+                Pour activer les images, appliquez la migration
+                202612130002_service_illustrations.sql dans Supabase.
+              </p>
+            )}
+            <p>
+              Image commune aux versions FR/EN, affichée sur l’accueil, la liste
+              et le détail après publication.
+            </p>
             <div className="cms-two-col">
               <label className="admin-field">
                 Statut
@@ -237,7 +317,10 @@ export function AdminServices() {
               />
               Mettre à la une
             </label>
-            <button className="contact-submit" disabled={!ready || busy}>
+            <button
+              className="contact-submit"
+              disabled={!ready || busy || mediaBusy}
+            >
               {busy ? "Enregistrement…" : "Enregistrer l’expertise"}
             </button>
           </fieldset>

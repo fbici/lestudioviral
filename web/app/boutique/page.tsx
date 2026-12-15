@@ -1,3 +1,5 @@
+import { type Locale } from "../../lib/i18n";
+import { translator, localizedPath } from "../../lib/i18n";
 import { getSitePage } from "../../features/site-content/repository";
 import {
   ManagedLink,
@@ -14,36 +16,40 @@ import {
 } from "../../components/managed-page-content";
 import Link from "next/link";
 import styles from "../../features/catalog/catalog.module.css";
-
 export const metadata = {
   title: "Boutiques des créateurs — Le Studio Viral",
   description:
     "Découvrez Le Studio Viral et Academi Digital, leurs produits numériques et leurs boutiques officielles sur Chariow.",
 };
-
-const shops = [
-  {
-    name: "Le Studio Viral",
-    mark: "LSV",
-    label: "CRÉATION · DESIGN · NUMÉRIQUE",
-    description:
-      "Les créations et ressources numériques du Studio Viral, entre idées, technologie et univers créatif.",
-    url: "https://rxorzera.mychariow.shop",
-    number: "01",
-  },
-  {
-    name: "Academi Digital",
-    mark: "AD",
-    label: "APPRENTISSAGE · COMPÉTENCES",
-    description:
-      "Des ressources digitales pour apprendre, progresser et développer de nouvelles compétences.",
-    url: "https://blgbiwds.mychariow.shop",
-    number: "02",
-  },
-];
-
-export default async function ShopPage() {
-  const settings = await getSitePage("shop", "fr");
+export default async function ShopPage({
+  locale = "fr",
+}: {
+  locale?: Locale;
+} = {}) {
+  const t = translator(locale);
+  const shops = [
+    {
+      name: "Le Studio Viral",
+      mark: "LSV",
+      label: t("CRÉATION · DESIGN · NUMÉRIQUE"),
+      description: t(
+        "Les créations et ressources numériques du Studio Viral, entre idées, technologie et univers créatif.",
+      ),
+      url: "https://rxorzera.mychariow.shop",
+      number: "01",
+    },
+    {
+      name: "Academi Digital",
+      mark: "AD",
+      label: t("APPRENTISSAGE · COMPÉTENCES"),
+      description: t(
+        "Des ressources digitales pour apprendre, progresser et développer de nouvelles compétences.",
+      ),
+      url: "https://blgbiwds.mychariow.shop",
+      number: "02",
+    },
+  ];
+  const settings = await getSitePage("shop", locale);
   const managedShops = shops.map((shop, index) => ({
     ...shop,
     ...Object.fromEntries(
@@ -59,42 +65,44 @@ export default async function ShopPage() {
       <header className={styles.header}>
         <ManagedLink
           className={styles.brand}
-          href="/"
+          href={localizedPath("/", locale)}
           pageKey="shop"
-          locale="fr"
+          locale={locale}
           field="link-1"
         >
-          <ManagedText pageKey="shop" locale="fr" field="text-1">
+          <ManagedText pageKey="shop" locale={locale} field="text-1">
             LE STUDIO VIRAL
           </ManagedText>
         </ManagedLink>
         <ManagedLink
           className={styles.back}
-          href="/"
+          href={localizedPath("/", locale)}
           pageKey="shop"
-          locale="fr"
+          locale={locale}
           field="link-2"
         >
-          <ManagedText pageKey="shop" locale="fr" field="text-2">
-            ← Accueil
+          <ManagedText pageKey="shop" locale={locale} field="text-2">
+            {t("← Accueil")}
           </ManagedText>
         </ManagedLink>
       </header>
       <section className={`${styles.intro} product-intro`}>
         <h1>
-          <PageTitle pageKey="shop" locale="fr">
-            La Boutique
+          <PageTitle pageKey="shop" locale={locale}>
+            {t("La Boutique")}
           </PageTitle>
         </h1>
         <p>
-          <PageIntro pageKey="shop" locale="fr">
-            Deux écosystèmes exclusifs conçus pour accélérer votre évolution.
+          <PageIntro pageKey="shop" locale={locale}>
+            {t(
+              "Deux écosystèmes exclusifs conçus pour accélérer votre évolution.",
+            )}
           </PageIntro>
         </p>
       </section>
       <section
         className={`${styles.shopGrid} creator-shop-grid`}
-        aria-label="Boutiques Chariow"
+        aria-label={t("Boutiques Chariow")}
       >
         {managedShops.map((shop) => (
           <article
@@ -113,51 +121,58 @@ export default async function ShopPage() {
             <p>{shop.description}</p>
             <Link
               className="creator-shop-card__link lux-button"
-              href={`/produits?boutique=${shop.number === "01" ? "lsv" : "academi-digital"}`}
+              href={localizedPath(
+                `/produits?boutique=${shop.number === "01" ? "lsv" : "academi-digital"}`,
+                locale,
+              )}
             >
-              Explorer la sélection <span aria-hidden="true">↗</span>
+              {t("Explorer la sélection")}
+              <span aria-hidden="true">↗</span>
             </Link>
             <a
               className="creator-shop-card__direct"
-              href={shop.url}
+              href={localizedPath(shop.url, locale)}
               target="_blank"
               rel="noopener noreferrer"
             >
-              <ManagedText pageKey="shop" locale="fr" field="text-3">
-                Ouvrir la boutique Chariow ↗
+              <ManagedText pageKey="shop" locale={locale} field="text-3">
+                {t("Ouvrir la boutique Chariow ↗")}
               </ManagedText>
             </a>
             <span className="creator-shop-card__host">
-              BOUTIQUE OFFICIELLE · CHARIOW
+              {t("BOUTIQUE OFFICIELLE · CHARIOW")}
             </span>
           </article>
         ))}
       </section>
       <aside className={styles.shopCommunity}>
         <h2>
-          <ManagedText pageKey="shop" locale="fr" field="text-4">
-            Suivre les nouvelles du studio
+          <ManagedText pageKey="shop" locale={locale} field="text-4">
+            {t("Suivre les nouvelles du studio")}
           </ManagedText>
         </h2>
         <p>
-          <ManagedText pageKey="shop" locale="fr" field="text-5">
-            Le canal officiel de la communauté est sur WhatsApp.
+          <ManagedText pageKey="shop" locale={locale} field="text-5">
+            {t("Le canal officiel de la communauté est sur WhatsApp.")}
           </ManagedText>
         </p>
         <ManagedAnchor
-          href="https://whatsapp.com/channel/0029Vb6JfD1KwqSN8kqw8F1f"
+          href={localizedPath(
+            "https://whatsapp.com/channel/0029Vb6JfD1KwqSN8kqw8F1f",
+            locale,
+          )}
           target="_blank"
           rel="noopener noreferrer"
           pageKey="shop"
-          locale="fr"
+          locale={locale}
           field="link-3"
         >
-          <ManagedText pageKey="shop" locale="fr" field="text-6">
-            Rejoindre le canal WhatsApp ↗
+          <ManagedText pageKey="shop" locale={locale} field="text-6">
+            {t("Rejoindre le canal WhatsApp ↗")}
           </ManagedText>
         </ManagedAnchor>
       </aside>
-      <ManagedPageContent pageKey="shop" locale="fr" />
+      <ManagedPageContent pageKey="shop" locale={locale} />
     </main>
   );
 }

@@ -1,20 +1,30 @@
+import { type Locale } from "../lib/i18n";
+import { translator, localizedPath } from "../lib/i18n";
 import { ManagedText, ManagedImage } from "./managed-page-content";
 import Link from "next/link";
 import { HomeJournal } from "./home-journal";
 import { listProducts } from "../features/offers/repository";
 import { listBlogPosts } from "../features/content/repository";
 import { queryPublicRest } from "../lib/supabase/public";
-export async function HomeDiscoveries() {
+export async function HomeDiscoveries({
+  locale = "fr",
+}: {
+  locale?: Locale;
+} = {}) {
+  const t = translator(locale);
   const [products, posts, testimonials] = await Promise.all([
-    listProducts("fr"),
-    listBlogPosts("fr", undefined, undefined, 3),
+    listProducts(locale),
+    listBlogPosts(locale, undefined, undefined, 3),
     queryPublicRest<
       {
         id: string;
         author_name: string;
         author_role: string;
         organization: string;
-        translations: { locale: string; content: string }[];
+        translations: {
+          locale: string;
+          content: string;
+        }[];
       }[]
     >(
       "testimonials",
@@ -33,17 +43,23 @@ export async function HomeDiscoveries() {
         <section>
           <header>
             <h2>
-              <ManagedText pageKey="home" field="discover-products">
-                Des ressources pour passer à l’action.
+              <ManagedText
+                pageKey="home"
+                field="discover-products"
+                locale={locale}
+              >
+                {t("Des ressources pour passer à l’action.")}
               </ManagedText>
             </h2>
-            <Link href="/boutique">La boutique ↗</Link>
+            <Link href={localizedPath("/boutique", locale)}>
+              {t("La boutique ↗")}
+            </Link>
           </header>
           <div className="home-discovery-grid">
             {products.items.slice(0, 3).map((p) => (
               <Link
                 className="home-discovery-card"
-                href={`/produits/${p.slug}`}
+                href={localizedPath(`/produits/${p.slug}`, locale)}
                 key={p.id}
               >
                 {p.coverImageUrl && (
@@ -51,7 +67,7 @@ export async function HomeDiscoveries() {
                 )}
                 <h3>{p.title}</h3>
                 <p>{p.excerpt}</p>
-                <span>Découvrir ↗</span>
+                <span>{t("Découvrir ↗")}</span>
               </Link>
             ))}
           </div>
@@ -60,21 +76,37 @@ export async function HomeDiscoveries() {
         <section className="home-shop-invitation">
           <div>
             <h2>
-              <ManagedText pageKey="home" field="discover-title">
-                Créer. Apprendre.
+              <ManagedText
+                pageKey="home"
+                field="discover-title"
+                locale={locale}
+              >
+                {t("Créer. Apprendre.")}
                 <br />
-                Aller plus loin.
+                {t("Aller plus loin.")}
               </ManagedText>
             </h2>
             <p>
-              <ManagedText pageKey="home" field="discover-intro">
-                Explorez l’univers des produits et ressources numériques du
-                studio et d’Academi Digital.
+              <ManagedText
+                pageKey="home"
+                field="discover-intro"
+                locale={locale}
+              >
+                {t(
+                  "Explorez l’univers des produits et ressources numériques du studio et d’Academi Digital.",
+                )}
               </ManagedText>
             </p>
-            <Link href="/boutique" className="lux-button">
-              <ManagedText pageKey="home" field="discover-label">
-                Découvrir la boutique ↗
+            <Link
+              href={localizedPath("/boutique", locale)}
+              className="lux-button"
+            >
+              <ManagedText
+                pageKey="home"
+                field="discover-label"
+                locale={locale}
+              >
+                {t("Découvrir la boutique ↗")}
               </ManagedText>
             </Link>
           </div>
@@ -82,42 +114,50 @@ export async function HomeDiscoveries() {
             pageKey="home"
             field="image-discovery"
             src="/images/shop-mockup.png"
-            alt="Illustration de ressources numériques"
+            alt={t("Illustration de ressources numériques")}
             loading="lazy"
+            locale={locale}
           />
         </section>
       )}
       <HomeJournal
         posts={posts.items}
         title={
-          <ManagedText pageKey="home" field="discover-journal">
-            Dans le journal du studio.
+          <ManagedText pageKey="home" field="discover-journal" locale={locale}>
+            {t("Dans le journal du studio.")}
           </ManagedText>
         }
+        locale={locale}
       />
       {testimonials.data?.length ? (
         <section>
           <h2>
-            <ManagedText pageKey="home" field="discover-testimonials">
-              Des regards sur notre travail.
+            <ManagedText
+              pageKey="home"
+              field="discover-testimonials"
+              locale={locale}
+            >
+              {t("Des regards sur notre travail.")}
             </ManagedText>
           </h2>
           <div className="home-discovery-grid">
-            {testimonials.data.map((t) => (
-              <figure className="home-quote" key={t.id}>
-                <blockquote>
-                  {t.translations.find((x) => x.locale === "fr")?.content}
-                </blockquote>
-                <figcaption>
-                  <b>{t.author_name}</b>
-                  <span>
-                    {[t.author_role, t.organization]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                </figcaption>
-              </figure>
-            ))}
+            {testimonials.data
+              .filter((t) => t.translations.some((x) => x.locale === locale))
+              .map((t) => (
+                <figure className="home-quote" key={t.id}>
+                  <blockquote>
+                    {t.translations.find((x) => x.locale === locale)?.content}
+                  </blockquote>
+                  <figcaption>
+                    <b>{t.author_name}</b>
+                    <span>
+                      {[t.author_role, t.organization]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </figcaption>
+                </figure>
+              ))}
           </div>
         </section>
       ) : null}

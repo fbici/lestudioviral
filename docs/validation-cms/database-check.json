@@ -1,7 +1,7 @@
 {
   "engine": "PGlite / PostgreSQL; isolated test DB, not production Supabase",
   "checks": [
-    "all five migrations parse and execute on PostgreSQL/PGlite",
+    "all migrations parse and execute on PostgreSQL/PGlite",
     "anonymous cannot read draft table or invoke privileged publishing RPC",
     "publishing and subsequent draft edit keep public content isolated",
     "catalog create/update retains original publication date",
@@ -10,6 +10,8 @@
     "published service and its translation are available to public readers",
     "draft image private, published image readable, referenced image deletion refused",
     "article cover, category, body and publication saved atomically; FK protects cover",
-    "unpublishing removes public personalization"
+    "Article-only cover: saved ID retained when publishing, anonymous post/cover visible only while published, private again after archival.",
+    "unpublishing removes public personalization",
+    "Service illustration lifecycle: private draft, published image, FR/EN translations retained, omitted image preserved, explicit removal, archive privacy, rollback and deletion protection."
   ]
 }

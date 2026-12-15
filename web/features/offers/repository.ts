@@ -1,7 +1,8 @@
 import { contentUrl } from "../site-content/schema";
 import { queryPublicRest } from "../../lib/supabase/public";
-
 export type Expertise = {
+  illustrationUrl?: string | null;
+  illustrationAlt?: string;
   id: string;
   slug: string;
   title: string;
@@ -9,7 +10,6 @@ export type Expertise = {
   benefits: string[];
   featured: boolean;
 };
-
 export type Product = {
   id: string;
   slug: string;
@@ -20,14 +20,23 @@ export type Product = {
   targetAudience: string | null;
   productType: string;
   availability: "available" | "coming_soon" | "unavailable" | "discontinued";
-  price: { amount: number; currency: string } | null;
+  price: {
+    amount: number;
+    currency: string;
+  } | null;
   purchaseUrl: string | null;
   storeKey: "lsv" | "academi-digital";
   coverImageUrl: string | null;
-  faq: { question: string; answer: string }[];
+  faq: {
+    question: string;
+    answer: string;
+  }[];
 };
-
 type ExpertiseRow = {
+  illustration?: {
+    storage_key: string;
+    alt_text?: Record<string, string>;
+  } | null;
   id: string;
   featured: boolean;
   translation: {
@@ -60,7 +69,6 @@ type ProductRow = {
     cover_image_url?: string | null;
   }[];
 };
-
 const safePurchaseUrl = (value: string | null) => {
   if (!value) return null;
   try {
@@ -70,25 +78,44 @@ const safePurchaseUrl = (value: string | null) => {
     return null;
   }
 };
-
-export async function listExpertises(locale: "fr" | "en") {
-  const params = new URLSearchParams({
-    select:
-      "id,featured,translation:service_offer_translations!inner(locale,title,slug,description,benefits)",
-    status: "eq.published",
-    "translation.locale": `eq.${locale}`,
-    order: "featured.desc,sort_order.asc",
-  });
+async function queryExpertises(params: URLSearchParams) {
   const result = await queryPublicRest<ExpertiseRow[]>(
     "service_offers",
     params,
   );
+  if (!result.error) return result;
+  // Preserve the existing catalogue while the additive illustration migration
+  // is being applied; never fabricate an illustration or drop existing offers.
+  const legacy = new URLSearchParams(params);
+  legacy.set(
+    "select",
+    (legacy.get("select") || "").replace(
+      /,illustration:media_assets!service_offers_illustration_media_id_fkey\(storage_key,alt_text\)/,
+      "",
+    ),
+  );
+  return queryPublicRest<ExpertiseRow[]>("service_offers", legacy);
+}
+
+export async function listExpertises(locale: "fr" | "en") {
+  const params = new URLSearchParams({
+    select:
+      "id,featured,illustration:media_assets!service_offers_illustration_media_id_fkey(storage_key,alt_text),translation:service_offer_translations!inner(locale,title,slug,description,benefits)",
+    status: "eq.published",
+    "translation.locale": `eq.${locale}`,
+    order: "featured.desc,sort_order.asc",
+  });
+  const result = await queryExpertises(params);
   const items = (result.data ?? []).flatMap((row) => {
     const translation = row.translation.find((item) => item.locale === locale);
     return translation
       ? [
           {
             id: row.id,
+            illustrationUrl: row.illustration
+              ? `/api/media/${row.illustration.storage_key}`
+              : null,
+            illustrationAlt: row.illustration?.alt_text?.[locale] || "",
             slug: translation.slug,
             title: translation.title,
             description: translation.description,
@@ -98,41 +125,48 @@ export async function listExpertises(locale: "fr" | "en") {
         ]
       : [];
   });
-  return { configured: result.configured, items };
+  return {
+    configured: result.configured,
+    items,
+  };
 }
-
 export async function getExpertise(slug: string, locale: "fr" | "en") {
   const params = new URLSearchParams({
     select:
-      "id,featured,translation:service_offer_translations!inner(locale,title,slug,description,benefits,seo_title,seo_description)",
+      "id,featured,illustration:media_assets!service_offers_illustration_media_id_fkey(storage_key,alt_text),translation:service_offer_translations!inner(locale,title,slug,description,benefits,seo_title,seo_description)",
     status: "eq.published",
     "translation.locale": `eq.${locale}`,
     "translation.slug": `eq.${slug}`,
     limit: "1",
   });
-  const result = await queryPublicRest<ExpertiseRow[]>(
-    "service_offers",
-    params,
-  );
+  const result = await queryExpertises(params);
   const row = result.data?.[0];
   const translation = row?.translation.find((item) => item.locale === locale);
   return row && translation
     ? {
         id: row.id,
+        illustrationUrl: row.illustration
+          ? `/api/media/${row.illustration.storage_key}`
+          : null,
+        illustrationAlt: row.illustration?.alt_text?.[locale] || "",
         slug: translation.slug,
         title: translation.title,
         description: translation.description,
         benefits: translation.benefits ?? [],
         featured: row.featured,
-        seoTitle: (translation as typeof translation & { seo_title?: string })
-          .seo_title,
+        seoTitle: (
+          translation as typeof translation & {
+            seo_title?: string;
+          }
+        ).seo_title,
         seoDescription: (
-          translation as typeof translation & { seo_description?: string }
+          translation as typeof translation & {
+            seo_description?: string;
+          }
         ).seo_description,
       }
     : null;
 }
-
 export async function listProducts(locale: "fr" | "en") {
   const params = new URLSearchParams({
     select:
@@ -150,7 +184,6 @@ export async function listProducts(locale: "fr" | "en") {
     items: (result.data ?? []).flatMap((row) => mapProduct(row, locale) ?? []),
   };
 }
-
 export async function getProduct(slug: string, locale: "fr" | "en") {
   const params = new URLSearchParams({
     select:
@@ -166,7 +199,6 @@ export async function getProduct(slug: string, locale: "fr" | "en") {
   const result = await queryPublicRest<ProductRow[]>("catalog_items", params);
   return result.data?.[0] ? mapProduct(result.data[0], locale) : null;
 }
-
 function mapProduct(row: ProductRow, locale: "fr" | "en"): Product | null {
   const t = row.translation.find((item) => item.locale === locale);
   const details = row.product[0];
@@ -191,7 +223,10 @@ function mapProduct(row: ProductRow, locale: "fr" | "en"): Product | null {
     availability: details.availability,
     price:
       details.price_amount !== null && details.currency
-        ? { amount: Number(details.price_amount), currency: details.currency }
+        ? {
+            amount: Number(details.price_amount),
+            currency: details.currency,
+          }
         : null,
     purchaseUrl: safePurchaseUrl(details.external_purchase_url),
     faq,

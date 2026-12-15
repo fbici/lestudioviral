@@ -1,57 +1,91 @@
 "use client";
+
+import { type Locale } from "../lib/i18n";
+import { translator, localizedPath } from "../lib/i18n";
 import { useState } from "react";
 import Link from "next/link";
 import type { Expertise } from "../features/offers/repository";
 import { Icon, type IconName } from "./ui/icon";
-const groups: { label: string; terms: string[]; icon: IconName }[] = [
-  {
-    label: "Développement",
-    terms: ["développement", "web", "application", "mobile", "code"],
-    icon: "code",
-  },
-  {
-    label: "Intelligence artificielle",
-    terms: ["intelligence", "donnée", "automatisation", " ia"],
-    icon: "cpu",
-  },
-  {
-    label: "Design & création",
-    terms: ["design", "création", "visuel", "vidéo", "photo", "identité"],
-    icon: "camera",
-  },
-  {
-    label: "Immersion",
-    terms: ["immers", "augmentée", "virtuelle", "3d"],
-    icon: "layers",
-  },
-];
-const groupOf = (item: Expertise) =>
-  groups.find((group) =>
-    group.terms.some((term) =>
-      `${item.title} ${item.description ?? ""}`
-        .toLocaleLowerCase("fr")
-        .includes(term),
-    ),
-  );
 export function ExpertiseCatalog({
   items,
   configured,
+  locale = "fr",
 }: {
   items: Expertise[];
   configured: boolean;
+  locale?: Locale;
 }) {
-  const [active, setActive] = useState("Tout");
+  const t = translator(locale);
+  const groups: {
+    label: string;
+    terms: string[];
+    icon: IconName;
+  }[] = [
+    {
+      label: t("Développement"),
+      terms: [
+        "development",
+        "développement",
+        "web",
+        "application",
+        "mobile",
+        "code",
+      ],
+      icon: "code",
+    },
+    {
+      label: t("Intelligence artificielle"),
+      terms: [
+        "intelligence",
+        "data",
+        "automation",
+        "donnée",
+        "automatisation",
+        " ia",
+      ],
+      icon: "cpu",
+    },
+    {
+      label: t("Design & création"),
+      terms: [
+        "creative",
+        "video",
+        "identity",
+        "design",
+        "création",
+        "visuel",
+        "vidéo",
+        "photo",
+        "identité",
+      ],
+      icon: "camera",
+    },
+    {
+      label: "Immersion",
+      terms: ["immers", "augmented", "virtual", "augmentée", "virtuelle", "3d"],
+      icon: "layers",
+    },
+  ];
+  const groupOf = (item: Expertise) =>
+    groups.find((group) =>
+      group.terms.some((term) =>
+        `${item.title} ${item.description ?? ""}`
+          .toLocaleLowerCase("fr")
+          .includes(term),
+      ),
+    );
+  const [active, setActive] = useState(t("Tout"));
   const visible =
-    active === "Tout"
+    active === t("Tout")
       ? items
       : items.filter((item) => groupOf(item)?.label === active);
   return (
     <>
       <nav
         className="lux-expertise-filters"
-        aria-label="Filtrer les expertises"
+        aria-label={t("Filtrer les expertises")}
       >
-        {["Tout", ...groups.map((group) => group.label)].map((label) => (
+        {[t("Tout"), ...groups.map((group) => group.label)].map((label) => (
           <button
             key={label}
             type="button"
@@ -67,9 +101,20 @@ export function ExpertiseCatalog({
           {visible.map((item) => (
             <Link
               className={`lux-expertise-card${item.featured ? " is-featured" : ""}`}
-              href={`/expertises/${encodeURIComponent(item.slug)}`}
+              href={localizedPath(
+                `/expertises/${encodeURIComponent(item.slug)}`,
+                locale,
+              )}
               key={item.id}
             >
+              {item.illustrationUrl && (
+                <img
+                  className="expertise-card-illustration"
+                  src={item.illustrationUrl}
+                  alt={item.illustrationAlt || ""}
+                  loading="lazy"
+                />
+              )}
               <Icon
                 name={groupOf(item)?.icon ?? "network"}
                 width="54"
@@ -77,7 +122,7 @@ export function ExpertiseCatalog({
               />
               <h2>{item.title}</h2>
               <p>{item.description}</p>
-              <span>Découvrir →</span>
+              <span>{t("Découvrir →")}</span>
             </Link>
           ))}
         </section>
@@ -86,14 +131,17 @@ export function ExpertiseCatalog({
           <Icon name="layers" width="42" height="42" />
           <h2>
             {items.length
-              ? "Aucune expertise dans cette sélection"
+              ? t("Aucune expertise dans cette sélection")
               : configured
-                ? "De nouvelles expertises, bientôt."
-                : "Notre catalogue se prépare."}
+                ? t("De nouvelles expertises, bientôt.")
+                : t("Notre catalogue se prépare.")}
           </h2>
-          <p>Parlons de vos besoins pour imaginer la bonne solution.</p>
-          <Link className="lux-button lux-button--outline" href="/contact">
-            Échanger avec le studio ↗
+          <p>{t("Parlons de vos besoins pour imaginer la bonne solution.")}</p>
+          <Link
+            className="lux-button lux-button--outline"
+            href={localizedPath("/contact", locale)}
+          >
+            {t("Échanger avec le studio ↗")}
           </Link>
         </section>
       )}

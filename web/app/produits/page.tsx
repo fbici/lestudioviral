@@ -1,3 +1,5 @@
+import { type Locale } from "../../lib/i18n";
+import { translator, localizedPath } from "../../lib/i18n";
 import { getSitePage } from "../../features/site-content/repository";
 import {
   ManagedLink,
@@ -15,29 +17,32 @@ import {
 import Link from "next/link";
 import { listProducts } from "../../features/offers/repository";
 import styles from "../../features/catalog/catalog.module.css";
-
 export const metadata = {
   title: "Produits — Le Studio Viral",
   description: "Les produits numériques publiés par Le Studio Viral.",
 };
-const availability = {
-  available: "Disponible",
-  coming_soon: "Bientôt disponible",
-  unavailable: "Indisponible",
-  discontinued: "Retiré",
-} as const;
-
 export default async function ProductsPage({
   searchParams,
+  locale = "fr",
 }: {
-  searchParams: Promise<{ boutique?: string }>;
+  searchParams: Promise<{
+    boutique?: string;
+  }>;
+  locale?: Locale;
 }) {
+  const t = translator(locale);
+  const availability = {
+    available: t("Disponible"),
+    coming_soon: t("Bientôt disponible"),
+    unavailable: t("Indisponible"),
+    discontinued: t("Retiré"),
+  } as const;
   const query = await searchParams;
   const store =
     query.boutique === "academi-digital" ? "academi-digital" : "lsv";
-  const { configured, items } = await listProducts("fr");
+  const { configured, items } = await listProducts(locale);
   const filteredItems = items.filter((item) => item.storeKey === store);
-  const settings = await getSitePage("shop", "fr");
+  const settings = await getSitePage("shop", locale);
   const index = store === "lsv" ? 0 : 1;
   const baseShop =
     store === "lsv"
@@ -45,13 +50,13 @@ export default async function ProductsPage({
           name: "Le Studio Viral",
           url: "https://rxorzera.mychariow.shop",
           mark: "LSV",
-          intro: "Créations numériques pensées par Le Studio Viral.",
+          intro: t("Créations numériques pensées par Le Studio Viral."),
         }
       : {
           name: "Academi Digital",
           url: "https://blgbiwds.mychariow.shop",
           mark: "AD",
-          intro: "Ressources et produits pour apprendre et progresser.",
+          intro: t("Ressources et produits pour apprendre et progresser."),
         };
   const shop = {
     ...baseShop,
@@ -64,97 +69,107 @@ export default async function ProductsPage({
       <header className={styles.header}>
         <ManagedLink
           className={styles.brand}
-          href="/"
+          href={localizedPath("/", locale)}
           pageKey="products"
-          locale="fr"
+          locale={locale}
           field="link-1"
         >
-          <ManagedText pageKey="products" locale="fr" field="text-1">
+          <ManagedText pageKey="products" locale={locale} field="text-1">
             LE STUDIO VIRAL
           </ManagedText>
         </ManagedLink>
         <nav className="product-header-nav">
-          <ManagedLink href="/" pageKey="products" locale="fr" field="link-2">
-            <ManagedText pageKey="products" locale="fr" field="text-2">
-              Accueil
+          <ManagedLink
+            href={localizedPath("/", locale)}
+            pageKey="products"
+            locale={locale}
+            field="link-2"
+          >
+            <ManagedText pageKey="products" locale={locale} field="text-2">
+              {t("Accueil")}
             </ManagedText>
           </ManagedLink>
           <ManagedLink
-            href="/boutique"
+            href={localizedPath("/boutique", locale)}
             pageKey="products"
-            locale="fr"
+            locale={locale}
             field="link-3"
           >
-            <ManagedText pageKey="products" locale="fr" field="text-3">
-              Les boutiques
+            <ManagedText pageKey="products" locale={locale} field="text-3">
+              {t("Les boutiques")}
             </ManagedText>
           </ManagedLink>
           <ManagedLink
-            href="/contact"
+            href={localizedPath("/contact", locale)}
             pageKey="products"
-            locale="fr"
+            locale={locale}
             field="link-4"
           >
-            <ManagedText pageKey="products" locale="fr" field="text-4">
+            <ManagedText pageKey="products" locale={locale} field="text-4">
               Contact
             </ManagedText>
           </ManagedLink>
         </nav>
         <ManagedLink
           className={styles.back}
-          href="/boutique"
+          href={localizedPath("/boutique", locale)}
           pageKey="products"
-          locale="fr"
+          locale={locale}
           field="link-5"
         >
-          <ManagedText pageKey="products" locale="fr" field="text-5">
-            ← Les boutiques
+          <ManagedText pageKey="products" locale={locale} field="text-5">
+            {t("← Les boutiques")}
           </ManagedText>
         </ManagedLink>
       </header>
       <section className={`${styles.intro} product-intro`}>
         <h1>
-          <PageTitle pageKey="products" locale="fr">
+          <PageTitle pageKey="products" locale={locale}>
             {shop.name}
           </PageTitle>
         </h1>
         <p>
-          <PageIntro pageKey="products" locale="fr">
-            {shop.intro} Découvre la sélection ici, puis commande directement
-            auprès de la boutique officielle.
+          <PageIntro pageKey="products" locale={locale}>
+            {shop.intro}
+            {t(
+              "Découvre la sélection ici, puis commande directement auprès de la boutique officielle.",
+            )}
           </PageIntro>
         </p>
         <a
           className="product-shop-cta"
-          href={shop.url}
+          href={localizedPath(shop.url, locale)}
           target="_blank"
           rel="noopener noreferrer"
         >
-          <ManagedText pageKey="products" locale="fr" field="text-6">
-            Visiter la boutique Chariow ↗
+          <ManagedText pageKey="products" locale={locale} field="text-6">
+            {t("Visiter la boutique Chariow ↗")}
           </ManagedText>
         </a>
       </section>
-      <nav className="product-store-switch" aria-label="Choisir une boutique">
+      <nav
+        className="product-store-switch"
+        aria-label={t("Choisir une boutique")}
+      >
         <ManagedLink
           aria-current={store === "lsv" ? "page" : undefined}
-          href="/produits?boutique=lsv"
+          href={localizedPath("/produits?boutique=lsv", locale)}
           pageKey="products"
-          locale="fr"
+          locale={locale}
           field="link-6"
         >
-          <ManagedText pageKey="products" locale="fr" field="text-7">
+          <ManagedText pageKey="products" locale={locale} field="text-7">
             Le Studio Viral
           </ManagedText>
         </ManagedLink>
         <ManagedLink
           aria-current={store === "academi-digital" ? "page" : undefined}
-          href="/produits?boutique=academi-digital"
+          href={localizedPath("/produits?boutique=academi-digital", locale)}
           pageKey="products"
-          locale="fr"
+          locale={locale}
           field="link-7"
         >
-          <ManagedText pageKey="products" locale="fr" field="text-8">
+          <ManagedText pageKey="products" locale={locale} field="text-8">
             Academi Digital
           </ManagedText>
         </ManagedLink>
@@ -168,7 +183,10 @@ export default async function ProductsPage({
             <article className="product-showcase-card" key={item.id}>
               <Link
                 className="product-showcase-card__image"
-                href={`/produits/${encodeURIComponent(item.slug)}`}
+                href={localizedPath(
+                  `/produits/${encodeURIComponent(item.slug)}`,
+                  locale,
+                )}
               >
                 {item.coverImageUrl ? (
                   <img
@@ -191,19 +209,24 @@ export default async function ProductsPage({
                 )}
               </div>
               <h2>
-                <Link href={`/produits/${encodeURIComponent(item.slug)}`}>
+                <Link
+                  href={localizedPath(
+                    `/produits/${encodeURIComponent(item.slug)}`,
+                    locale,
+                  )}
+                >
                   {item.title}
                 </Link>
               </h2>
               <p>{item.excerpt}</p>
               <a
                 className="product-buy-link"
-                href={item.purchaseUrl || shop.url}
+                href={localizedPath(item.purchaseUrl || shop.url, locale)}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <ManagedText pageKey="products" locale="fr" field="text-9">
-                  Voir sur Chariow ↗
+                <ManagedText pageKey="products" locale={locale} field="text-9">
+                  {t("Voir sur Chariow ↗")}
                 </ManagedText>
               </a>
             </article>
@@ -213,26 +236,27 @@ export default async function ProductsPage({
         <div className={styles.empty}>
           <h2>
             {configured
-              ? "Sélection bientôt disponible"
-              : "Catalogue en préparation"}
+              ? t("Sélection bientôt disponible")
+              : t("Catalogue en préparation")}
           </h2>
           <p>
-            Les produits de {shop.name} apparaîtront ici une fois ajoutés depuis
-            le backoffice.
+            {t("Les produits de")}
+            {shop.name}
+            {t("apparaîtront ici une fois ajoutés depuis le backoffice.")}
           </p>
           <a
             className="product-buy-link"
-            href={shop.url}
+            href={localizedPath(shop.url, locale)}
             target="_blank"
             rel="noopener noreferrer"
           >
-            <ManagedText pageKey="products" locale="fr" field="text-10">
-              Découvrir la boutique Chariow ↗
+            <ManagedText pageKey="products" locale={locale} field="text-10">
+              {t("Découvrir la boutique Chariow ↗")}
             </ManagedText>
           </a>
         </div>
       )}
-      <ManagedPageContent pageKey="products" locale="fr" />
+      <ManagedPageContent pageKey="products" locale={locale} />
     </main>
   );
 }

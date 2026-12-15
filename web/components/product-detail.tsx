@@ -1,25 +1,37 @@
+import { type Locale } from "../lib/i18n";
+import { translator, localizedPath } from "../lib/i18n";
 import Link from "next/link";
 import type { Product } from "../features/offers/repository";
 import { Icon } from "./ui/icon";
 import { MarkdownContent } from "./markdown-content";
-const availability = {
-  available: "Disponible",
-  coming_soon: "Bientôt disponible",
-  unavailable: "Indisponible",
-  discontinued: "Retiré",
-};
-const stores = {
-  lsv: { name: "Le Studio Viral", url: "https://rxorzera.mychariow.shop" },
-  "academi-digital": {
-    name: "Academi Digital",
-    url: "https://blgbiwds.mychariow.shop",
-  },
-};
-export function ProductDetail({ product }: { product: Product }) {
+export function ProductDetail({
+  product,
+  locale = "fr",
+}: {
+  product: Product;
+  locale?: Locale;
+}) {
+  const t = translator(locale);
+  const availability = {
+    available: t("Disponible"),
+    coming_soon: t("Bientôt disponible"),
+    unavailable: t("Indisponible"),
+    discontinued: t("Retiré"),
+  };
+  const stores = {
+    lsv: {
+      name: "Le Studio Viral",
+      url: "https://rxorzera.mychariow.shop",
+    },
+    "academi-digital": {
+      name: "Academi Digital",
+      url: "https://blgbiwds.mychariow.shop",
+    },
+  };
   let price: string | null = null;
   if (product.price) {
     try {
-      price = new Intl.NumberFormat("fr-FR", {
+      price = new Intl.NumberFormat(locale === "en" ? "en-GB" : "fr-FR", {
         style: "currency",
         currency: product.price.currency,
       }).format(product.price.amount);
@@ -31,10 +43,14 @@ export function ProductDetail({ product }: { product: Product }) {
     purchase = product.purchaseUrl || store.url;
   return (
     <main className="public-product-detail">
-      <nav className="public-breadcrumb" aria-label="Fil d’Ariane">
-        <Link href="/boutique">La Boutique</Link>
+      <nav className="public-breadcrumb" aria-label={t("Fil d’Ariane")}>
+        <Link href={localizedPath("/boutique", locale)}>
+          {t("La Boutique")}
+        </Link>
         <span>/</span>
-        <Link href={`/produits?boutique=${product.storeKey}`}>
+        <Link
+          href={localizedPath(`/produits?boutique=${product.storeKey}`, locale)}
+        >
           {store.name}
         </Link>
         <span>/</span>
@@ -45,7 +61,11 @@ export function ProductDetail({ product }: { product: Product }) {
           {product.coverImageUrl ? (
             <img
               src={product.coverImageUrl}
-              alt={`Présentation de ${product.title}`}
+              alt={
+                locale === "en"
+                  ? `Presentation of ${product.title}`
+                  : `Présentation de ${product.title}`
+              }
             />
           ) : (
             <div>
@@ -68,43 +88,49 @@ export function ProductDetail({ product }: { product: Product }) {
           {price && <p className="public-product-price">{price}</p>}
           {product.availability === "available" ? (
             <a
-              href={purchase}
+              href={localizedPath(purchase, locale)}
               className="lux-button"
               target="_blank"
               rel="noreferrer"
             >
               {product.purchaseUrl
-                ? "Découvrir ce produit sur Chariow"
-                : "Visiter la boutique officielle"}{" "}
+                ? t("Découvrir ce produit sur Chariow")
+                : t("Visiter la boutique officielle")}{" "}
               ↗
             </a>
           ) : (
-            <Link className="lux-button lux-button--outline" href="/contact">
-              Être accompagné dans mon choix ↗
+            <Link
+              className="lux-button lux-button--outline"
+              href={localizedPath("/contact", locale)}
+            >
+              {t("Être accompagné dans mon choix ↗")}
             </Link>
           )}
           <p className="public-purchase-note">
             <Icon name="shield" width="15" height="15" />
-            Commande et livraison gérées par la boutique officielle.
+            {t("Commande et livraison gérées par la boutique officielle.")}
           </p>
           <Link
             className="public-return"
-            href={`/produits?boutique=${product.storeKey}`}
+            href={localizedPath(
+              `/produits?boutique=${product.storeKey}`,
+              locale,
+            )}
           >
-            ← Explorer la sélection
+            {t("← Explorer la sélection")}
           </Link>
         </div>
       </section>
       <div className="public-product-sections">
         {product.description && (
           <section>
-            <h2>À propos de ce produit</h2>
+            <h2>{t("À propos de ce produit")}</h2>
             <MarkdownContent text={product.description} />
           </section>
         )}
         {product.features.length > 0 && (
           <section>
-            <h2>À l’intérieur</h2>
+            <h2>{t("À l’intérieur")}</h2>
             <div className="public-product-features">
               {product.features.map((feature, i) => (
                 <article key={feature}>
@@ -120,14 +146,14 @@ export function ProductDetail({ product }: { product: Product }) {
           <section className="public-product-audience">
             <Icon name="users" width="32" height="32" />
             <div>
-              <h2>Pour qui ?</h2>
+              <h2>{t("Pour qui ?")}</h2>
               <p>{product.targetAudience}</p>
             </div>
           </section>
         )}
         {product.faq.length > 0 && (
           <section className="public-product-faq">
-            <h2>Vos questions, nos réponses.</h2>
+            <h2>{t("Vos questions, nos réponses.")}</h2>
             {product.faq.map((entry) => (
               <details key={entry.question}>
                 <summary>
@@ -140,9 +166,12 @@ export function ProductDetail({ product }: { product: Product }) {
           </section>
         )}
         <section className="public-detail-cta">
-          <h2>Le studio est à votre écoute.</h2>
-          <Link href="/contact" className="lux-button lux-button--outline">
-            Échangeons ↗
+          <h2>{t("Le studio est à votre écoute.")}</h2>
+          <Link
+            href={localizedPath("/contact", locale)}
+            className="lux-button lux-button--outline"
+          >
+            {t("Échangeons ↗")}
           </Link>
         </section>
       </div>

@@ -15,7 +15,7 @@ for (const file of fs.readdirSync("supabase/migrations").sort()) {
     .replace("create extension if not exists pgcrypto;", "");
   await db.exec(sql);
 }
-checks.push("all five migrations parse and execute on PostgreSQL/PGlite");
+checks.push("all migrations parse and execute on PostgreSQL/PGlite");
 await db.exec(
   `grant all on all tables in schema public to service_role;grant usage on schema public to service_role;insert into auth.users values('10000000-0000-4000-8000-000000000001');insert into public.admin_users(id,auth_user_id,display_name) values('10000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','Test admin');`,
 );
@@ -356,6 +356,131 @@ assert.equal(
 );
 await db.exec("reset role");
 checks.push("unpublishing removes public personalization");
+
+const serviceMedia = (
+  await db.query(
+    "insert into media_assets(storage_key,file_name,mime_type,file_size) values('uploads/expertise-illustration','expertise.jpg','image/jpeg',128) returning id",
+  )
+).rows[0].id;
+const illustrated = (
+  await db.query("select cms_save_service($1,$2) as id", [
+    {
+      status: "draft",
+      illustrationMediaId: serviceMedia,
+      translations: [
+        {
+          ...translation,
+          slug: "illustrated-expertise",
+          benefits: ["A useful outcome"],
+        },
+        {
+          ...translation,
+          locale: "en",
+          slug: "illustrated-service",
+          title: "Illustrated service",
+          benefits: [],
+        },
+      ],
+    },
+    admin,
+  ])
+).rows[0].id;
+await db.exec("set role anon");
+assert.equal(
+  (await db.query("select id from media_assets where id=$1", [serviceMedia]))
+    .rows.length,
+  0,
+);
+await db.exec("reset role");
+await db.query("select cms_save_service($1,$2)", [
+  { id: illustrated, status: "published", translations: [] },
+  admin,
+]);
+await db.exec("set role anon");
+assert.equal(
+  (
+    await db.query(
+      "select illustration_media_id from service_offers where id=$1",
+      [illustrated],
+    )
+  ).rows[0].illustration_media_id,
+  serviceMedia,
+);
+assert.equal(
+  (await db.query("select id from media_assets where id=$1", [serviceMedia]))
+    .rows.length,
+  1,
+);
+assert.equal(
+  (
+    await db.query(
+      "select locale,slug from service_offer_translations where service_id=$1",
+      [illustrated],
+    )
+  ).rows.length,
+  2,
+);
+await db.exec("reset role");
+await assert.rejects(() =>
+  db.query("delete from media_assets where id=$1", [serviceMedia]),
+);
+await assert.rejects(() =>
+  db.query("select cms_save_service($1,$2)", [
+    {
+      id: illustrated,
+      status: "published",
+      illustrationMediaId: "invalid",
+      translations: [{ ...translation, title: "Must roll back" }],
+    },
+    admin,
+  ]),
+);
+assert.equal(
+  (
+    await db.query(
+      "select title from service_offer_translations where service_id=$1 and locale='en'",
+      [illustrated],
+    )
+  ).rows[0].title,
+  "Illustrated service",
+);
+await db.query("select cms_save_service($1,$2)", [
+  {
+    id: illustrated,
+    status: "published",
+    illustrationMediaId: "",
+    translations: [],
+  },
+  admin,
+]);
+assert.equal(
+  (
+    await db.query(
+      "select illustration_media_id from service_offers where id=$1",
+      [illustrated],
+    )
+  ).rows[0].illustration_media_id,
+  null,
+);
+await db.query("select cms_save_service($1,$2)", [
+  {
+    id: illustrated,
+    status: "archived",
+    illustrationMediaId: serviceMedia,
+    translations: [],
+  },
+  admin,
+]);
+await db.exec("set role anon");
+assert.equal(
+  (await db.query("select id from media_assets where id=$1", [serviceMedia]))
+    .rows.length,
+  0,
+);
+await db.exec("reset role");
+checks.push(
+  "Service illustration lifecycle: private draft, published image, FR/EN translations retained, omitted image preserved, explicit removal, archive privacy, rollback and deletion protection.",
+);
 fs.mkdirSync("../docs/validation-cms", { recursive: true });
 fs.writeFileSync(
   "../docs/validation-cms/database-check.json",

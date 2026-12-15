@@ -1,3 +1,5 @@
+import { translator } from "../../lib/i18n";
+import { verifyContactCaptcha } from "./turnstile";
 import {
   emailConfig,
   sendContactNotification,
@@ -10,11 +12,18 @@ type ContactBindings = EmailBindings & {
   SUPABASE_SERVICE_ROLE_KEY?: string;
   TURNSTILE_SECRET_KEY?: string;
   CONTACT_LIMIT: {
-    limit: (args: { key: string }) => Promise<{ success: boolean }>;
+    limit: (args: { key: string }) => Promise<{
+      success: boolean;
+    }>;
   };
 };
-const json = (body: Record<string, unknown>, status = 200) =>
-  Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+const respond = (body: Record<string, unknown>, status = 200) =>
+  Response.json(body, {
+    status,
+    headers: {
+      "Cache-Control": "no-store",
+    },
+  });
 const types = new Set(["project", "product", "partnership", "press", "other"]);
 async function boundedJson(request: Request) {
   const reader = request.body?.getReader();
@@ -53,32 +62,80 @@ export async function handleContact(
   env: ContactBindings,
   fetcher: typeof fetch = fetch,
 ) {
+  const t = translator(
+    request.headers.get("accept-language")?.startsWith("en") ? "en" : "fr",
+  );
+  const json = (body: Record<string, unknown>, status = 200) =>
+    respond(
+      {
+        ...body,
+        ...(typeof body.error === "string"
+          ? {
+              error: t(body.error),
+            }
+          : {}),
+        ...(typeof body.message === "string"
+          ? {
+              message: t(body.message),
+            }
+          : {}),
+      },
+      status,
+    );
   const origin = new URL(request.url).origin;
   if (request.headers.get("origin") !== origin)
-    return json({ error: "Requête refusée." }, 403);
+    return json(
+      {
+        error: "Requête refusée.",
+      },
+      403,
+    );
   if (!request.headers.get("content-type")?.includes("application/json"))
-    return json({ error: "Format non accepté." }, 415);
+    return json(
+      {
+        error: "Format non accepté.",
+      },
+      415,
+    );
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
   try {
-    if (!(await env.CONTACT_LIMIT.limit({ key: ip })).success)
+    if (
+      !(
+        await env.CONTACT_LIMIT.limit({
+          key: ip,
+        })
+      ).success
+    )
       return json(
-        { error: "Trop de demandes. Réessayez dans une minute." },
+        {
+          error: "Trop de demandes. Réessayez dans une minute.",
+        },
         429,
       );
   } catch {
     return json(
-      { error: "Le formulaire est temporairement indisponible." },
+      {
+        error: "Le formulaire est temporairement indisponible.",
+      },
       503,
     );
   }
   const payload = await boundedJson(request);
   if (!payload)
     return json(
-      { error: "Le formulaire est invalide ou trop volumineux." },
+      {
+        error: "Le formulaire est invalide ou trop volumineux.",
+      },
       400,
     );
   if (typeof payload.website === "string" && payload.website.trim())
-    return json({ ok: true, message: "Votre message a bien été reçu." }, 202);
+    return json(
+      {
+        ok: true,
+        message: "Votre message a bien été reçu.",
+      },
+      202,
+    );
   const field = (key: string) =>
     typeof payload[key] === "string" ? (payload[key] as string).trim() : "";
   const name = field("name"),
@@ -103,7 +160,12 @@ export async function handleContact(
     message.includes("\0") ||
     token.length > 2048
   )
-    return json({ error: "Vérifiez les champs du formulaire." }, 400);
+    return json(
+      {
+        error: "Vérifiez les champs du formulaire.",
+      },
+      400,
+    );
   const config = emailConfig(env),
     supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, ""),
     service = env.SUPABASE_SERVICE_ROLE_KEY;
@@ -116,34 +178,25 @@ export async function handleContact(
       503,
     );
   if (!token)
-    return json({ error: "Validez le contrôle anti-spam avant l’envoi." }, 400);
-  const verification = await fetcher(
-    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      signal: AbortSignal.timeout(8000),
-      body: new URLSearchParams({
-        secret: env.TURNSTILE_SECRET_KEY,
-        response: token,
-        ...(ip !== "unknown" ? { remoteip: ip } : {}),
-      }),
-    },
-  )
-    .then(async (r) =>
-      r.ok
-        ? ((await r.json()) as { success?: boolean; hostname?: string })
-        : null,
-    )
-    .catch(() => null);
-  if (
-    !verification?.success ||
-    (verification.hostname &&
-      verification.hostname !== new URL(request.url).hostname)
-  )
     return json(
-      { error: "La vérification anti-spam a échoué. Réessayez." },
+      {
+        error: "Validez le contrôle anti-spam avant l’envoi.",
+      },
       400,
+    );
+  const verification = await verifyContactCaptcha(
+    request,
+    env.TURNSTILE_SECRET_KEY,
+    token,
+    fetcher,
+  );
+  if (!verification.ok)
+    return json(
+      {
+        error: verification.error,
+        code: verification.code,
+      },
+      verification.status,
     );
   const contact: ContactMessage = {
     id: crypto.randomUUID(),
@@ -168,15 +221,23 @@ export async function handleContact(
     body: JSON.stringify(contact),
   }).catch(() => null);
   if (!saved?.ok) {
-    console.error("Contact storage failed", { status: saved?.status || 0 });
+    console.error("Contact storage failed", {
+      status: saved?.status || 0,
+    });
     return json(
-      { error: "Le message n’a pas pu être enregistré. Réessayez plus tard." },
+      {
+        error: "Le message n’a pas pu être enregistré. Réessayez plus tard.",
+      },
       503,
     );
   }
   const notification = config
     ? await sendContactNotification(contact, config, origin, fetcher)
-    : { ok: false as const, status: 0, code: "provider_not_configured" };
+    : {
+        ok: false as const,
+        status: 0,
+        code: "provider_not_configured",
+      };
   if (!notification.ok)
     console.error("Contact email not accepted; message retained in admin", {
       contactId: contact.id,

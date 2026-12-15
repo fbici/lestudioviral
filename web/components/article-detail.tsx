@@ -63,7 +63,10 @@ export function ArticleDetail({
             ? "An idea worth exploring together?"
             : "Une idée à explorer ensemble ?"}
         </p>
-        <Link href="/contact" className="lux-button lux-button--outline">
+        <Link
+          href={en ? "/en/contact" : "/contact"}
+          className="lux-button lux-button--outline"
+        >
           {en ? "Start a conversation" : "Poursuivons la conversation"} ↗
         </Link>
         <Link className="public-return" href={en ? "/en/blog" : "/blog"}>

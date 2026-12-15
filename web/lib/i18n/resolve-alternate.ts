@@ -1,0 +1,48 @@
+import { queryPublicRest } from "../supabase/public";
+import type { Locale } from "./index";
+const sources = {
+  project: {
+    table: "catalog_item_translations",
+    column: "item_id",
+    fr: "/projets",
+    en: "/en/projects",
+  },
+  product: {
+    table: "catalog_item_translations",
+    column: "item_id",
+    fr: "/produits",
+    en: "/en/products",
+  },
+  expertise: {
+    table: "service_offer_translations",
+    column: "service_id",
+    fr: "/expertises",
+    en: "/en/expertise",
+  },
+  blog: {
+    table: "blog_post_translations",
+    column: "post_id",
+    fr: "/blog",
+    en: "/en/blog",
+  },
+};
+export async function resolveLocaleAlternate(
+  kind: keyof typeof sources,
+  id: string,
+  locale: Locale,
+) {
+  const source = sources[kind],
+    target = locale === "fr" ? "en" : "fr";
+  const result = await queryPublicRest<{ slug: string }[]>(
+    source.table,
+    new URLSearchParams({
+      select: "slug",
+      [source.column]: `eq.${id}`,
+      locale: `eq.${target}`,
+      limit: "1",
+    }),
+  );
+  const slug = result.data?.[0]?.slug;
+  const href = source[target] + (slug ? `/${encodeURIComponent(slug)}` : "");
+  return { href, available: !!slug };
+}

@@ -1,74 +1,150 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-
+import { localizedPath, switchLocalePath } from "../lib/i18n";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import {
   defaultIdentity,
   type BrandIdentity,
 } from "../features/brand/identity";
-
+function LocaleQuerySync({ onChange }: { onChange: (query: string) => void }) {
+  const query = useSearchParams().toString();
+  useEffect(() => {
+    onChange(query ? `?${query}` : "");
+  }, [query, onChange]);
+  return null;
+}
 const privateRoot = "/bureau-prive-lsv-7c2a91e4f683b6d0";
-
 export function SiteHeader({
   identity = defaultIdentity,
   content,
 }: {
   identity?: BrandIdentity;
-  content?: { fr: Record<string, string>; en: Record<string, string> };
+  content?: {
+    fr: Record<string, string>;
+    en: Record<string, string>;
+  };
 }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const english = pathname === "/en" || pathname.startsWith("/en/");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [alternate, setAlternate] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    const read = () =>
+      setAlternate(
+        document.querySelector<HTMLElement>(
+          "#site-content [data-locale-alternate]",
+        )?.dataset.localeAlternate || null,
+      );
+    read();
+    const observer = new MutationObserver(read);
+    const root = document.getElementById("site-content");
+    if (root)
+      observer.observe(root, {
+        childList: true,
+        subtree: true,
+      });
+    return () => observer.disconnect();
+  }, [pathname]);
+  const alternateHref =
+    (alternate || switchLocalePath(pathname, english ? "fr" : "en")) + search;
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
-
   useEffect(() => {
     const updateScroll = () => setScrolled(window.scrollY > 12);
     updateScroll();
-    window.addEventListener("scroll", updateScroll, { passive: true });
+    window.addEventListener("scroll", updateScroll, {
+      passive: true,
+    });
     return () => window.removeEventListener("scroll", updateScroll);
   }, []);
-
   useEffect(() => {
     document.documentElement.lang = english ? "en" : "fr";
+    const skip = document.querySelector(".skip-link");
+    if (skip)
+      skip.textContent = english ? "Skip to content" : "Aller au contenu";
   }, [english]);
-
   if (pathname.startsWith(privateRoot)) return null;
-
   const fields = content?.[english ? "en" : "fr"] || {};
   const baseLinks = english
     ? [
-        { href: "/en", label: "Home" },
-        { href: "/expertises", label: "Expertise" },
-        { href: "/en/projects", label: "Projects" },
-        { href: "/en#about", label: "About" },
-        { href: "/studio", label: "Studio" },
-        { href: "/boutique", label: "Boutique" },
-        { href: "/en/blog", label: "Journal" },
+        {
+          href: "/en",
+          label: "Home",
+        },
+        {
+          href: "/en/expertise",
+          label: "Expertise",
+        },
+        {
+          href: "/en/projects",
+          label: "Projects",
+        },
+        {
+          href: "/en/about",
+          label: "About",
+        },
+        {
+          href: "/en/studio",
+          label: "Studio",
+        },
+        {
+          href: "/en/shop",
+          label: "Shop",
+        },
+        {
+          href: "/en/blog",
+          label: "Journal",
+        },
       ]
     : [
-        { href: "/", label: "Accueil" },
-        { href: "/expertises", label: "Expertises" },
-        { href: "/projets", label: "Projets" },
-        { href: "/a-propos", label: "À propos" },
-        { href: "/studio", label: "Studio" },
-        { href: "/boutique", label: "Boutique" },
-        { href: "/blog", label: "Journal" },
+        {
+          href: "/",
+          label: "Accueil",
+        },
+        {
+          href: "/expertises",
+          label: "Expertises",
+        },
+        {
+          href: "/projets",
+          label: "Projets",
+        },
+        {
+          href: "/a-propos",
+          label: "À propos",
+        },
+        {
+          href: "/studio",
+          label: "Studio",
+        },
+        {
+          href: "/boutique",
+          label: "Boutique",
+        },
+        {
+          href: "/blog",
+          label: "Journal",
+        },
       ];
-
   const links = baseLinks.map((link, index) => ({
-    href: fields[`nav-${index}-url`] || link.href,
+    href: localizedPath(
+      fields[`nav-${index}-url`] || link.href,
+      english ? "en" : "fr",
+    ),
     label: fields[`nav-${index}-label`] || link.label,
   }));
-
   return (
     <header
       className={`site-header site-header--global${scrolled ? " is-scrolled" : ""}`}
     >
+      <Suspense fallback={null}>
+        <LocaleQuerySync onChange={setSearch} />
+      </Suspense>
       <Link
         className="brand"
         href={english ? "/en" : "/"}
@@ -118,29 +194,40 @@ export function SiteHeader({
       <div className="site-header__actions">
         <Link
           className="header-locale"
-          href={english ? "/" : "/en"}
+          href={alternateHref}
           lang={english ? "fr" : "en"}
         >
           {english ? "FR" : "EN"}
         </Link>
-        <Link className="header-contact" href="/contact">
+        <Link
+          className="header-contact"
+          href={english ? "/en/contact" : "/contact"}
+        >
           {english ? "Contact" : "Contact"} <span aria-hidden="true">↗</span>
         </Link>
         <button
           className="mobile-menu-button"
           type="button"
-          aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+          aria-label={
+            english
+              ? menuOpen
+                ? "Close menu"
+                : "Open menu"
+              : menuOpen
+                ? "Fermer le menu"
+                : "Ouvrir le menu"
+          }
           aria-expanded={menuOpen}
           aria-controls="mobile-site-navigation"
           onClick={() => setMenuOpen(!menuOpen)}
         >
-          {menuOpen ? "Fermer ×" : "Menu ☰"}
+          {menuOpen ? (english ? "Close ×" : "Fermer ×") : "Menu ☰"}
         </button>
         {menuOpen && (
           <nav
             className="mobile-site-navigation"
             id="mobile-site-navigation"
-            aria-label="Navigation mobile"
+            aria-label={english ? "Mobile navigation" : "Navigation mobile"}
             onKeyDown={(event) => {
               if (event.key === "Escape") setMenuOpen(false);
             }}
@@ -155,10 +242,10 @@ export function SiteHeader({
                 <span>↗</span>
               </Link>
             ))}
-            <Link href="/contact">
+            <Link href={english ? "/en/contact" : "/contact"}>
               Contact<span>↗</span>
             </Link>
-            <Link href={english ? "/" : "/en"} lang={english ? "fr" : "en"}>
+            <Link href={alternateHref} lang={english ? "fr" : "en"}>
               {english ? "Français" : "English"}
               <span>↗</span>
             </Link>
@@ -168,18 +255,19 @@ export function SiteHeader({
     </header>
   );
 }
-
 export function SiteFooter({
   identity = defaultIdentity,
   content,
 }: {
   identity?: BrandIdentity;
-  content?: { fr: Record<string, string>; en: Record<string, string> };
+  content?: {
+    fr: Record<string, string>;
+    en: Record<string, string>;
+  };
 }) {
   const pathname = usePathname();
   if (pathname.startsWith(privateRoot)) return null;
   const english = pathname === "/en" || pathname.startsWith("/en/");
-
   const fields = content?.[english ? "en" : "fr"] || {};
   return (
     <footer className="global-footer">
@@ -187,7 +275,11 @@ export function SiteFooter({
         <img src={identity.logoUrl} alt="" />
         <div>
           <b>{identity.name.toLocaleUpperCase("fr")}</b>
-          <span>{identity.slogan}</span>
+          <span>
+            {english && identity.slogan === defaultIdentity.slogan
+              ? "Innovation comes to life"
+              : identity.slogan}
+          </span>
           <small>
             {fields["footer-description"] ||
               (english
@@ -201,20 +293,26 @@ export function SiteFooter({
         <Link href={english ? "/en/projects" : "/projets"}>
           {english ? "Projects" : "Projets"}
         </Link>
-        <Link href="/expertises">{english ? "Expertise" : "Expertises"}</Link>
-        <Link href="/boutique">{english ? "The boutique" : "La boutique"}</Link>
+        <Link href={english ? "/en/expertise" : "/expertises"}>
+          {english ? "Expertise" : "Expertises"}
+        </Link>
+        <Link href={english ? "/en/shop" : "/boutique"}>
+          {english ? "The boutique" : "La boutique"}
+        </Link>
         <Link href={english ? "/en/blog" : "/blog"}>Journal</Link>
       </div>
       <div>
         <b>{english ? "The studio" : "Le studio"}</b>
-        <Link href={english ? "/en#about" : "/a-propos"}>
+        <Link href={english ? "/en/about" : "/a-propos"}>
           {english ? "About" : "À propos"}
         </Link>
-        <Link href="/contact">{english ? "Contact" : "Contact"}</Link>
-        <Link href="/mentions-legales">
+        <Link href={english ? "/en/contact" : "/contact"}>
+          {english ? "Contact" : "Contact"}
+        </Link>
+        <Link href={english ? "/en/legal" : "/mentions-legales"}>
           {english ? "Legal notice" : "Mentions légales"}
         </Link>
-        <Link href="/confidentialite">
+        <Link href={english ? "/en/privacy" : "/confidentialite"}>
           {english ? "Privacy" : "Confidentialité"}
         </Link>
       </div>
@@ -253,7 +351,6 @@ export function SiteFooter({
     </footer>
   );
 }
-
 export function SiteWatermark({ identity }: { identity: BrandIdentity }) {
   const pathname = usePathname();
   if (!identity.watermark || pathname.startsWith(privateRoot)) return null;

@@ -1,26 +1,48 @@
+import { type Locale } from "../lib/i18n";
+import { translator, localizedPath } from "../lib/i18n";
 import Link from "next/link";
 import type { Expertise } from "../features/offers/repository";
 import { Icon } from "./ui/icon";
 import { MarkdownContent } from "./markdown-content";
-export function ExpertiseDetail({ item }: { item: Expertise }) {
+export function ExpertiseDetail({
+  item,
+  locale = "fr",
+}: {
+  item: Expertise;
+  locale?: Locale;
+}) {
+  const t = translator(locale);
   return (
     <main className="public-expertise-detail">
       <section className="expertise-detail-hero">
-        <Link href="/expertises" className="case-back">
-          ← Toutes les expertises
+        <Link href={localizedPath("/expertises", locale)} className="case-back">
+          {t("← Toutes les expertises")}
         </Link>
-        <div>
-          <h1>{item.title}</h1>
-          <Icon name="layers" width="130" height="130" />
+        <div className="expertise-detail-introduction">
+          <div className="expertise-detail-copy">
+            <h1>{item.title}</h1>
+            {item.description && <MarkdownContent text={item.description} />}
+            <Link
+              className="lux-button"
+              href={localizedPath("/contact", locale)}
+            >
+              {t("Parlons de votre projet ↗")}
+            </Link>
+          </div>
+          {item.illustrationUrl ? (
+            <img
+              className="expertise-detail-illustration"
+              src={item.illustrationUrl}
+              alt={item.illustrationAlt || ""}
+            />
+          ) : (
+            <Icon name="layers" width="130" height="130" />
+          )}
         </div>
-        {item.description && <MarkdownContent text={item.description} />}
-        <Link className="lux-button" href="/contact">
-          Parlons de votre projet ↗
-        </Link>
       </section>
       {item.benefits.length > 0 && (
         <section className="expertise-benefits">
-          <h2>Ce que nous construisons avec vous.</h2>
+          <h2>{t("Ce que nous construisons avec vous.")}</h2>
           <div>
             {item.benefits.map((benefit, i) => (
               <article key={benefit}>
@@ -33,13 +55,16 @@ export function ExpertiseDetail({ item }: { item: Expertise }) {
         </section>
       )}
       <section className="public-detail-cta">
-        <h2>Donnons forme à votre vision.</h2>
+        <h2>{t("Donnons forme à votre vision.")}</h2>
         <div className="lux-actions">
-          <Link href="/projets" className="lux-button lux-button--outline">
-            Explorer nos projets
+          <Link
+            href={localizedPath("/projets", locale)}
+            className="lux-button lux-button--outline"
+          >
+            {t("Explorer nos projets")}
           </Link>
-          <Link href="/contact" className="lux-button">
-            Rencontrons-nous ↗
+          <Link href={localizedPath("/contact", locale)} className="lux-button">
+            {t("Rencontrons-nous ↗")}
           </Link>
         </div>
       </section>

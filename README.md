@@ -12,6 +12,10 @@ Application publique et espace d'administration du Studio Viral, développée av
 - Journal d'audit, filtres, pagination et export CSV côté interface.
 - Aucun secret Supabase, Turnstile ou Cloudflare n'est stocké dans le dépôt.
 
+## Dernières corrections
+
+Contact Turnstile diagnostiqué, expertises illustrées et templates FR/EN harmonisés : [déploiement, migration et validation](docs/CONTACT-EXPERTISES-I18N.md).
+
 ## Configuration
 
 Les valeurs de production sont configurées dans Cloudflare Workers. Elles ne doivent pas être ajoutées au code ou au dépôt.

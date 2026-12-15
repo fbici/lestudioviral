@@ -1,3 +1,5 @@
+import { type Locale } from "../lib/i18n";
+import { translator, localizedPath } from "../lib/i18n";
 import { ManagedLink, ManagedAnchor } from "../components/managed-page-content";
 import { ManagedText, ManagedImage } from "../components/managed-page-content";
 import { HomeDiscoveries } from "../components/home-discoveries";
@@ -11,60 +13,85 @@ import { listCatalog } from "../features/catalog/repository";
 import { listExpertises } from "../features/offers/repository";
 import { ClockworkLens } from "../components/visuals/clockwork-lens";
 import { Icon, type IconName } from "../components/ui/icon";
-
-const capabilities: { title: string; text: string; icon: IconName }[] = [
-  {
-    title: "Développement sur mesure",
-    text: "Des expériences numériques pensées pour vos usages.",
-    icon: "code",
-  },
-  {
-    title: "Intelligence artificielle",
-    text: "La technologie au service de vos idées.",
-    icon: "cpu",
-  },
-  {
-    title: "Applications mobiles",
-    text: "Des expériences accessibles, partout.",
-    icon: "phone",
-  },
-  {
-    title: "Design & création",
-    text: "Une identité qui fait la différence.",
-    icon: "camera",
-  },
-  {
-    title: "Expériences immersives",
-    text: "Donner une autre dimension au réel.",
-    icon: "layers",
-  },
-];
-
-export default async function Home() {
+export default async function Home({
+  locale = "fr",
+}: {
+  locale?: Locale;
+} = {}) {
+  const t = translator(locale);
+  const capabilities: {
+    title: string;
+    text: string;
+    icon: IconName;
+  }[] = [
+    {
+      title: t("Développement sur mesure"),
+      text: t("Des expériences numériques pensées pour vos usages."),
+      icon: "code",
+    },
+    {
+      title: t("Intelligence artificielle"),
+      text: t("La technologie au service de vos idées."),
+      icon: "cpu",
+    },
+    {
+      title: t("Applications mobiles"),
+      text: t("Des expériences accessibles, partout."),
+      icon: "phone",
+    },
+    {
+      title: t("Design & création"),
+      text: t("Une identité qui fait la différence."),
+      icon: "camera",
+    },
+    {
+      title: t("Expériences immersives"),
+      text: t("Donner une autre dimension au réel."),
+      icon: "layers",
+    },
+  ];
   const [projects, expertise] = await Promise.all([
-    listCatalog({ locale: "fr", type: "project", featured: true, pageSize: 3 }),
-    listExpertises("fr"),
+    listCatalog({
+      locale: locale,
+      type: "project",
+      featured: true,
+      pageSize: 3,
+    }),
+    listExpertises(locale),
   ]);
   return (
     <main className="lux-home" id="contenu">
-      <section className="lux-home__craft" aria-label="Création et technologie">
+      <section
+        className="lux-home__craft"
+        aria-label={t("Création et technologie")}
+      >
         <div className="lux-home__mechanism">
-          <ClockworkLens />
+          <ClockworkLens locale={locale} />
           <span className="lux-caption">
-            L’ART DE DONNER VIE AUX IDÉES <i>LSV — 01</i>
+            {t("L’ART DE DONNER VIE AUX IDÉES")}
+            <i>LSV — 01</i>
           </span>
         </div>
         <div className="lux-capabilities">
           {capabilities.map((item, index) => (
             <Link
               className={`lux-capability lux-capability--${index}`}
-              href={
+              href={localizedPath(
                 expertise.items[index]
                   ? `/expertises/${encodeURIComponent(expertise.items[index].slug)}`
-                  : "/expertises"
-              }
+                  : "/expertises",
+                locale,
+              )}
               key={item.title}
             >
+              {expertise.items[index]?.illustrationUrl && (
+                <img
+                  className="lux-capability__image"
+                  src={expertise.items[index].illustrationUrl!}
+                  alt={expertise.items[index].illustrationAlt || ""}
+                  loading="lazy"
+                />
+              )}
               <Icon name={item.icon} width="32" height="32" />
               <h2>{expertise.items[index]?.title ?? item.title}</h2>
               <p>{expertise.items[index]?.description ?? item.text}</p>
@@ -76,24 +103,24 @@ export default async function Home() {
           <div>
             <b>01</b>
             <span>
-              <ManagedText pageKey="home" field="principle-0">
-                Une vision singulière
+              <ManagedText pageKey="home" field="principle-0" locale={locale}>
+                {t("Une vision singulière")}
               </ManagedText>
             </span>
           </div>
           <div>
             <b>02</b>
             <span>
-              <ManagedText pageKey="home" field="principle-1">
-                Création & technologie
+              <ManagedText pageKey="home" field="principle-1" locale={locale}>
+                {t("Création & technologie")}
               </ManagedText>
             </span>
           </div>
           <div>
             <b>03</b>
             <span>
-              <ManagedText pageKey="home" field="principle-2">
-                Le sens du détail
+              <ManagedText pageKey="home" field="principle-2" locale={locale}>
+                {t("Le sens du détail")}
               </ManagedText>
             </span>
           </div>
@@ -102,40 +129,41 @@ export default async function Home() {
       <div className="lux-home__story">
         <section className="lux-home__intro" aria-labelledby="home-title">
           <h1 id="home-title">
-            <PageTitle pageKey="home" locale="fr">
-              L’innovation
+            <PageTitle pageKey="home" locale={locale}>
+              {t("L’innovation")}
               <br />
-              prend vie.
+              {t("prend vie.")}
             </PageTitle>
           </h1>
           <p>
-            <PageIntro pageKey="home" locale="fr">
-              Nous fusionnons art et ingénierie pour transformer vos idées en
-              expériences numériques singulières.
+            <PageIntro pageKey="home" locale={locale}>
+              {t(
+                "Nous fusionnons art et ingénierie pour transformer vos idées en expériences numériques singulières.",
+              )}
             </PageIntro>
           </p>
           <div className="lux-actions">
             <ManagedLink
               className="lux-button"
-              href="/projets"
+              href={localizedPath("/projets", locale)}
               pageKey="home"
-              locale="fr"
+              locale={locale}
               field="link-1"
             >
-              <ManagedText pageKey="home" field="explore-label">
-                Explorer nos projets
+              <ManagedText pageKey="home" field="explore-label" locale={locale}>
+                {t("Explorer nos projets")}
               </ManagedText>{" "}
               <span>↗</span>
             </ManagedLink>
             <ManagedLink
               className="lux-button lux-button--outline"
-              href="/a-propos"
+              href={localizedPath("/a-propos", locale)}
               pageKey="home"
-              locale="fr"
+              locale={locale}
               field="link-2"
             >
-              <ManagedText pageKey="home" locale="fr" field="text-1">
-                Découvrir le studio
+              <ManagedText pageKey="home" locale={locale} field="text-1">
+                {t("Découvrir le studio")}
               </ManagedText>
             </ManagedLink>
           </div>
@@ -146,18 +174,18 @@ export default async function Home() {
         >
           <div className="lux-section-line">
             <h2 id="selected-projects">
-              <ManagedText pageKey="home" locale="fr" field="text-2">
-                Une sélection du studio
+              <ManagedText pageKey="home" locale={locale} field="text-2">
+                {t("Une sélection du studio")}
               </ManagedText>
             </h2>
             <ManagedLink
-              href="/projets"
+              href={localizedPath("/projets", locale)}
               pageKey="home"
-              locale="fr"
+              locale={locale}
               field="link-3"
             >
-              <ManagedText pageKey="home" locale="fr" field="text-3">
-                Tous les projets ↗
+              <ManagedText pageKey="home" locale={locale} field="text-3">
+                {t("Tous les projets ↗")}
               </ManagedText>
             </ManagedLink>
           </div>
@@ -169,7 +197,10 @@ export default async function Home() {
                 );
                 return (
                   <Link
-                    href={`/projets/${encodeURIComponent(item.translation.slug)}`}
+                    href={localizedPath(
+                      `/projets/${encodeURIComponent(item.translation.slug)}`,
+                      locale,
+                    )}
                     key={item.id}
                     className="lux-project-card"
                   >
@@ -188,11 +219,11 @@ export default async function Home() {
                       <span>
                         {item.categories
                           .map((category) => category.name)
-                          .join(" · ") || "CRÉATION LSV"}
+                          .join(" · ") || t("CRÉATION LSV")}
                       </span>
                       <h3>{item.translation.title}</h3>
                       <p>{item.translation.excerpt}</p>
-                      <b>Voir le projet ↗</b>
+                      <b>{t("Voir le projet ↗")}</b>
                     </div>
                   </Link>
                 );
@@ -204,26 +235,27 @@ export default async function Home() {
                 <Icon name="layers" width="38" height="38" />
 
                 <h3>
-                  <ManagedText pageKey="home" locale="fr" field="text-4">
-                    Le prochain chapitre
+                  <ManagedText pageKey="home" locale={locale} field="text-4">
+                    {t("Le prochain chapitre")}
                     <br />
-                    commence avec vous.
+                    {t("commence avec vous.")}
                   </ManagedText>
                 </h3>
                 <p>
-                  <ManagedText pageKey="home" locale="fr" field="text-5">
-                    Nos projets publiés seront présentés ici. En attendant,
-                    imaginons le vôtre.
+                  <ManagedText pageKey="home" locale={locale} field="text-5">
+                    {t(
+                      "Nos projets publiés seront présentés ici. En attendant, imaginons le vôtre.",
+                    )}
                   </ManagedText>
                 </p>
                 <ManagedLink
-                  href="/contact"
+                  href={localizedPath("/contact", locale)}
                   pageKey="home"
-                  locale="fr"
+                  locale={locale}
                   field="link-4"
                 >
-                  <ManagedText pageKey="home" locale="fr" field="text-6">
-                    Parlons de votre projet ↗
+                  <ManagedText pageKey="home" locale={locale} field="text-6">
+                    {t("Parlons de votre projet ↗")}
                   </ManagedText>
                 </ManagedLink>
               </div>
@@ -232,7 +264,7 @@ export default async function Home() {
                   src="/brand/lsv-crest.jpg"
                   alt=""
                   pageKey="home"
-                  locale="fr"
+                  locale={locale}
                   field="image-7"
                 />
               </div>
@@ -241,23 +273,23 @@ export default async function Home() {
         </section>
         <section className="lux-home__closing">
           <h2>
-            Et si nous créions
+            {t("Et si nous créions")}
             <br />
-            <em>la suite, ensemble ?</em>
+            <em>{t("la suite, ensemble ?")}</em>
           </h2>
           <ManagedLink
-            href="/contact"
-            aria-label="Parlons de votre projet"
+            href={localizedPath("/contact", locale)}
+            aria-label={t("Parlons de votre projet")}
             pageKey="home"
-            locale="fr"
+            locale={locale}
             field="link-5"
           >
             ↗
           </ManagedLink>
         </section>
       </div>
-      <HomeDiscoveries />
-      <ManagedPageContent pageKey="home" locale="fr" />
+      <HomeDiscoveries locale={locale} />
+      <ManagedPageContent pageKey="home" locale={locale} />
     </main>
   );
 }

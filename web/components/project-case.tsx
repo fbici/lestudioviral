@@ -196,7 +196,7 @@ export function ProjectCase({
               ))}
             </nav>
           )}
-          <Link className="lux-button" href="/contact">
+          <Link className="lux-button" href={en ? "/en/contact" : "/contact"}>
             {en ? "Start a conversation" : "Parlons de votre projet"} ↗
           </Link>
         </aside>

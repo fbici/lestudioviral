@@ -15,3 +15,6 @@ export const usePathname = () =>
         /\/$/,
         "",
       );
+
+export const useSearchParams = () =>
+  new URLSearchParams(window.location.search);

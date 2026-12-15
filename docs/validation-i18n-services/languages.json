@@ -1,0 +1,276 @@
+{
+  "status": "PASS",
+  "scope": "Built site without live CMS credentials",
+  "views": [
+    {
+      "route": "/",
+      "width": 1376,
+      "status": 200,
+      "template": "lux-home"
+    },
+    {
+      "route": "/en",
+      "width": 1376,
+      "status": 200,
+      "template": "lux-home"
+    },
+    {
+      "route": "/expertises",
+      "width": 1376,
+      "status": 200,
+      "template": "lux-expertises"
+    },
+    {
+      "route": "/en/expertise",
+      "width": 1376,
+      "status": 200,
+      "template": "lux-expertises"
+    },
+    {
+      "route": "/projets",
+      "width": 1376,
+      "status": 200,
+      "template": "_page_3zg75_1"
+    },
+    {
+      "route": "/en/projects",
+      "width": 1376,
+      "status": 200,
+      "template": "_page_3zg75_1"
+    },
+    {
+      "route": "/a-propos",
+      "width": 1376,
+      "status": 200,
+      "template": "lux-about"
+    },
+    {
+      "route": "/en/about",
+      "width": 1376,
+      "status": 200,
+      "template": "lux-about"
+    },
+    {
+      "route": "/studio",
+      "width": 1376,
+      "status": 200,
+      "template": "_page_3zg75_1"
+    },
+    {
+      "route": "/en/studio",
+      "width": 1376,
+      "status": 200,
+      "template": "_page_3zg75_1"
+    },
+    {
+      "route": "/boutique",
+      "width": 1376,
+      "status": 200,
+      "template": "_page_3zg75_1 creator-shops-page"
+    },
+    {
+      "route": "/en/shop",
+      "width": 1376,
+      "status": 200,
+      "template": "_page_3zg75_1 creator-shops-page"
+    },
+    {
+      "route": "/produits",
+      "width": 1376,
+      "status": 200,
+      "template": "_page_3zg75_1"
+    },
+    {
+      "route": "/en/products",
+      "width": 1376,
+      "status": 200,
+      "template": "_page_3zg75_1"
+    },
+    {
+      "route": "/blog",
+      "width": 1376,
+      "status": 200,
+      "template": "_page_3zg75_1"
+    },
+    {
+      "route": "/en/blog",
+      "width": 1376,
+      "status": 200,
+      "template": "_page_3zg75_1"
+    },
+    {
+      "route": "/contact",
+      "width": 1376,
+      "status": 200,
+      "template": "lux-contact-page"
+    },
+    {
+      "route": "/en/contact",
+      "width": 1376,
+      "status": 200,
+      "template": "lux-contact-page"
+    },
+    {
+      "route": "/mentions-legales",
+      "width": 1376,
+      "status": 200,
+      "template": "_page_3zg75_1 legal-page"
+    },
+    {
+      "route": "/en/legal",
+      "width": 1376,
+      "status": 200,
+      "template": "_page_3zg75_1 legal-page"
+    },
+    {
+      "route": "/confidentialite",
+      "width": 1376,
+      "status": 200,
+      "template": "_page_3zg75_1 legal-page"
+    },
+    {
+      "route": "/en/privacy",
+      "width": 1376,
+      "status": 200,
+      "template": "_page_3zg75_1 legal-page"
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "status": 200,
+      "template": "lux-home"
+    },
+    {
+      "route": "/en",
+      "width": 390,
+      "status": 200,
+      "template": "lux-home"
+    },
+    {
+      "route": "/expertises",
+      "width": 390,
+      "status": 200,
+      "template": "lux-expertises"
+    },
+    {
+      "route": "/en/expertise",
+      "width": 390,
+      "status": 200,
+      "template": "lux-expertises"
+    },
+    {
+      "route": "/projets",
+      "width": 390,
+      "status": 200,
+      "template": "_page_3zg75_1"
+    },
+    {
+      "route": "/en/projects",
+      "width": 390,
+      "status": 200,
+      "template": "_page_3zg75_1"
+    },
+    {
+      "route": "/a-propos",
+      "width": 390,
+      "status": 200,
+      "template": "lux-about"
+    },
+    {
+      "route": "/en/about",
+      "width": 390,
+      "status": 200,
+      "template": "lux-about"
+    },
+    {
+      "route": "/studio",
+      "width": 390,
+      "status": 200,
+      "template": "_page_3zg75_1"
+    },
+    {
+      "route": "/en/studio",
+      "width": 390,
+      "status": 200,
+      "template": "_page_3zg75_1"
+    },
+    {
+      "route": "/boutique",
+      "width": 390,
+      "status": 200,
+      "template": "_page_3zg75_1 creator-shops-page"
+    },
+    {
+      "route": "/en/shop",
+      "width": 390,
+      "status": 200,
+      "template": "_page_3zg75_1 creator-shops-page"
+    },
+    {
+      "route": "/produits",
+      "width": 390,
+      "status": 200,
+      "template": "_page_3zg75_1"
+    },
+    {
+      "route": "/en/products",
+      "width": 390,
+      "status": 200,
+      "template": "_page_3zg75_1"
+    },
+    {
+      "route": "/blog",
+      "width": 390,
+      "status": 200,
+      "template": "_page_3zg75_1"
+    },
+    {
+      "route": "/en/blog",
+      "width": 390,
+      "status": 200,
+      "template": "_page_3zg75_1"
+    },
+    {
+      "route": "/contact",
+      "width": 390,
+      "status": 200,
+      "template": "lux-contact-page"
+    },
+    {
+      "route": "/en/contact",
+      "width": 390,
+      "status": 200,
+      "template": "lux-contact-page"
+    },
+    {
+      "route": "/mentions-legales",
+      "width": 390,
+      "status": 200,
+      "template": "_page_3zg75_1 legal-page"
+    },
+    {
+      "route": "/en/legal",
+      "width": 390,
+      "status": 200,
+      "template": "_page_3zg75_1 legal-page"
+    },
+    {
+      "route": "/confidentialite",
+      "width": 390,
+      "status": 200,
+      "template": "_page_3zg75_1 legal-page"
+    },
+    {
+      "route": "/en/privacy",
+      "width": 390,
+      "status": 200,
+      "template": "_page_3zg75_1 legal-page"
+    }
+  ],
+  "checks": [
+    "44 responsive routes: same FR/EN template/section structure, no overflow, correct headings/locale, local navigation stays in selected language",
+    "FR/EN switch uses corresponding current page and preserves query parameters, including client-side navigation",
+    "English homepage retains original mechanism/10 wheels/logo, English mobile menu and working English expertise route"
+  ],
+  "errors": []
+}
