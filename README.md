@@ -16,6 +16,8 @@ Application publique et espace d'administration du Studio Viral, développée av
 
 Contact Turnstile diagnostiqué, expertises illustrées et templates FR/EN harmonisés : [déploiement, migration et validation](docs/CONTACT-EXPERTISES-I18N.md).
 
+Widget Turnstile existant : [clé publique raccordée, secret à configurer et validation réelle](docs/TURNSTILE-WIDGET-EXISTANT.md).
+
 ## Configuration
 
 Les valeurs de production sont configurées dans Cloudflare Workers. Elles ne doivent pas être ajoutées au code ou au dépôt.

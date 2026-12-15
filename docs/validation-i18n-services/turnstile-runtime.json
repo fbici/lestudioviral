@@ -3,12 +3,12 @@
   "runtime": "workerd / Miniflare",
   "checks": [
     "bad-secret",
+    "missing-action",
     "http",
     "malformed",
     "exception",
-    "valid hostname/action accepted in workerd",
-    "Real Siteverify with deliberately invalid key returns classified configuration error, not a false outage"
+    "valid hostname/action accepted in workerd"
   ],
-  "liveInvalidKeyTest": true,
+  "liveInvalidKeyTest": false,
   "scope": "No production keys, valid tokens, personal data, storage operations or email"
 }

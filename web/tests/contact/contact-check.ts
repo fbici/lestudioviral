@@ -52,6 +52,7 @@ function mock(
       return Response.json({
         success: options.captcha !== false,
         hostname: options.host || "studio.example.test",
+        action: "contact",
       });
     if (url.includes("contact_messages"))
       return new Response(null, { status: options.storage || 201 });

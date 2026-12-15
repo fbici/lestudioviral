@@ -79,7 +79,9 @@ try {
     "HTTP 400 structured refusals parsed just like HTTP 200; HTTP/non-JSON/shape failures remain closed; non-2xx success never accepted",
   );
   for (const value of [
-    { success: true, hostname: "evil.example" },
+    { success: true, hostname: "evil.example", action: "contact" },
+    { success: true, hostname: "studio.example.test" },
+    { success: true, hostname: "studio.example.test", action: "" },
     { success: true },
     { success: true, hostname: "studio.example.test", action: "login" },
   ])

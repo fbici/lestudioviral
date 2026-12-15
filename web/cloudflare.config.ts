@@ -26,6 +26,8 @@ export default defineConfig({
         simple: { limit: 10, period: 60 },
       }),
       SUPABASE_SERVICE_ROLE_KEY: bindings.secret(),
+      // Public key of the existing widget; its matching secret stays in Cloudflare.
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: bindings.text("0x4AAAAAAGjR4mv52EgcX_gx"),
       TURNSTILE_SECRET_KEY: bindings.secret(),
       BREVO_API_KEY: bindings.secret(),
     },

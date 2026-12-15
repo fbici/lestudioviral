@@ -139,7 +139,7 @@ export async function verifyContactCaptcha(
       "La vérification ne correspond pas à l’adresse de ce site. Rechargez cette page ; si le problème persiste, contactez le studio.",
     );
   }
-  if (result.action && result.action !== "contact") {
+  if (result.action !== "contact") {
     console.error("Contact captcha rejected", { reason: "action_mismatch" });
     return fail(
       "captcha_invalid",

@@ -11,6 +11,7 @@ export default { async fetch(request) {
   const scenario = new URL(request.url).pathname;
   const stub = async () => {
     if (scenario === '/bad-secret') return Response.json({success:false,'error-codes':['invalid-input-secret']},{status:400});
+    if (scenario === '/missing-action') return Response.json({success:true,hostname:'runtime.example.test'});
     if (scenario === '/valid') return Response.json({success:true,hostname:'runtime.example.test',action:'contact'});
     if (scenario === '/http') return new Response('upstream down',{status:502});
     if (scenario === '/malformed') return new Response('not json');
@@ -41,6 +42,7 @@ const checks = [];
 try {
   for (const [scenario, code] of [
     ["bad-secret", "captcha_configuration"],
+    ["missing-action", "captcha_invalid"],
     ["http", "captcha_unavailable"],
     ["malformed", "captcha_unavailable"],
     ["exception", "captcha_unavailable"],
