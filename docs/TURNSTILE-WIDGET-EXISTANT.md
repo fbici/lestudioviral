@@ -62,3 +62,11 @@ Après configuration manuelle et déploiement :
 3. Ne pas exporter ou partager le corps de cette requête : il contient un jeton et les champs du message. Après ce test, le prochain envoi normal doit utiliser une nouvelle vérification.
 
 Aucun succès de bout en bout ni rejet de rejeu réel sur la destination de production n’est revendiqué tant que ces étapes ne sont pas réalisées avec le secret correspondant au widget.
+
+## Conflit de déploiement Observability
+
+Le journal de déploiement fourni montre une compilation réussie, suivie d’un refus d’upload : la configuration distante contient `observability.logs.enabled: true`, alors que le projet ajoutait `issues.enabled: true` et désactivait implicitement les logs.
+
+`web/cloudflare.config.ts` déclare maintenant exactement `observability: { logs: { enabled: true } }`, sans ajouter Issues. Le fichier généré `.cloudflare/output/v1/workers/default/worker.config.json` a été vérifié après typecheck/build. Le test `node tests/contact/deploy-config-check.mjs` protège ce réglage. Aucun `--force`, changement de secret ou déploiement distant n’a été exécuté.
+
+Relancer le déploiement depuis le dernier commit. Ce correctif traite le conflit montré par le journal, pas la validation de la paire de clés Turnstile : celle-ci nécessite toujours le test du formulaire déployé. Les avertissements sourcemaps/CSS et npm audit présents dans ce journal ne sont pas la cause de l’arrêt d’upload ; les vulnérabilités nécessitent une analyse distincte, pas `npm audit fix --force` sans revue.

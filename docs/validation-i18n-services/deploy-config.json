@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Compiled deployment targets the existing lestudioviral Worker",
+    "Generated observability exactly matches supplied Dashboard setting: logs enabled, no added Issues setting"
+  ],
+  "scope": "Local build artifact only; no remote access, force flag, secret write or deployment"
+}
