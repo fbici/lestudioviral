@@ -1,0 +1,175 @@
+{
+  "fixtureOnly": true,
+  "views": [
+    {
+      "view": "detail-project",
+      "scroll": 1376,
+      "width": 1376
+    },
+    {
+      "view": "detail-project-en",
+      "scroll": 1376,
+      "width": 1376
+    },
+    {
+      "view": "detail-product",
+      "scroll": 1376,
+      "width": 1376
+    },
+    {
+      "view": "detail-expertise",
+      "scroll": 1376,
+      "width": 1376
+    },
+    {
+      "view": "detail-article",
+      "scroll": 1376,
+      "width": 1376
+    },
+    {
+      "view": "editor",
+      "scroll": 1376,
+      "width": 1376
+    },
+    {
+      "view": "catalog-edit",
+      "scroll": 1376,
+      "width": 1376
+    },
+    {
+      "view": "settings",
+      "scroll": 1376,
+      "width": 1376
+    },
+    {
+      "view": "audit",
+      "scroll": 1376,
+      "width": 1376
+    },
+    {
+      "view": "detail-project",
+      "scroll": 390,
+      "width": 390
+    },
+    {
+      "view": "detail-project-en",
+      "scroll": 390,
+      "width": 390
+    },
+    {
+      "view": "detail-product",
+      "scroll": 390,
+      "width": 390
+    },
+    {
+      "view": "detail-expertise",
+      "scroll": 390,
+      "width": 390
+    },
+    {
+      "view": "detail-article",
+      "scroll": 390,
+      "width": 390
+    },
+    {
+      "view": "editor",
+      "scroll": 390,
+      "width": 390
+    },
+    {
+      "view": "catalog-edit",
+      "scroll": 390,
+      "width": 390
+    },
+    {
+      "view": "settings",
+      "scroll": 390,
+      "width": 390
+    },
+    {
+      "view": "audit",
+      "scroll": 390,
+      "width": 390
+    }
+  ],
+  "checks": [
+    "audit pagination, entity filter, expanded metadata, search, empty state, real CSV download, formula protection",
+    "audit API error and retry",
+    "brand dirty state, switches, cancel, failed save retained, successful upsert payload",
+    "brand load failure prevents save, retry",
+    "catalog edit preserves storefront, cover, purchase URL, featured",
+    "editor selection formatting, rendered preview, upload failure keeps text",
+    "media missing API capabilities prevent destructive or unsupported changes",
+    "public details FR/EN responsive, HTML escaped, unsafe URLs blocked, product FAQ"
+  ],
+  "mutations": [
+    {
+      "method": "POST",
+      "body": {
+        "key": "brand.identity",
+        "value": {
+          "name": "Studio Test",
+          "slogan": "L’innovation prend vie.",
+          "logoUrl": "/brand/lsv-crest.jpg",
+          "faviconUrl": "/favicon.ico",
+          "showLogo": true,
+          "watermark": false,
+          "hideName": false
+        },
+        "isPublic": true
+      }
+    },
+    {
+      "method": "POST",
+      "body": {
+        "key": "brand.identity",
+        "value": {
+          "name": "Studio Test",
+          "slogan": "L’innovation prend vie.",
+          "logoUrl": "/brand/lsv-crest.jpg",
+          "faviconUrl": "/favicon.ico",
+          "showLogo": true,
+          "watermark": false,
+          "hideName": false
+        },
+        "isPublic": true
+      }
+    },
+    {
+      "method": "PATCH",
+      "body": {
+        "status": "draft",
+        "publishedAt": "",
+        "visibility": "private",
+        "featured": true,
+        "storeKey": "academi-digital",
+        "productType": "digital",
+        "purchaseUrl": "https://example.com/buy",
+        "availability": "available",
+        "priceAmount": "19000",
+        "currency": "XOF",
+        "progressStatus": "unspecified",
+        "startDate": "",
+        "completionDate": "",
+        "technologies": [],
+        "id": "10000000-0000-4000-8000-000000000002",
+        "type": "product",
+        "translations": [
+          {
+            "locale": "fr",
+            "title": "Produit modifié",
+            "slug": "produit-test",
+            "excerpt": "Résumé",
+            "description": "Description de test"
+          }
+        ],
+        "coverImageUrl": "https://example.com/cover.jpg",
+        "media": [],
+        "categoryIds": [],
+        "faq": [],
+        "links": []
+      }
+    }
+  ],
+  "errors": []
+}

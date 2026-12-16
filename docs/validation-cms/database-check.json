@@ -15,6 +15,7 @@
     "Service illustration lifecycle: private draft, published image, FR/EN translations retained, omitted image preserved, explicit removal, archive privacy, rollback and deletion protection.",
     "Explicit service categories: deduplication, draft privacy, public active categories, omitted selection and illustration preservation, invalid/inactive category rollback, restricted deletion, explicit clearing and RPC privileges.",
     "Icon migration: allowlisted names, omitted icon preserved with image/categories/translations, invalid icon rolls back the whole transaction, public read follows service RLS",
-    "Published Academi ebook without featured flag readable with shop/price/URL; unique product relation enforced; draft/future/archived product details private; immediate republication visible"
+    "Published Academi ebook without featured flag readable with shop/price/URL; unique product relation enforced; draft/future/archived product details private; immediate republication visible",
+    "Project CMS RPC saves title/description/progress/link/cover/gallery; anonymous published media and links readable; draft/future/archived project, links and images invisible; completed republication preserves all relations"
   ]
 }

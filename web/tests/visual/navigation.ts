@@ -23,3 +23,7 @@ export const useSearchParams = () =>
 export const redirect = (href: string): never => {
   throw new Error(`TEST_REDIRECT:${href}`);
 };
+
+export const notFound = (): never => {
+  throw new Error("TEST_NOT_FOUND");
+};

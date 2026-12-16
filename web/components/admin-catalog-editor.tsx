@@ -89,6 +89,7 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
     [mediaBusy, setMediaBusy] = useState(false),
     [type, setType] = useState("product"),
     [cover, setCover] = useState(""),
+    [progressStatus, setProgressStatus] = useState("unspecified"),
     [media, setMedia] = useState<Media[]>([]),
     [locale, setLocale] = useState("fr"),
     [translations, setTranslations] = useState<Translation[]>([blank("fr")]),
@@ -117,6 +118,7 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
           if (active) {
             setRecord(item);
             setType(item.item_type);
+            setProgressStatus(item.progress_status || "unspecified");
             setCover(
               resolveProductCover(
                 oneRelation(item.product)?.cover_image_url,
@@ -455,12 +457,19 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
           </section>
           <section className="cms-nested-section">
             <h2>Liens du projet</h2>
+            <p>
+              Ajoutez le libellé et l’URL publique du projet. Ne renseignez
+              aucun lien si le site n’est pas encore disponible ; la page
+              d’attente est automatique.
+            </p>
             {links.map((link, i) => (
               <div className="cms-item-editor" key={i}>
                 <label className="admin-field">
                   Libellé
                   <input
                     value={link.label}
+                    required={!!link.url.trim()}
+                    maxLength={120}
                     onChange={(e) =>
                       setLinks(
                         links.map((x, j) =>
@@ -474,6 +483,9 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
                   URL HTTPS
                   <input
                     value={link.url}
+                    required={!!link.label.trim()}
+                    maxLength={1500}
+                    placeholder="https://votre-projet.com"
                     onChange={(e) =>
                       setLinks(
                         links.map((x, j) =>
@@ -559,7 +571,15 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
                 name="type"
                 value={type}
                 disabled={!!id}
-                onChange={(e) => setType(e.target.value)}
+                onChange={(e) => {
+                  setType(e.target.value);
+                  if (!id)
+                    setProgressStatus(
+                      ["project", "experiment"].includes(e.target.value)
+                        ? "in_progress"
+                        : "unspecified",
+                    );
+                }}
               >
                 <option value="product">Produit / ebook</option>
                 <option value="project">Projet</option>
@@ -710,7 +730,8 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
               Avancement
               <select
                 name="progressStatus"
-                defaultValue={record?.progress_status || "unspecified"}
+                value={progressStatus}
+                onChange={(e) => setProgressStatus(e.target.value)}
               >
                 {[
                   "unspecified",
@@ -719,10 +740,29 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
                   "paused",
                   "completed",
                 ].map((v) => (
-                  <option key={v}>{v}</option>
+                  <option key={v} value={v}>
+                    {
+                      {
+                        unspecified: "Non précisé",
+                        planned: "Prévu",
+                        in_progress: "En développement",
+                        paused: "En pause",
+                        completed: "Terminé / en production",
+                      }[v]
+                    }
+                  </option>
                 ))}
               </select>
             </label>
+            {["project", "experiment"].includes(type) && (
+              <p className="contact-notice project-editor-help">
+                {["planned", "in_progress", "paused"].includes(progressStatus)
+                  ? "Communication en développement : le titre, le résumé et les images sont visibles. La description complète, les objectifs, la solution et les fonctionnalités seront affichés lorsque vous choisirez « Terminé / en production ». Les liens restent enregistrés mais le bouton public ouvre une page d’attente, sans ouvrir votre site de test."
+                  : "Communication complète : la description et les images sont affichées. Ajoutez le lien public ci-dessous ; sans lien, le bouton d’accès ouvre une page d’attente."}{" "}
+                Les conditions « Publié », « Publique » et date effective
+                restent nécessaires.
+              </p>
+            )}
             <label className="admin-field">
               Début
               <input
@@ -765,7 +805,7 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
                     )
                   }
                 />
-                {c.translations.find((t) => t.locale === "fr")?.name ||
+                {c.translations?.find((t) => t.locale === "fr")?.name ||
                   "Catégorie"}
               </label>
             ))}

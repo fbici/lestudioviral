@@ -205,10 +205,15 @@ export function validateCatalog(body: Record<string, unknown>, patch = false) {
     if (!Array.isArray(body.links) || body.links.length > 20)
       throw new Error("Liens invalides.");
     data.links = body.links
-      .map((v: Record<string, unknown>) => ({
-        label: text(v.label, 120),
-        url: url(v.url),
-      }))
+      .map((v: Record<string, unknown>) => {
+        if (!v || typeof v !== "object")
+          throw new Error("Lien de projet invalide.");
+        const label = text(v.label, 120),
+          link = url(v.url);
+        if (Boolean(label) !== Boolean(link))
+          throw new Error("Chaque lien doit avoir un libellé et une URL.");
+        return { label, url: link };
+      })
       .filter((v) => v.label && v.url);
   }
   const faq = body.faq ?? [];

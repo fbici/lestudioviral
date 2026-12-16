@@ -5,7 +5,7 @@ import { translator, localizedPath } from "../lib/i18n";
 import Link from "next/link";
 import type { Product } from "../features/offers/repository";
 import { Icon } from "./ui/icon";
-import { MarkdownContent } from "./markdown-content";
+import { EditorialContent } from "./editorial-content";
 export function ProductDetail({
   product,
   locale = "fr",
@@ -135,7 +135,10 @@ export function ProductDetail({
         {product.description && (
           <section>
             <h2>{t("À propos de ce produit")}</h2>
-            <MarkdownContent text={product.description} />
+            <EditorialContent
+              text={product.description}
+              lang={product.contentLocale}
+            />
           </section>
         )}
         {product.features.length > 0 && (

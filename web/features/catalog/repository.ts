@@ -1,3 +1,4 @@
+import { contentUrl } from "../site-content/schema";
 import { oneRelation } from "../../lib/supabase/relation";
 import {
   publicationLocaleFilter,
@@ -54,14 +55,7 @@ type RestMedia = {
 };
 
 function safeExternalUrl(value: string) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:"
-      ? url.toString()
-      : null;
-  } catch {
-    return null;
-  }
+  return contentUrl(value) || null;
 }
 
 function mapItem(row: RestCatalogRow, locale: "fr" | "en"): CatalogItem | null {
@@ -102,7 +96,12 @@ function mapItem(row: RestCatalogRow, locale: "fr" | "en"): CatalogItem | null {
       .filter((link) => link.is_public && safeExternalUrl(link.url))
       .sort((a, b) => a.sort_order - b.sort_order)
       .map(({ id, label, url, link_type }) => ({ id, label, url, link_type })),
-    media: media
+    media: [...media]
+      .sort(
+        (a, b) =>
+          Number(b.media_role === "cover") - Number(a.media_role === "cover") ||
+          a.sort_order - b.sort_order,
+      )
       .flatMap((entry) => {
         if (!entry.asset) return [];
         const key = entry.asset.storage_key
@@ -118,14 +117,7 @@ function mapItem(row: RestCatalogRow, locale: "fr" | "en"): CatalogItem | null {
             caption: entry.caption?.[locale] ?? null,
           },
         ];
-      })
-      .sort((a, b) =>
-        a.role === "cover"
-          ? -1
-          : b.role === "cover"
-            ? 1
-            : a.role.localeCompare(b.role),
-      ),
+      }),
     product,
   };
 }
@@ -200,7 +192,11 @@ export async function listCatalog(
   };
 }
 
-export async function getCatalogItem(slug: string, locale: "fr" | "en") {
+export async function getCatalogItem(
+  slug: string,
+  locale: "fr" | "en",
+  projectOnly = false,
+) {
   const params = new URLSearchParams({
     select: itemSelect,
     status: "eq.published",
@@ -210,6 +206,7 @@ export async function getCatalogItem(slug: string, locale: "fr" | "en") {
     or: `(published_at.is.null,published_at.lte.${new Date().toISOString()})`,
     limit: "1",
   });
+  if (projectOnly) params.set("item_type", "in.(project,experiment)");
   const result = await queryPublicRest<RestCatalogRow[]>(
     "catalog_items",
     params,

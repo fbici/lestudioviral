@@ -765,6 +765,134 @@ await db.exec("reset role");
 checks.push(
   "Published Academi ebook without featured flag readable with shop/price/URL; unique product relation enforced; draft/future/archived product details private; immediate republication visible",
 );
+// Full project communication: actual transactional CMS RPC + public RLS.
+const projectMedia = [];
+for (let i = 0; i < 2; i++)
+  projectMedia.push(
+    (
+      await db.query(
+        "insert into media_assets(storage_key,file_name,mime_type,file_size) values($1,$2,'image/jpeg',128) returning id",
+        [`projects/regression-${i}.jpg`, `project-${i}.jpg`],
+      )
+    ).rows[0].id,
+  );
+const projectData = {
+  ...data,
+  type: "project",
+  progressStatus: "in_progress",
+  status: "published",
+  visibility: "public",
+  translations: [
+    {
+      ...translation,
+      title: "Project communication fixture",
+      slug: "project-communication-fixture",
+      description: "A complete presentation",
+    },
+  ],
+  media: projectMedia.map((id, i) => ({
+    media_id: id,
+    media_role: i ? "gallery" : "cover",
+    sort_order: i,
+  })),
+  links: [{ label: "Visit project", url: "https://project.example.test" }],
+};
+const projectId = (
+  await db.query("select cms_save_catalog($1,$2) as id", [projectData, admin])
+).rows[0].id;
+await db.exec("set role anon");
+assert.equal(
+  (
+    await db.query("select progress_status from catalog_items where id=$1", [
+      projectId,
+    ])
+  ).rows[0].progress_status,
+  "in_progress",
+);
+assert.equal(
+  (
+    await db.query("select * from catalog_item_media where item_id=$1", [
+      projectId,
+    ])
+  ).rows.length,
+  2,
+);
+assert.equal(
+  (
+    await db.query("select * from media_assets where id=any($1::uuid[])", [
+      projectMedia,
+    ])
+  ).rows.length,
+  2,
+);
+assert.equal(
+  (
+    await db.query("select url from catalog_item_links where item_id=$1", [
+      projectId,
+    ])
+  ).rows[0].url,
+  "https://project.example.test",
+);
+await db.exec("reset role");
+for (const [status, extras] of [
+  ["draft", {}],
+  ["scheduled", { publishedAt: "2099-01-01T00:00:00Z" }],
+  ["archived", {}],
+]) {
+  await db.query("select cms_save_catalog($1,$2)", [
+    { ...projectData, id: projectId, status, ...extras },
+    admin,
+  ]);
+  await db.exec("set role anon");
+  for (const table of [
+    "catalog_items",
+    "catalog_item_media",
+    "catalog_item_links",
+  ])
+    assert.equal(
+      (
+        await db.query(
+          `select * from ${table} where ${table === "catalog_items" ? "id" : "item_id"}=$1`,
+          [projectId],
+        )
+      ).rows.length,
+      0,
+    );
+  assert.equal(
+    (
+      await db.query("select * from media_assets where id=any($1::uuid[])", [
+        projectMedia,
+      ])
+    ).rows.length,
+    0,
+  );
+  await db.exec("reset role");
+}
+await db.query("select cms_save_catalog($1,$2)", [
+  { ...projectData, id: projectId, progressStatus: "completed" },
+  admin,
+]);
+await db.exec("set role anon");
+assert.equal(
+  (
+    await db.query("select progress_status from catalog_items where id=$1", [
+      projectId,
+    ])
+  ).rows[0].progress_status,
+  "completed",
+);
+assert.equal(
+  (
+    await db.query("select * from catalog_item_media where item_id=$1", [
+      projectId,
+    ])
+  ).rows.length,
+  2,
+);
+await db.exec("reset role");
+checks.push(
+  "Project CMS RPC saves title/description/progress/link/cover/gallery; anonymous published media and links readable; draft/future/archived project, links and images invisible; completed republication preserves all relations",
+);
 fs.mkdirSync("../docs/validation-cms", { recursive: true });
 fs.writeFileSync(
   "../docs/validation-cms/database-check.json",

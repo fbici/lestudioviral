@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Actual FR/EN project detail/access async pages: pending projects show waiting, completed access links redirect to their canonical full project page, no-link completed stays explicit; translated access alternate retained; unknown/product/creative slugs use genuine notFound"
+  ],
+  "scope": "Actual pages/repositories with simulated REST; no production data"
+}

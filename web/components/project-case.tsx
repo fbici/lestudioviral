@@ -1,20 +1,24 @@
 import { ContentLanguageNote } from "./content-language-note";
 import Link from "next/link";
 import type { CatalogItem } from "../features/catalog/types";
-import { MarkdownContent } from "./markdown-content";
+import { EditorialContent } from "./editorial-content";
+import {
+  isProjectDevelopment,
+  projectAccessPath,
+} from "../features/catalog/project-publication";
 import { Icon } from "./ui/icon";
 const progress = {
   fr: {
     unspecified: "Non précisé",
     planned: "Prévu",
-    in_progress: "En cours",
+    in_progress: "En développement",
     paused: "En pause",
     completed: "Terminé",
   },
   en: {
     unspecified: "Not specified",
     planned: "Planned",
-    in_progress: "In progress",
+    in_progress: "In development",
     paused: "Paused",
     completed: "Completed",
   },
@@ -31,6 +35,7 @@ export function ProjectCase({
   const en = locale === "en",
     index = en ? "/en/projects" : "/projets",
     t = item.translation;
+  const development = isProjectDevelopment(item);
   const cover = item.media.find(
     (media) =>
       media.mime_type.startsWith("image/") &&
@@ -82,16 +87,40 @@ export function ProjectCase({
       </section>
       <div className="public-case-grid">
         <article className="public-case-body">
-          {blocks.map((block, i) => (
-            <section key={block.title}>
-              <span className="public-section-number">
-                {String(i + 1).padStart(2, "0")}
+          {development && (
+            <section className="project-development-notice">
+              <span className="project-phase">
+                {en ? "In development" : "En développement"}
               </span>
-              <h2>{block.title}</h2>
-              <MarkdownContent text={block.text!} />
+              <h2>
+                {en
+                  ? "An idea taking shape. More to come."
+                  : "Une idée prend forme. La suite se prépare."}
+              </h2>
+              <p>
+                {en
+                  ? "This project is currently under development. We are preparing its launch: you will discover its full presentation and features once it goes live."
+                  : "Ce projet est actuellement en cours de développement. Nous préparons sa mise en production : vous découvrirez sa présentation complète et ses fonctionnalités lors de son lancement."}
+              </p>
+              <Link
+                className="lux-button lux-button--outline"
+                href={projectAccessPath(t.slug, locale)}
+              >
+                {en ? "Project access" : "Accéder au projet"} ↗
+              </Link>
             </section>
-          ))}
-          {t.features.length > 0 && (
+          )}
+          {!development &&
+            blocks.map((block, i) => (
+              <section key={block.title}>
+                <span className="public-section-number">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h2>{block.title}</h2>
+                <EditorialContent text={block.text!} lang={t.locale} />
+              </section>
+            ))}
+          {!development && t.features.length > 0 && (
             <section>
               <h2>{en ? "Key features" : "Ce qui fait la différence"}</h2>
               <ul className="case-feature-list">
@@ -185,13 +214,21 @@ export function ProjectCase({
               </div>
             </>
           )}
-          {item.links.length > 0 && (
-            <nav
-              className="case-external-links"
-              aria-label={en ? "Project links" : "Liens du projet"}
-            >
-              {item.links.map((link) => (
+          <nav
+            className="case-external-links"
+            aria-label={en ? "Project access" : "Accès au projet"}
+          >
+            {development || !item.links.length ? (
+              <Link
+                className="lux-button lux-button--outline"
+                href={projectAccessPath(t.slug, locale)}
+              >
+                {en ? "Project access" : "Accéder au projet"} ↗
+              </Link>
+            ) : (
+              item.links.map((link) => (
                 <a
+                  className="lux-button lux-button--outline"
                   href={link.url}
                   key={link.id}
                   target="_blank"
@@ -199,9 +236,9 @@ export function ProjectCase({
                 >
                   {link.label} ↗
                 </a>
-              ))}
-            </nav>
-          )}
+              ))
+            )}
+          </nav>
           <Link className="lux-button" href={en ? "/en/contact" : "/contact"}>
             {en ? "Start a conversation" : "Parlons de votre projet"} ↗
           </Link>

@@ -1,3 +1,4 @@
+import { isProjectDevelopment } from "../../features/catalog/project-publication";
 import { ContentLanguageNote } from "../../components/content-language-note";
 import { type Locale } from "../../lib/i18n";
 import { translator, localizedPath } from "../../lib/i18n";
@@ -255,20 +256,24 @@ export default async function ProjectsPage({
               key={item.id}
             >
               {item.media.find(
-                (media) => media.role === "cover" || media.role === "gallery",
+                (media) =>
+                  media.mime_type.startsWith("image/") &&
+                  (media.role === "cover" || media.role === "gallery"),
               ) && (
                 <div className={styles.cardVisual}>
                   <img
                     src={
                       item.media.find(
                         (media) =>
-                          media.role === "cover" || media.role === "gallery",
+                          media.mime_type.startsWith("image/") &&
+                          (media.role === "cover" || media.role === "gallery"),
                       )?.url
                     }
                     alt={
                       item.media.find(
                         (media) =>
-                          media.role === "cover" || media.role === "gallery",
+                          media.mime_type.startsWith("image/") &&
+                          (media.role === "cover" || media.role === "gallery"),
                       )?.alt ?? ""
                     }
                     loading="lazy"
@@ -293,6 +298,11 @@ export default async function ProjectsPage({
               />
               <h2 lang={item.translation.locale}>{item.translation.title}</h2>
               <p>{item.translation.excerpt}</p>
+              {isProjectDevelopment(item) && (
+                <span className="project-phase">
+                  {locale === "en" ? "In development" : "En développement"}
+                </span>
+              )}
               <div className={styles.tags}>
                 {item.categories.slice(0, 2).map((category) => (
                   <span className={styles.tag} key={category.id}>

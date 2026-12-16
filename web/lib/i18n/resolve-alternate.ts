@@ -30,6 +30,7 @@ export async function resolveLocaleAlternate(
   kind: keyof typeof sources,
   id: string,
   locale: Locale,
+  suffix = "",
 ) {
   const source = sources[kind],
     target = locale === "fr" ? "en" : "fr";
@@ -56,6 +57,7 @@ export async function resolveLocaleAlternate(
     );
     slug = original.data?.[0]?.slug;
   }
-  const href = source[target] + (slug ? `/${encodeURIComponent(slug)}` : "");
+  const href =
+    source[target] + (slug ? `/${encodeURIComponent(slug)}${suffix}` : "");
   return { href, available: translated };
 }

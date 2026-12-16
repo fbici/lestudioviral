@@ -4,12 +4,14 @@ export async function LocaleAlternate({
   kind,
   id,
   locale,
+  suffix = "",
 }: {
   kind: "project" | "product" | "expertise" | "blog";
   id: string;
   locale: Locale;
+  suffix?: "/access" | "";
 }) {
-  const result = await resolveLocaleAlternate(kind, id, locale);
+  const result = await resolveLocaleAlternate(kind, id, locale, suffix);
   return (
     <span
       hidden

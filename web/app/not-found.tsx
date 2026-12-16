@@ -4,7 +4,10 @@ export default function NotFound() {
     <main className="lux-not-found" id="contenu">
       <div className="lux-not-found__frame">
         <b className="lux-not-found__code">404</b>
-        <div className="lux-not-found__art" aria-hidden="true" />
+        <div
+          className="lux-not-found__art lux-not-found__art--repair"
+          aria-hidden="true"
+        />
         <h1>Cette page s’est perdue dans le vide.</h1>
         <p>Le lien a peut-être changé. Retrouvons le bon chemin.</p>
         <Link className="lux-button" href="/">

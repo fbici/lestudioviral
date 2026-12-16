@@ -12,8 +12,8 @@ type Props = {
 };
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const item = await getCatalogItem(slug, "en");
-  return item
+  const item = await getCatalogItem(slug, "en", true);
+  return item && ["project", "experiment"].includes(item.item_type)
     ? {
         title:
           item.translation.seo_title ||
@@ -29,8 +29,8 @@ export async function generateMetadata({ params }: Props) {
 }
 export default async function ProjectDetail({ params }: Props) {
   const { slug } = await params;
-  const item = await getCatalogItem(slug, "en");
-  if (!item) notFound();
+  const item = await getCatalogItem(slug, "en", true);
+  if (!item || !["project", "experiment"].includes(item.item_type)) notFound();
   const related = await listCatalog({
     locale: "en",
     type: item.item_type,

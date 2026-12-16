@@ -1,0 +1,107 @@
+{
+  "status": "PASS",
+  "views": [
+    {
+      "route": "/",
+      "width": 1376,
+      "status": 200
+    },
+    {
+      "route": "/en",
+      "width": 1376,
+      "status": 200
+    },
+    {
+      "route": "/projets",
+      "width": 1376,
+      "status": 200
+    },
+    {
+      "route": "/en/projects",
+      "width": 1376,
+      "status": 200
+    },
+    {
+      "route": "/projets/introuvable-recette",
+      "width": 1376,
+      "status": 404
+    },
+    {
+      "route": "/en/projects/missing-regression",
+      "width": 1376,
+      "status": 404
+    },
+    {
+      "route": "/projets/introuvable-recette/access",
+      "width": 1376,
+      "status": 404
+    },
+    {
+      "route": "/en/projects/missing-regression/access",
+      "width": 1376,
+      "status": 404
+    },
+    {
+      "route": "/page-absente-recette",
+      "width": 1376,
+      "status": 404
+    },
+    {
+      "route": "/en/missing-regression",
+      "width": 1376,
+      "status": 404
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "status": 200
+    },
+    {
+      "route": "/en",
+      "width": 390,
+      "status": 200
+    },
+    {
+      "route": "/projets",
+      "width": 390,
+      "status": 200
+    },
+    {
+      "route": "/en/projects",
+      "width": 390,
+      "status": 200
+    },
+    {
+      "route": "/projets/introuvable-recette",
+      "width": 390,
+      "status": 404
+    },
+    {
+      "route": "/en/projects/missing-regression",
+      "width": 390,
+      "status": 404
+    },
+    {
+      "route": "/projets/introuvable-recette/access",
+      "width": 390,
+      "status": 404
+    },
+    {
+      "route": "/en/projects/missing-regression/access",
+      "width": 390,
+      "status": 404
+    },
+    {
+      "route": "/page-absente-recette",
+      "width": 390,
+      "status": 404
+    },
+    {
+      "route": "/en/missing-regression",
+      "width": 390,
+      "status": 404
+    }
+  ],
+  "errors": [],
+  "scope": "Actual built site; empty local CMS configuration, no production publication data; populated project states covered separately by UI/page/SQL tests"
+}
