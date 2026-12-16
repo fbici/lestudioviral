@@ -14,7 +14,7 @@ export function ProjectUnavailable({
   const en = locale === "en",
     index = en ? "/en/projects" : "/projets";
   return (
-    <main className="project-unavailable">
+    <main className="project-unavailable project-unavailable--fullscreen">
       <section className="project-unavailable__frame">
         <div className="project-unavailable__image">
           <img

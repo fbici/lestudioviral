@@ -70,11 +70,15 @@ export const communicationFixtures = Object.fromEntries(
     ],
     [
       `detail-communication-wait-${locale}`,
-      <ProjectUnavailable
-        title={communicationProject.translation.title}
-        slug={communicationProject.translation.slug}
-        locale={locale}
-      />,
+      <>
+        <header className="site-header--global">Header test</header>
+        <footer className="global-footer">Footer test</footer>
+        <ProjectUnavailable
+          title={communicationProject.translation.title}
+          slug={communicationProject.translation.slug}
+          locale={locale}
+        />
+      </>,
     ],
     [
       `detail-communication-about-${locale}`,

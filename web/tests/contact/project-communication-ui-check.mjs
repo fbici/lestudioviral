@@ -108,6 +108,15 @@ try {
             width === 1376 ? 2 : 1,
           );
         } else if (kind === "wait") {
+          assert.equal(
+            await p.locator(".site-header--global").isVisible(),
+            false,
+          );
+          assert.equal(await p.locator(".global-footer").isVisible(), false);
+          const box = await p.locator(".project-unavailable").boundingBox();
+          assert.equal(Math.round(box.width), width);
+          assert.ok(box.height >= 950);
+
           assert.ok(
             await p.locator(".project-unavailable img").evaluate(async (n) => {
               await n.decode();
@@ -146,6 +155,47 @@ try {
       }
   checks.push(
     "30 FR/EN/mobile/desktop views: formatted plain ebook text with 8 semantic domain cards; developing/live project states; real cover/gallery image bytes; no unfinished external link; waiting art and genuine 404 remain distinct",
+  );
+  // Persistent shell nodes demonstrate CSS restoration during client navigation.
+  await p.goto(base + "detail-communication-wait-fr", {
+    waitUntil: "networkidle",
+  });
+  await p.evaluate(() => {
+    for (const [tag, cls] of [
+      ["header", "site-header--global"],
+      ["footer", "global-footer"],
+    ]) {
+      const node = document.createElement(tag);
+      node.className = cls;
+      node.dataset.persistentShell = "true";
+      node.textContent = "Shell restoration test";
+      document.body.appendChild(node);
+    }
+  });
+  assert.equal(
+    await p.locator("[data-persistent-shell]").first().isVisible(),
+    false,
+  );
+  await p.evaluate(() => {
+    history.pushState({}, "", "?view=detail-communication-dev-fr");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await p.locator(".project-development-notice").waitFor();
+  assert.equal(
+    await p.locator("[data-persistent-shell]").first().isVisible(),
+    true,
+  );
+  assert.equal(
+    await p.locator("[data-persistent-shell]").last().isVisible(),
+    true,
+  );
+  await p.evaluate(() =>
+    document
+      .querySelectorAll("[data-persistent-shell]")
+      .forEach((n) => n.remove()),
+  );
+  checks.push(
+    "Standalone access: full viewport background and readable overlay, header/footer hidden in FR/EN at all widths; shell restored immediately after client navigation to project detail",
   );
   const id = "10000000-0000-4000-8000-000000000002",
     coverId = "10000000-0000-4000-8000-000000000003";

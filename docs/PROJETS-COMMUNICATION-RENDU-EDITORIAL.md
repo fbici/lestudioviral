@@ -29,7 +29,8 @@ Les anciennes fiches « Non précisé » conservent leur présentation complète
 
 ## Images, lien indisponible et vraie 404
 - Couverture et galerie : rendu public vérifié, avec images uniquement comme couverture, priorité à la vraie couverture, puis ordre enregistré des images.
-- Page d’attente : `/projets/{slug}/access` ou `/en/projects/{slug}/access`, limitée aux projets/expérimentations publiés ; exclue de l’indexation.
+- Page d’attente plein écran : image en fond sur toute la fenêtre, sans header, footer, filigrane ni commandes de défilement du site ; texte sur un panneau sombre contrasté et boutons de retour accessibles. La fiche projet normale conserve son en-tête et son pied de page, rétablis immédiatement au retour.
+- Adresse de la page d’attente : `/projets/{slug}/access` ou `/en/projects/{slug}/access`, limitée aux projets/expérimentations publiés ; exclue de l’indexation.
 - Le même univers de mécanisme brisé est repris pour la vraie 404, avec **404**, le message de page introuvable et le retour à l’accueil. Les textes et boutons sont du HTML, pas du texte incrusté dans l’image : ils restent adaptatifs et traduits.
 - Une adresse inconnue, un produit ou une création du Studio ne se fait pas passer pour un projet. Les accès introuvables restent de vraies réponses HTTP 404.
 
