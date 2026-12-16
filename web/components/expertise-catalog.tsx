@@ -7,15 +7,19 @@ import { translator, localizedPath } from "../lib/i18n";
 import { useState } from "react";
 import Link from "next/link";
 import type { Expertise } from "../features/offers/repository";
+import { expertiseIcon } from "../features/offers/icons";
+import { shortDescription } from "../features/offers/presentation";
 import { Icon } from "./ui/icon";
 export function ExpertiseCatalog({
   items,
   configured,
   locale = "fr",
+  initialCategory = "all",
 }: {
   items: Expertise[];
   configured: boolean;
   locale?: Locale;
+  initialCategory?: string;
 }) {
   const t = translator(locale);
   const categories = Array.from(
@@ -25,7 +29,12 @@ export function ExpertiseCatalog({
         .map((category) => [category.id, category]),
     ).values(),
   );
-  const [active, setActive] = useState("all");
+  const validInitial =
+    initialCategory === "unclassified" ||
+    categories.some((c) => c.id === initialCategory)
+      ? initialCategory
+      : "all";
+  const [active, setActive] = useState(validInitial);
   const unclassified = items.some((item) => !item.categories?.length);
   const filters = [
     { id: "all", name: t("Tout") },
@@ -82,7 +91,11 @@ export function ExpertiseCatalog({
                   loading="lazy"
                 />
               )}
-              <Icon name="layers" width="54" height="54" />
+              <Icon
+                name={expertiseIcon(item.iconName)}
+                width="54"
+                height="54"
+              />
               <ContentLanguageNote
                 locale={locale}
                 contentLocale={item.contentLocale}
@@ -99,7 +112,9 @@ export function ExpertiseCatalog({
                   </small>
                 )}
               </div>
-              <p>{item.description}</p>
+              <p className="expertise-card-summary">
+                {shortDescription(item.description, 180)}
+              </p>
               <span>{t("Découvrir →")}</span>
             </Link>
           ))}

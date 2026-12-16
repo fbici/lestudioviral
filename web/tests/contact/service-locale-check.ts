@@ -108,7 +108,7 @@ try {
   const fallback = await listExpertises("en");
   assert.equal(fallback.items[0].title, "Published English service");
   assert.equal(fallback.items[0].illustrationUrl, null);
-  assert.equal(calls, 3);
+  assert.equal(calls, 4);
   checks.push(
     "Services expose chosen localized illustrations in list/detail; pre-migration schema keeps catalogue visible without inventing an image",
   );

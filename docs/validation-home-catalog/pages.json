@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Actual ProductsPage FR/EN trees show both shops by default, exact selected shop when filtered; real repository receives to-one product objects",
+    "Actual boutique page includes published previews from both shops; actual home discovery section receives both published ebooks without requiring featured status"
+  ],
+  "scope": "Actual async page/component trees and repositories; simulated REST responses, no production data"
+}

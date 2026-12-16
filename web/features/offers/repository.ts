@@ -1,3 +1,5 @@
+import { oneRelation } from "../../lib/supabase/relation";
+import { expertiseIcon, type ExpertiseIcon } from "./icons";
 import {
   publicationLocaleFilter,
   pickPublicationTranslation,
@@ -5,12 +7,14 @@ import {
 import { contentUrl } from "../site-content/schema";
 import { queryPublicRest } from "../../lib/supabase/public";
 export type ExpertiseCategory = {
+  sortOrder?: number;
   id: string;
   name: string;
   slug: string;
   contentLocale?: string;
 };
 export type Expertise = {
+  iconName?: ExpertiseIcon;
   categories?: ExpertiseCategory[];
   contentLocale?: string;
   illustrationUrl?: string | null;
@@ -46,10 +50,12 @@ export type Product = {
   }[];
 };
 type ExpertiseRow = {
+  icon_name?: string;
   categoryLinks?: {
     category: {
       id: string;
       is_active: boolean;
+      sort_order?: number;
       translations: { locale: string; name: string; slug: string }[];
     } | null;
   }[];
@@ -78,16 +84,17 @@ type ProductRow = {
     features: string[];
     target_audience?: string | null;
   }[];
-  product: {
-    product_type: string;
-    availability: Product["availability"];
-    price_amount: number | null;
-    currency: string | null;
-    external_purchase_url: string | null;
-    faq: Product["faq"];
-    store_key?: Product["storeKey"];
-    cover_image_url?: string | null;
-  }[];
+  product: ProductDetails | ProductDetails[] | null;
+};
+type ProductDetails = {
+  product_type: string;
+  availability: Product["availability"];
+  price_amount: number | null;
+  currency: string | null;
+  external_purchase_url: string | null;
+  faq: Product["faq"];
+  store_key?: Product["storeKey"];
+  cover_image_url?: string | null;
 };
 const safePurchaseUrl = (value: string | null) => {
   if (!value) return null;
@@ -103,10 +110,16 @@ async function queryExpertises(params: URLSearchParams) {
   if (!result.error) return result;
   // Optional additive migrations: degrade to unclassified, never keyword guesses.
   const legacy = new URLSearchParams(params);
+  // The optional icon column must not hide existing offers before migration.
+  legacy.set("select", (legacy.get("select") || "").replace("icon_name,", ""));
+  if (legacy.get("select") !== params.get("select")) {
+    result = await queryPublicRest<ExpertiseRow[]>("service_offers", legacy);
+    if (!result.error) return result;
+  }
   legacy.set(
     "select",
     (legacy.get("select") || "").replace(
-      /,categoryLinks:service_offer_categories\(category:categories\(id,is_active,translations:category_translations\(locale,name,slug\)\)\)/,
+      /,categoryLinks:service_offer_categories\(category:categories\(id,is_active,sort_order,translations:category_translations\(locale,name,slug\)\)\)/,
       "",
     ),
   );
@@ -134,6 +147,7 @@ function expertiseCategories(
       ? [
           {
             id: category.id,
+            sortOrder: category.sort_order,
             name: tr.name,
             slug: tr.slug,
             contentLocale: tr.locale,
@@ -146,7 +160,7 @@ function expertiseCategories(
 export async function listExpertises(locale: "fr" | "en") {
   const params = new URLSearchParams({
     select:
-      "id,featured,illustration:media_assets!service_offers_illustration_media_id_fkey(storage_key,alt_text),translation:service_offer_translations!inner(locale,title,slug,description,benefits),categoryLinks:service_offer_categories(category:categories(id,is_active,translations:category_translations(locale,name,slug)))",
+      "id,featured,icon_name,illustration:media_assets!service_offers_illustration_media_id_fkey(storage_key,alt_text),translation:service_offer_translations!inner(locale,title,slug,description,benefits),categoryLinks:service_offer_categories(category:categories(id,is_active,sort_order,translations:category_translations(locale,name,slug)))",
     status: "eq.published",
     "translation.locale": publicationLocaleFilter(locale),
     order: "featured.desc,sort_order.asc",
@@ -158,6 +172,7 @@ export async function listExpertises(locale: "fr" | "en") {
       ? [
           {
             id: row.id,
+            iconName: expertiseIcon(row.icon_name),
             contentLocale: translation.locale,
             categories: expertiseCategories(row, locale),
             illustrationUrl: row.illustration
@@ -181,7 +196,7 @@ export async function listExpertises(locale: "fr" | "en") {
 export async function getExpertise(slug: string, locale: "fr" | "en") {
   const params = new URLSearchParams({
     select:
-      "id,featured,illustration:media_assets!service_offers_illustration_media_id_fkey(storage_key,alt_text),translation:service_offer_translations!inner(locale,title,slug,description,benefits,seo_title,seo_description),categoryLinks:service_offer_categories(category:categories(id,is_active,translations:category_translations(locale,name,slug)))",
+      "id,featured,icon_name,illustration:media_assets!service_offers_illustration_media_id_fkey(storage_key,alt_text),translation:service_offer_translations!inner(locale,title,slug,description,benefits,seo_title,seo_description),categoryLinks:service_offer_categories(category:categories(id,is_active,sort_order,translations:category_translations(locale,name,slug)))",
     status: "eq.published",
     "translation.locale": publicationLocaleFilter(locale),
     "translation.slug": `eq.${slug}`,
@@ -195,6 +210,7 @@ export async function getExpertise(slug: string, locale: "fr" | "en") {
   return row && translation
     ? {
         id: row.id,
+        iconName: expertiseIcon(row.icon_name),
         contentLocale: translation.locale,
         categories: expertiseCategories(row, locale),
         illustrationUrl: row.illustration
@@ -253,7 +269,7 @@ export async function getProduct(slug: string, locale: "fr" | "en") {
 }
 function mapProduct(row: ProductRow, locale: "fr" | "en"): Product | null {
   const t = pickPublicationTranslation(row.translation, locale);
-  const details = row.product[0];
+  const details = oneRelation(row.product);
   if (!t || !details) return null;
   const faq = Array.isArray(details.faq)
     ? details.faq.filter(

@@ -87,6 +87,8 @@ Le [guide contact et couvertures](docs/CONTACT-COUVERTURES.md) précise l’acti
 
 Le [guide des pages publiques, publications EN et catégories](docs/PAGES-PUBLICATIONS-CATEGORIES.md) décrit les améliorations, les limites Gmail et juridiques, les tests et la migration **202612130003_service_categories.sql** à appliquer avant de classer les expertises existantes.
 
+Le [correctif accueil, icônes et ebooks](docs/ACCUEIL-ICONES-EBOOKS.md) détaille la sélection par catégories sur l’accueil, la migration **202612130004_service_icons.sql**, le correctif de lecture des produits et les tests de publication.
+
 ## Documentation technique
 
 - [Architecture](docs/architecture.md)

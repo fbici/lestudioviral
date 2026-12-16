@@ -1,0 +1,157 @@
+{
+  "status": "PASS",
+  "views": [
+    {
+      "route": "/",
+      "width": 1376,
+      "status": 200
+    },
+    {
+      "route": "/en",
+      "width": 1376,
+      "status": 200
+    },
+    {
+      "route": "/expertises?categorie=unclassified",
+      "width": 1376,
+      "status": 200
+    },
+    {
+      "route": "/en/expertise?categorie=unclassified",
+      "width": 1376,
+      "status": 200
+    },
+    {
+      "route": "/boutique",
+      "width": 1376,
+      "status": 200
+    },
+    {
+      "route": "/en/shop",
+      "width": 1376,
+      "status": 200
+    },
+    {
+      "route": "/produits",
+      "width": 1376,
+      "status": 200
+    },
+    {
+      "route": "/en/products",
+      "width": 1376,
+      "status": 200
+    },
+    {
+      "route": "/produits?boutique=lsv",
+      "width": 1376,
+      "status": 200
+    },
+    {
+      "route": "/en/products?boutique=academi-digital",
+      "width": 1376,
+      "status": 200
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "status": 200
+    },
+    {
+      "route": "/en",
+      "width": 390,
+      "status": 200
+    },
+    {
+      "route": "/expertises?categorie=unclassified",
+      "width": 390,
+      "status": 200
+    },
+    {
+      "route": "/en/expertise?categorie=unclassified",
+      "width": 390,
+      "status": 200
+    },
+    {
+      "route": "/boutique",
+      "width": 390,
+      "status": 200
+    },
+    {
+      "route": "/en/shop",
+      "width": 390,
+      "status": 200
+    },
+    {
+      "route": "/produits",
+      "width": 390,
+      "status": 200
+    },
+    {
+      "route": "/en/products",
+      "width": 390,
+      "status": 200
+    },
+    {
+      "route": "/produits?boutique=lsv",
+      "width": 390,
+      "status": 200
+    },
+    {
+      "route": "/en/products?boutique=academi-digital",
+      "width": 390,
+      "status": 200
+    },
+    {
+      "route": "/",
+      "width": 320,
+      "status": 200
+    },
+    {
+      "route": "/en",
+      "width": 320,
+      "status": 200
+    },
+    {
+      "route": "/expertises?categorie=unclassified",
+      "width": 320,
+      "status": 200
+    },
+    {
+      "route": "/en/expertise?categorie=unclassified",
+      "width": 320,
+      "status": 200
+    },
+    {
+      "route": "/boutique",
+      "width": 320,
+      "status": 200
+    },
+    {
+      "route": "/en/shop",
+      "width": 320,
+      "status": 200
+    },
+    {
+      "route": "/produits",
+      "width": 320,
+      "status": 200
+    },
+    {
+      "route": "/en/products",
+      "width": 320,
+      "status": 200
+    },
+    {
+      "route": "/produits?boutique=lsv",
+      "width": 320,
+      "status": 200
+    },
+    {
+      "route": "/en/products?boutique=academi-digital",
+      "width": 320,
+      "status": 200
+    }
+  ],
+  "errors": [],
+  "scope": "Production build without production data/secrets; routes, parameter forwarding, store navigation, preserved mechanism and responsive layout"
+}

@@ -1,3 +1,4 @@
+import { oneRelation } from "../../lib/supabase/relation";
 import {
   publicationLocaleFilter,
   pickPublicationTranslation,
@@ -72,8 +73,9 @@ function mapItem(row: RestCatalogRow, locale: "fr" | "en"): CatalogItem | null {
     (row.technologyLinks as RestTechnologyLink[] | null) ?? [];
   const links = (row.links as RestLink[] | null) ?? [];
   const media = (row.media as RestMedia[] | null) ?? [];
-  const product =
-    ((row.product as CatalogItem["product"][] | null) ?? [])[0] ?? null;
+  const product = oneRelation(
+    row.product as CatalogItem["product"] | CatalogItem["product"][],
+  );
 
   return {
     id: String(row.id),

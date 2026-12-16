@@ -1,3 +1,4 @@
+import { expertiseIcon } from "../features/offers/icons";
 import { ContentLanguageNote } from "./content-language-note";
 import { type Locale } from "../lib/i18n";
 import { translator, localizedPath } from "../lib/i18n";
@@ -26,6 +27,12 @@ export function ExpertiseDetail({
               contentLocale={item.contentLocale}
               detail
             />
+            <Icon
+              name={expertiseIcon(item.iconName)}
+              width="32"
+              height="32"
+              className="expertise-detail-icon"
+            />
             <h1 lang={item.contentLocale}>{item.title}</h1>
             {item.description && <MarkdownContent text={item.description} />}
             <Link
@@ -42,7 +49,11 @@ export function ExpertiseDetail({
               alt={item.illustrationAlt || ""}
             />
           ) : (
-            <Icon name="layers" width="130" height="130" />
+            <Icon
+              name={expertiseIcon(item.iconName)}
+              width="130"
+              height="130"
+            />
           )}
         </div>
       </section>

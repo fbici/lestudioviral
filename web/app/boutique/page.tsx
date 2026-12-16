@@ -1,3 +1,5 @@
+import { listProducts } from "../../features/offers/repository";
+import { ProductPreviewGrid } from "../../components/product-preview-grid";
 import { type Locale } from "../../lib/i18n";
 import { translator, localizedPath } from "../../lib/i18n";
 import { getSitePage } from "../../features/site-content/repository";
@@ -49,7 +51,10 @@ export default async function ShopPage({
       number: "02",
     },
   ];
-  const settings = await getSitePage("shop", locale);
+  const [settings, products] = await Promise.all([
+    getSitePage("shop", locale),
+    listProducts(locale),
+  ]);
   const managedShops = shops.map((shop, index) => ({
     ...shop,
     ...Object.fromEntries(
@@ -160,6 +165,27 @@ export default async function ShopPage({
           </article>
         ))}
       </section>
+      {products.items.length > 0 && (
+        <section
+          className="shop-publications"
+          aria-labelledby="shop-publications-title"
+        >
+          <header>
+            <h2 id="shop-publications-title">
+              {locale === "en"
+                ? "Resources from our shops"
+                : "Les ressources de nos boutiques"}
+            </h2>
+            <Link href={localizedPath("/produits", locale)}>
+              {locale === "en" ? "All products" : "Tous les produits"} ↗
+            </Link>
+          </header>
+          <ProductPreviewGrid
+            items={products.items.slice(0, 6)}
+            locale={locale}
+          />
+        </section>
+      )}
       <aside className={`${styles.shopCommunity} shop-community`}>
         <h2>
           <ManagedText pageKey="shop" locale={locale} field="text-4">

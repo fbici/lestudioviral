@@ -2,7 +2,8 @@
   "status": "PASS",
   "checks": [
     "Real services handler in workerd: auth and same-origin gates preserved, UUID/array/count validation rejects bad categories, old RPC capability guarded before saving",
-    "Real GET handler detects current, image-only and legacy schemas independently; existing management/images survive missing category migration"
+    "Real GET handler detects current, image-only and legacy schemas independently; existing management/images survive missing category migration",
+    "Icon allowlist validated by actual handler; schema probe blocks silent legacy writes and reports missing icon migration"
   ],
   "scope": "Real route and validation code in workerd; auth/data adapters mocked, no real credentials or database"
 }

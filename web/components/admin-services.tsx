@@ -1,4 +1,10 @@
 "use client";
+import {
+  expertiseIcons,
+  expertiseIcon,
+  type ExpertiseIcon,
+} from "../features/offers/icons";
+import { Icon } from "./ui/icon";
 
 import { useEffect, useState, type FormEvent } from "react";
 import { MediaImageField } from "./media-image-field";
@@ -18,6 +24,7 @@ type Category = {
   translations: { locale: string; name: string; slug: string }[];
 };
 type Offer = {
+  icon_name?: string;
   categoryLinks?: { category_id: string }[];
   illustration_media_id?: string | null;
   illustration?: {
@@ -40,6 +47,8 @@ const blank = (locale: string): T => ({
   seo_description: "",
 });
 export function AdminServices() {
+  const [iconName, setIconName] = useState<ExpertiseIcon>("layers");
+  const [iconsEnabled, setIconsEnabled] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryIds, setCategoryIds] = useState<string[]>([]);
   const [categoriesEnabled, setCategoriesEnabled] = useState(false);
@@ -66,12 +75,14 @@ export function AdminServices() {
         items: Offer[];
         illustrationsEnabled?: boolean;
         categoriesEnabled?: boolean;
+        iconsEnabled?: boolean;
         categories?: Category[];
         id: string;
         error?: string;
       };
       if (!r.ok) throw new Error(d.error);
       setItems(d.items);
+      setIconsEnabled(d.iconsEnabled === true);
       setCategories(d.categories || []);
       setCategoriesEnabled(d.categoriesEnabled === true);
       setIllustrationsEnabled(d.illustrationsEnabled !== false);
@@ -107,6 +118,7 @@ export function AdminServices() {
         },
         body: JSON.stringify({
           ...v,
+          ...(iconsEnabled ? { iconName } : {}),
           ...(categoriesEnabled ? { categoryIds } : {}),
           ...(illustrationsEnabled
             ? { illustrationMediaId: illustrationId }
@@ -136,6 +148,7 @@ export function AdminServices() {
       if (!record) {
         setRecord({
           ...v,
+          ...(iconsEnabled ? { iconName } : {}),
           id: d.id,
           featured: v.featured === "on",
           sort_order: Number(v.sortOrder),
@@ -178,6 +191,7 @@ export function AdminServices() {
             type="button"
             onClick={() => {
               setRecord(null);
+              setIconName("layers");
               setCategoryIds([]);
               setIllustration("");
               setIllustrationId("");
@@ -196,6 +210,7 @@ export function AdminServices() {
               aria-pressed={record?.id === item.id}
               onClick={() => {
                 setRecord(item);
+                setIconName(expertiseIcon(item.icon_name));
                 setCategoryIds(
                   (item.categoryLinks || []).map((link) => link.category_id),
                 );
@@ -220,6 +235,39 @@ export function AdminServices() {
             disabled={!ready || busy || mediaBusy}
             className="cms-form-body"
           >
+            <section className="admin-service-icons">
+              <h2>Icône de l’expertise</h2>
+              <p>
+                Une icône commune aux versions FR/EN, utilisée sur l’accueil, le
+                catalogue et la fiche.
+              </p>
+              {iconsEnabled ? (
+                <div
+                  className="service-icon-options"
+                  role="radiogroup"
+                  aria-label="Icône de l’expertise"
+                >
+                  {expertiseIcons.map((icon) => (
+                    <label key={icon.name}>
+                      <input
+                        type="radio"
+                        name="expertiseIcon"
+                        value={icon.name}
+                        checked={iconName === icon.name}
+                        onChange={() => setIconName(icon.name)}
+                      />
+                      <Icon name={icon.name} width="26" height="26" />
+                      <span>{icon.label}</span>
+                    </label>
+                  ))}
+                </div>
+              ) : (
+                <p role="status">
+                  Appliquez la migration 202612130004_service_icons.sql pour
+                  choisir une icône. Les autres champs restent modifiables.
+                </p>
+              )}
+            </section>
             <section className="admin-service-categories">
               <h2>Catégories de l’expertise</h2>
               <p>

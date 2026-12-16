@@ -4,6 +4,10 @@ export const metadata = {
   description:
     "Independent technology and creative studio. Ideas, digital experiences and useful products.",
 };
-export default function EnglishPage() {
-  return <SharedPage locale="en" />;
+export default function EnglishPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ categorie?: string }>;
+}) {
+  return <SharedPage locale="en" searchParams={searchParams} />;
 }

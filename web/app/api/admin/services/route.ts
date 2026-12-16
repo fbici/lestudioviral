@@ -1,3 +1,4 @@
+import { isExpertiseIcon } from "../../../../features/offers/icons";
 import {
   adminFetch,
   adminJson,
@@ -40,11 +41,16 @@ export async function GET(r: Request) {
     auth,
     "categories?select=id,is_active,sort_order,translations:category_translations(locale,name,slug)&order=sort_order.asc&limit=1000",
   );
+  const iconResult = await adminFetch(
+    auth,
+    "service_offers?select=icon_name&limit=0",
+  );
   const categories = categoryResult.ok ? await categoryResult.json() : [];
   return result.ok
     ? adminJson({
         items: await result.json(),
         illustrationsEnabled,
+        iconsEnabled: iconResult.ok,
         categoriesEnabled: categoriesEnabled && categoryResult.ok,
         categories,
       })
@@ -93,6 +99,18 @@ async function save(r: Request, patch: boolean) {
       sortOrder,
       availability,
     };
+    if (body.iconName !== undefined) {
+      if (!isExpertiseIcon(body.iconName)) throw new Error("Icône invalide.");
+      const probe = await adminFetch(
+        auth,
+        "service_offers?select=icon_name&limit=0",
+      );
+      if (!probe.ok)
+        throw new Error(
+          "Appliquez la migration 202612130004_service_icons.sql avant d’enregistrer une icône.",
+        );
+      data.iconName = body.iconName;
+    }
     if (body.categoryIds !== undefined) {
       if (
         !Array.isArray(body.categoryIds) ||

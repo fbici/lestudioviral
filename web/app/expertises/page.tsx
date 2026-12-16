@@ -14,10 +14,13 @@ export const metadata = {
 };
 export default async function ExpertiseIndexPage({
   locale = "fr",
+  searchParams,
 }: {
   locale?: Locale;
+  searchParams?: Promise<{ categorie?: string }>;
 } = {}) {
   const t = translator(locale);
+  const category = (await searchParams)?.categorie;
   const { configured, items } = await listExpertises(locale);
   return (
     <main className="lux-expertises">
@@ -33,7 +36,13 @@ export default async function ExpertiseIndexPage({
           </PageIntro>
         </p>
       </header>
-      <ExpertiseCatalog items={items} configured={configured} locale={locale} />
+      <ExpertiseCatalog
+        key={category || "all"}
+        items={items}
+        configured={configured}
+        locale={locale}
+        initialCategory={category}
+      />
       <ManagedPageContent pageKey="expertises" locale={locale} />
     </main>
   );

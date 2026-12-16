@@ -1,3 +1,4 @@
+import { shortDescription } from "../features/offers/presentation";
 import { pickPublicationTranslation } from "../lib/i18n/publication";
 import { ContentLanguageNote } from "./content-language-note";
 import { type Locale } from "../lib/i18n";
@@ -72,7 +73,7 @@ export async function HomeDiscoveries({
                   contentLocale={p.contentLocale}
                 />
                 <h3 lang={p.contentLocale}>{p.title}</h3>
-                <p>{p.excerpt}</p>
+                <p>{shortDescription(p.excerpt || p.description)}</p>
                 <span>{t("Découvrir ↗")}</span>
               </Link>
             ))}

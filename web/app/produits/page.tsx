@@ -40,9 +40,15 @@ export default async function ProductsPage({
   } as const;
   const query = await searchParams;
   const store =
-    query.boutique === "academi-digital" ? "academi-digital" : "lsv";
+    query.boutique === "academi-digital"
+      ? "academi-digital"
+      : query.boutique === "lsv"
+        ? "lsv"
+        : null;
   const { configured, items } = await listProducts(locale);
-  const filteredItems = items.filter((item) => item.storeKey === store);
+  const filteredItems = items.filter(
+    (item) => !store || item.storeKey === store,
+  );
   const settings = await getSitePage("shop", locale);
   const index = store === "lsv" ? 0 : 1;
   const baseShop =
@@ -59,12 +65,28 @@ export default async function ProductsPage({
           mark: "AD",
           intro: t("Ressources et produits pour apprendre et progresser."),
         };
-  const shop = {
-    ...baseShop,
-    name: settings.elements?.[`store-${index}-name`] || baseShop.name,
-    url: settings.elements?.[`store-${index}-url`] || baseShop.url,
-    intro: settings.elements?.[`store-${index}-description`] || baseShop.intro,
-  };
+  const shop = store
+    ? {
+        ...baseShop,
+        name: settings.elements?.[`store-${index}-name`] || baseShop.name,
+        url: settings.elements?.[`store-${index}-url`] || baseShop.url,
+        intro:
+          settings.elements?.[`store-${index}-description`] || baseShop.intro,
+      }
+    : {
+        name: locale === "en" ? "All products" : "Tous les produits",
+        url: localizedPath("/boutique", locale),
+        mark: "LSV × AD",
+        intro:
+          locale === "en"
+            ? "Digital products and ebooks from both our shops. "
+            : "Les produits numériques et ebooks de nos deux boutiques. ",
+      };
+  const storeUrl = (key: string) =>
+    settings.elements?.[`store-${key === "lsv" ? 0 : 1}-url`] ||
+    (key === "lsv"
+      ? "https://rxorzera.mychariow.shop"
+      : "https://blgbiwds.mychariow.shop");
   return (
     <main className={styles.page}>
       <header className={styles.header}>
@@ -137,21 +159,29 @@ export default async function ProductsPage({
             )}
           </PageIntro>
         </p>
-        <a
-          className="product-shop-cta"
-          href={localizedPath(shop.url, locale)}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <ManagedText pageKey="products" locale={locale} field="text-6">
-            {t("Visiter la boutique Chariow ↗")}
-          </ManagedText>
-        </a>
+        {store && (
+          <a
+            className="product-shop-cta"
+            href={localizedPath(shop.url, locale)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ManagedText pageKey="products" locale={locale} field="text-6">
+              {t("Visiter la boutique Chariow ↗")}
+            </ManagedText>
+          </a>
+        )}
       </section>
       <nav
         className="product-store-switch"
         aria-label={t("Choisir une boutique")}
       >
+        <Link
+          href={localizedPath("/produits", locale)}
+          aria-current={!store ? "page" : undefined}
+        >
+          {locale === "en" ? "All" : "Tout"}
+        </Link>
         <ManagedLink
           aria-current={store === "lsv" ? "page" : undefined}
           href={localizedPath("/produits?boutique=lsv", locale)}
@@ -200,6 +230,11 @@ export default async function ProductsPage({
               </Link>
               <div className={styles.cardMeta}>
                 <span>{availability[item.availability]}</span>
+                <span>
+                  {item.storeKey === "lsv"
+                    ? "Le Studio Viral"
+                    : "Academi Digital"}
+                </span>
                 {item.price && (
                   <span>
                     {new Intl.NumberFormat("fr-FR", {
@@ -226,7 +261,10 @@ export default async function ProductsPage({
               <p>{item.excerpt}</p>
               <a
                 className="product-buy-link"
-                href={localizedPath(item.purchaseUrl || shop.url, locale)}
+                href={localizedPath(
+                  item.purchaseUrl || storeUrl(item.storeKey),
+                  locale,
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -245,8 +283,7 @@ export default async function ProductsPage({
               : t("Catalogue en préparation")}
           </h2>
           <p>
-            {t("Les produits de")}
-            {shop.name}
+            {t("Les produits de")} {shop.name}{" "}
             {t("apparaîtront ici une fois ajoutés depuis le backoffice.")}
           </p>
           <a

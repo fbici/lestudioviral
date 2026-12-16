@@ -5,7 +5,8 @@ import { Miniflare } from "miniflare";
 const source = fs
   .readFileSync("app/api/admin/services/route.ts", "utf8")
   .replace('"../../../../lib/admin-rest"', '"./admin.js"')
-  .replace('"../../../../lib/cms/validation"', '"./validation.js"');
+  .replace('"../../../../lib/cms/validation"', '"./validation.js"')
+  .replace('"../../../../features/offers/icons"', '"./icons.js"');
 const validation = fs
   .readFileSync("lib/cms/validation.ts", "utf8")
   .replace('"../../features/site-content/schema"', '"./schema.js"')
@@ -15,8 +16,10 @@ export const adminJson=(v,status=200)=>Response.json(v,{status});
 export const authorizeAdmin=async r=>r.headers.get('x-fixture-auth')==='yes'?{adminId:'10000000-0000-4000-8000-000000000002',scenario:r.headers.get('x-fixture-scenario')||'current'}:null;
 export const hasSameOrigin=r=>r.headers.get('origin')===new URL(r.url).origin;
 export const readJsonObject=async r=>r.json();
+export let lastPayload;
 export async function adminFetch(auth,path,init){
- if(path.startsWith('rpc/'))return Response.json('10000000-0000-4000-8000-000000000001',{headers:{'x-fixture-payload':JSON.stringify(JSON.parse(init.body).p_data)}});
+ if(path==='service_offers?select=icon_name&limit=0')return auth.scenario==='legacy'?new Response('',{status:400}):Response.json([]);
+ if(path.startsWith('rpc/')){lastPayload=JSON.parse(init.body).p_data;return Response.json('10000000-0000-4000-8000-000000000001',{headers:{'x-fixture-payload':JSON.stringify(JSON.parse(init.body).p_data)}});}
  if(path.startsWith('categories?'))return Response.json([{id:'10000000-0000-4000-8000-000000000081',is_active:true,translations:[{locale:'fr',name:'IA',slug:'ia'}]}]);
  if(path.startsWith('service_offer_categories?'))return auth.scenario==='legacy'?new Response('',{status:404}):Response.json([]);
  if(path.includes('categoryLinks:')&&auth.scenario!=='current')return new Response('',{status:400});
@@ -26,6 +29,7 @@ export async function adminFetch(auth,path,init){
 const modules = {};
 for (const [name, code] of Object.entries({
   "route.js": source,
+  "icons.js": fs.readFileSync("features/offers/icons.ts", "utf8"),
   "validation.js": validation,
   "schema.js": fs.readFileSync("features/site-content/schema.ts", "utf8"),
   "uuid.js": fs.readFileSync("lib/uuid.ts", "utf8"),
@@ -38,7 +42,7 @@ for (const [name, code] of Object.entries({
 }
 modules["index.js"] = {
   type: "esm",
-  contents: `import {GET,POST,PATCH} from './route.js';export default {fetch(r){return r.method==='GET'?GET(r):r.method==='PATCH'?PATCH(r):POST(r)}}`,
+  contents: `import {GET,POST,PATCH} from './route.js';import * as fixture from './admin.js';export default {fetch(r){if(new URL(r.url).pathname==='/__fixture-payload')return Response.json(fixture.lastPayload);return r.method==='GET'?GET(r):r.method==='PATCH'?PATCH(r):POST(r)}}`,
 };
 const mf = new Miniflare({
   workers: [
@@ -115,6 +119,40 @@ try {
   }
   checks.push(
     "Real GET handler detects current, image-only and legacy schemas independently; existing management/images survive missing category migration",
+  );
+  let response = await call("POST", "current", {
+    ...payload,
+    iconName: "camera",
+  });
+  assert.equal(response.status, 201);
+  assert.equal(
+    (
+      await (
+        await mf.dispatchFetch("https://test.example/__fixture-payload")
+      ).json()
+    ).iconName,
+    "camera",
+  );
+  assert.equal(
+    (await call("POST", "current", { ...payload, iconName: "<svg>" })).status,
+    400,
+  );
+  assert.equal(
+    (
+      await call("POST", "legacy", {
+        ...payload,
+        categoryIds: undefined,
+        iconName: "camera",
+      })
+    ).status,
+    400,
+  );
+  const withIcon = await (await call("GET", "current")).json();
+  const withoutIcon = await (await call("GET", "legacy")).json();
+  assert.equal(withIcon.iconsEnabled, true);
+  assert.equal(withoutIcon.iconsEnabled, false);
+  checks.push(
+    "Icon allowlist validated by actual handler; schema probe blocks silent legacy writes and reports missing icon migration",
   );
   fs.mkdirSync("../docs/validation-public-polish", { recursive: true });
   fs.writeFileSync(

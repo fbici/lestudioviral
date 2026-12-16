@@ -482,25 +482,289 @@ checks.push(
   "Service illustration lifecycle: private draft, published image, FR/EN translations retained, omitted image preserved, explicit removal, archive privacy, rollback and deletion protection.",
 );
 
-const categoryA="10000000-0000-4000-8000-000000000081",categoryB="10000000-0000-4000-8000-000000000082",categoryInactive="10000000-0000-4000-8000-000000000083";
-await db.query("insert into categories(id,is_active) values($1,true),($2,true),($3,false)",[categoryA,categoryB,categoryInactive]);
-await db.query("select cms_save_service($1,$2)",[{id:illustrated,status:"draft",translations:[],categoryIds:[categoryA,categoryB,categoryA]},admin]);
-assert.equal((await db.query("select * from service_offer_categories where service_id=$1",[illustrated])).rows.length,2);
-await db.exec("set role anon");assert.equal((await db.query("select * from service_offer_categories")).rows.length,0);await db.exec("reset role");
-await db.query("select cms_save_service($1,$2)",[{id:illustrated,status:"published",translations:[]},admin]);
-await db.exec("set role anon");assert.equal((await db.query("select * from service_offer_categories where service_id=$1",[illustrated])).rows.length,2);await db.exec("reset role");
-assert.equal((await db.query("select illustration_media_id from service_offers where id=$1",[illustrated])).rows[0].illustration_media_id,serviceMedia);
-await assert.rejects(db.query("select cms_save_service($1,$2)",[{id:illustrated,status:"draft",translations:[],categoryIds:[categoryInactive]},admin]));
-assert.equal((await db.query("select status from service_offers where id=$1",[illustrated])).rows[0].status,"published");
-assert.equal((await db.query("select * from service_offer_categories where service_id=$1",[illustrated])).rows.length,2);
-await assert.rejects(db.query("select cms_save_service($1,$2)",[{id:illustrated,status:"published",translations:[],categoryIds:["10000000-0000-4000-8000-000000000099"]},admin]));
-await db.query("update categories set is_active=false where id=$1",[categoryA]);
-await db.exec("set role anon");assert.equal((await db.query("select * from service_offer_categories where service_id=$1",[illustrated])).rows.length,1);await db.exec("reset role");
-await assert.rejects(db.query("delete from categories where id=$1",[categoryB]));
-await db.query("select cms_save_service($1,$2)",[{id:illustrated,status:"published",translations:[],categoryIds:[]},admin]);
-assert.equal((await db.query("select * from service_offer_categories where service_id=$1",[illustrated])).rows.length,0);
-await db.exec("set role anon");await assert.rejects(db.query("select cms_save_service($1,$2)",[{id:illustrated,status:"published",translations:[],categoryIds:[categoryB]},admin]));await db.exec("reset role");
-checks.push("Explicit service categories: deduplication, draft privacy, public active categories, omitted selection and illustration preservation, invalid/inactive category rollback, restricted deletion, explicit clearing and RPC privileges.");
+const categoryA = "10000000-0000-4000-8000-000000000081",
+  categoryB = "10000000-0000-4000-8000-000000000082",
+  categoryInactive = "10000000-0000-4000-8000-000000000083";
+await db.query(
+  "insert into categories(id,is_active) values($1,true),($2,true),($3,false)",
+  [categoryA, categoryB, categoryInactive],
+);
+await db.query("select cms_save_service($1,$2)", [
+  {
+    id: illustrated,
+    status: "draft",
+    translations: [],
+    categoryIds: [categoryA, categoryB, categoryA],
+  },
+  admin,
+]);
+assert.equal(
+  (
+    await db.query(
+      "select * from service_offer_categories where service_id=$1",
+      [illustrated],
+    )
+  ).rows.length,
+  2,
+);
+await db.exec("set role anon");
+assert.equal(
+  (await db.query("select * from service_offer_categories")).rows.length,
+  0,
+);
+await db.exec("reset role");
+await db.query("select cms_save_service($1,$2)", [
+  { id: illustrated, status: "published", translations: [] },
+  admin,
+]);
+await db.exec("set role anon");
+assert.equal(
+  (
+    await db.query(
+      "select * from service_offer_categories where service_id=$1",
+      [illustrated],
+    )
+  ).rows.length,
+  2,
+);
+await db.exec("reset role");
+assert.equal(
+  (
+    await db.query(
+      "select illustration_media_id from service_offers where id=$1",
+      [illustrated],
+    )
+  ).rows[0].illustration_media_id,
+  serviceMedia,
+);
+await assert.rejects(
+  db.query("select cms_save_service($1,$2)", [
+    {
+      id: illustrated,
+      status: "draft",
+      translations: [],
+      categoryIds: [categoryInactive],
+    },
+    admin,
+  ]),
+);
+assert.equal(
+  (
+    await db.query("select status from service_offers where id=$1", [
+      illustrated,
+    ])
+  ).rows[0].status,
+  "published",
+);
+assert.equal(
+  (
+    await db.query(
+      "select * from service_offer_categories where service_id=$1",
+      [illustrated],
+    )
+  ).rows.length,
+  2,
+);
+await assert.rejects(
+  db.query("select cms_save_service($1,$2)", [
+    {
+      id: illustrated,
+      status: "published",
+      translations: [],
+      categoryIds: ["10000000-0000-4000-8000-000000000099"],
+    },
+    admin,
+  ]),
+);
+await db.query("update categories set is_active=false where id=$1", [
+  categoryA,
+]);
+await db.exec("set role anon");
+assert.equal(
+  (
+    await db.query(
+      "select * from service_offer_categories where service_id=$1",
+      [illustrated],
+    )
+  ).rows.length,
+  1,
+);
+await db.exec("reset role");
+await assert.rejects(
+  db.query("delete from categories where id=$1", [categoryB]),
+);
+await db.query("select cms_save_service($1,$2)", [
+  { id: illustrated, status: "published", translations: [], categoryIds: [] },
+  admin,
+]);
+assert.equal(
+  (
+    await db.query(
+      "select * from service_offer_categories where service_id=$1",
+      [illustrated],
+    )
+  ).rows.length,
+  0,
+);
+await db.exec("set role anon");
+await assert.rejects(
+  db.query("select cms_save_service($1,$2)", [
+    {
+      id: illustrated,
+      status: "published",
+      translations: [],
+      categoryIds: [categoryB],
+    },
+    admin,
+  ]),
+);
+await db.exec("reset role");
+checks.push(
+  "Explicit service categories: deduplication, draft privacy, public active categories, omitted selection and illustration preservation, invalid/inactive category rollback, restricted deletion, explicit clearing and RPC privileges.",
+);
+// Icons are shared across locales and saved atomically with the existing fields.
+await db.query("select cms_save_service($1,$2)", [
+  {
+    id: illustrated,
+    status: "published",
+    translations: [],
+    categoryIds: [categoryB],
+    iconName: "camera",
+  },
+  admin,
+]);
+await db.query("select cms_save_service($1,$2)", [
+  { id: illustrated, status: "published", translations: [] },
+  admin,
+]);
+let iconRow = (
+  await db.query(
+    "select icon_name,illustration_media_id from service_offers where id=$1",
+    [illustrated],
+  )
+).rows[0];
+assert.equal(iconRow.icon_name, "camera");
+assert.equal(iconRow.illustration_media_id, serviceMedia);
+assert.equal(
+  (
+    await db.query(
+      "select category_id from service_offer_categories where service_id=$1",
+      [illustrated],
+    )
+  ).rows[0].category_id,
+  categoryB,
+);
+await assert.rejects(
+  db.query("select cms_save_service($1,$2)", [
+    {
+      id: illustrated,
+      status: "draft",
+      translations: [],
+      categoryIds: [],
+      iconName: "unsafe-svg",
+    },
+    admin,
+  ]),
+);
+assert.equal(
+  (
+    await db.query("select icon_name,status from service_offers where id=$1", [
+      illustrated,
+    ])
+  ).rows[0].status,
+  "published",
+);
+assert.equal(
+  (
+    await db.query(
+      "select category_id from service_offer_categories where service_id=$1",
+      [illustrated],
+    )
+  ).rows.length,
+  1,
+);
+await db.exec("set role anon");
+assert.equal(
+  (
+    await db.query("select icon_name from service_offers where id=$1", [
+      illustrated,
+    ])
+  ).rows[0].icon_name,
+  "camera",
+);
+await db.exec("reset role");
+checks.push(
+  "Icon migration: allowlisted names, omitted icon preserved with image/categories/translations, invalid icon rolls back the whole transaction, public read follows service RLS",
+);
+const ebookData = {
+  ...data,
+  featured: false,
+  storeKey: "academi-digital",
+  translations: [
+    {
+      ...translation,
+      title: "A real-shaped ebook fixture",
+      slug: "ebook-publication-regression",
+    },
+  ],
+  purchaseUrl: "https://shop.example.test/ebook",
+  coverImageUrl: "/images/shop-mockup.png",
+};
+const ebookId = (
+  await db.query("select cms_save_catalog($1,$2) as id", [ebookData, admin])
+).rows[0].id;
+await db.exec("set role anon");
+let ebookRow = (
+  await db.query(
+    "select store_key,product_type,price_amount,external_purchase_url from product_details where item_id=$1",
+    [ebookId],
+  )
+).rows[0];
+assert.equal(ebookRow.store_key, "academi-digital");
+assert.equal(ebookRow.product_type, "ebook");
+assert.equal(Number(ebookRow.price_amount), 15000);
+assert.equal(ebookRow.external_purchase_url, ebookData.purchaseUrl);
+await db.exec("reset role");
+await assert.rejects(
+  db.query(
+    "insert into product_details(item_id,product_type) values($1,'ebook')",
+    [ebookId],
+  ),
+);
+for (const [status, extra] of [
+  ["draft", {}],
+  ["scheduled", { publishedAt: "2099-01-01T00:00:00Z" }],
+  ["archived", {}],
+]) {
+  await db.query("select cms_save_catalog($1,$2)", [
+    { ...ebookData, id: ebookId, status, ...extra },
+    admin,
+  ]);
+  await db.exec("set role anon");
+  assert.equal(
+    (
+      await db.query("select * from product_details where item_id=$1", [
+        ebookId,
+      ])
+    ).rows.length,
+    0,
+  );
+  await db.exec("reset role");
+}
+await db.query("select cms_save_catalog($1,$2)", [
+  { ...ebookData, id: ebookId },
+  admin,
+]);
+await db.exec("set role anon");
+assert.equal(
+  (await db.query("select * from product_details where item_id=$1", [ebookId]))
+    .rows.length,
+  1,
+);
+await db.exec("reset role");
+checks.push(
+  "Published Academi ebook without featured flag readable with shop/price/URL; unique product relation enforced; draft/future/archived product details private; immediate republication visible",
+);
 fs.mkdirSync("../docs/validation-cms", { recursive: true });
 fs.writeFileSync(
   "../docs/validation-cms/database-check.json",

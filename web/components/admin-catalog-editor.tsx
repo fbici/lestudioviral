@@ -1,4 +1,5 @@
 "use client";
+import { oneRelation } from "../lib/supabase/relation";
 import { datetimeInput, datetimePayload } from "../lib/cms/dates";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -35,20 +36,21 @@ type RecordItem = {
   completion_date: string | null;
   published_at: string | null;
   translations: Translation[];
-  product: {
-    product_type: string;
-    availability: string;
-    price_amount: number | null;
-    currency: string;
-    external_purchase_url: string;
-    store_key: string;
-    cover_image_url: string;
-    faq: { question: string; answer: string }[];
-  }[];
+  product: ProductDetails | ProductDetails[] | null;
   media: Media[];
   categories: { category_id: string }[];
   technologies: { technology: { id: string; name: string } }[];
   links: { label: string; url: string }[];
+};
+type ProductDetails = {
+  product_type: string;
+  availability: string;
+  price_amount: number | null;
+  currency: string;
+  external_purchase_url: string;
+  store_key: string;
+  cover_image_url: string;
+  faq: { question: string; answer: string }[];
 };
 const root = "/bureau-prive-lsv-7c2a91e4f683b6d0";
 const blank = (locale: string): Translation => ({
@@ -103,9 +105,9 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
           if (active) {
             setRecord(item);
             setType(item.item_type);
-            setCover(item.product?.[0]?.cover_image_url || "");
+            setCover(oneRelation(item.product)?.cover_image_url || "");
             setTranslations(item.translations);
-            setFaq(item.product?.[0]?.faq || []);
+            setFaq(oneRelation(item.product)?.faq || []);
             setMedia(item.media || []);
             setSelected(
               item.categories?.map(
@@ -231,7 +233,7 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
     }
   }
   const t = translations.find((x) => x.locale === locale) || blank(locale),
-    product = record?.product?.[0];
+    product = oneRelation(record?.product);
   if (loading)
     return (
       <main className={styles.page}>

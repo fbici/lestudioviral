@@ -1,3 +1,4 @@
+import { publicationFixtures } from "./publication-fixtures";
 import { ContactForm } from "../../features/contact/contact-form";
 import { PublicMotion } from "../../components/public-motion";
 import { AdminSitePages } from "../../components/admin-site-pages";
@@ -28,6 +29,7 @@ import { AdminCatalogEditor } from "../../components/admin-catalog-editor";
 import { detailFixtures } from "./detail-fixtures";
 const pages: Record<string, React.ReactNode> = {
   ...detailFixtures,
+  ...publicationFixtures,
   "detail-contact": (
     <main className="lux-contact-page">
       <section

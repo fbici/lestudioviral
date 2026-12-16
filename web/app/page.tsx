@@ -1,3 +1,4 @@
+import { HomeExpertises } from "../components/home-expertises";
 import { ContentLanguageNote } from "../components/content-language-note";
 import { type Locale } from "../lib/i18n";
 import { translator, localizedPath } from "../lib/i18n";
@@ -13,44 +14,13 @@ import Link from "next/link";
 import { listCatalog } from "../features/catalog/repository";
 import { listExpertises } from "../features/offers/repository";
 import { ClockworkLens } from "../components/visuals/clockwork-lens";
-import { Icon, type IconName } from "../components/ui/icon";
+import { Icon } from "../components/ui/icon";
 export default async function Home({
   locale = "fr",
 }: {
   locale?: Locale;
 } = {}) {
   const t = translator(locale);
-  const capabilities: {
-    title: string;
-    text: string;
-    icon: IconName;
-  }[] = [
-    {
-      title: t("Développement sur mesure"),
-      text: t("Des expériences numériques pensées pour vos usages."),
-      icon: "code",
-    },
-    {
-      title: t("Intelligence artificielle"),
-      text: t("La technologie au service de vos idées."),
-      icon: "cpu",
-    },
-    {
-      title: t("Applications mobiles"),
-      text: t("Des expériences accessibles, partout."),
-      icon: "phone",
-    },
-    {
-      title: t("Design & création"),
-      text: t("Une identité qui fait la différence."),
-      icon: "camera",
-    },
-    {
-      title: t("Expériences immersives"),
-      text: t("Donner une autre dimension au réel."),
-      icon: "layers",
-    },
-  ];
   const [projects, expertise] = await Promise.all([
     listCatalog({
       locale: locale,
@@ -73,37 +43,7 @@ export default async function Home({
             <i>LSV — 01</i>
           </span>
         </div>
-        <div className="lux-capabilities">
-          {capabilities.map((item, index) => (
-            <Link
-              className={`lux-capability lux-capability--${index}`}
-              href={localizedPath(
-                expertise.items[index]
-                  ? `/expertises/${encodeURIComponent(expertise.items[index].slug)}`
-                  : "/expertises",
-                locale,
-              )}
-              key={item.title}
-            >
-              {expertise.items[index]?.illustrationUrl && (
-                <img
-                  className="lux-capability__image"
-                  src={expertise.items[index].illustrationUrl!}
-                  alt={expertise.items[index].illustrationAlt || ""}
-                  loading="lazy"
-                />
-              )}
-              <Icon name={item.icon} width="32" height="32" />
-              <ContentLanguageNote
-                locale={locale}
-                contentLocale={expertise.items[index]?.contentLocale}
-              />
-              <h2>{expertise.items[index]?.title ?? item.title}</h2>
-              <p>{expertise.items[index]?.description ?? item.text}</p>
-              <span aria-hidden="true">↗</span>
-            </Link>
-          ))}
-        </div>
+        <HomeExpertises items={expertise.items} locale={locale} />
         <div className="lux-principles">
           <div>
             <b>01</b>
