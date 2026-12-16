@@ -10,7 +10,7 @@ const pairs = [
   ["/a-propos", "/en/about"],
   ["/studio", "/en/studio"],
   ["/boutique", "/en/shop"],
-  ["/produits", "/en/products"],
+  ["/produits?boutique=lsv", "/en/products?boutique=lsv"],
   ["/blog", "/en/blog"],
   ["/contact", "/en/contact"],
   ["/mentions-legales", "/en/legal"],
@@ -20,7 +20,12 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ reducedMotion: "reduce" });
 // Language/layout validation must not wait for a real third-party challenge.
 // CAPTCHA security and lifecycle have dedicated tests; no valid token issued here.
-await page.route("https://challenges.cloudflare.com/turnstile/**", route => route.fulfill({contentType:"application/javascript",body:"window.turnstile={render:()=>'locale-layout-only',remove:()=>{},reset:()=>{}};"}));
+await page.route("https://challenges.cloudflare.com/turnstile/**", (route) =>
+  route.fulfill({
+    contentType: "application/javascript",
+    body: "window.turnstile={render:()=>'locale-layout-only',remove:()=>{},reset:()=>{}};",
+  }),
+);
 const errors = [],
   views = [],
   checks = [];

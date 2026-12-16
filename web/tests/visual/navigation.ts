@@ -18,3 +18,8 @@ export const usePathname = () =>
 
 export const useSearchParams = () =>
   new URLSearchParams(window.location.search);
+
+// Server-only redirect in isolated page-tree tests.
+export const redirect = (href: string): never => {
+  throw new Error(`TEST_REDIRECT:${href}`);
+};

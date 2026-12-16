@@ -1,10 +1,14 @@
+import {
+  resolveProductCover,
+  productCoverCandidates,
+  type ProductMedia,
+} from "../catalog/product-cover";
 import { oneRelation } from "../../lib/supabase/relation";
 import { expertiseIcon, type ExpertiseIcon } from "./icons";
 import {
   publicationLocaleFilter,
   pickPublicationTranslation,
 } from "../../lib/i18n/publication";
-import { contentUrl } from "../site-content/schema";
 import { queryPublicRest } from "../../lib/supabase/public";
 export type ExpertiseCategory = {
   sortOrder?: number;
@@ -27,6 +31,8 @@ export type Expertise = {
   featured: boolean;
 };
 export type Product = {
+  featured?: boolean;
+  publishedAt?: string | null;
   contentLocale?: string;
   id: string;
   slug: string;
@@ -44,6 +50,7 @@ export type Product = {
   purchaseUrl: string | null;
   storeKey: "lsv" | "academi-digital";
   coverImageUrl: string | null;
+  coverCandidates?: string[];
   faq: {
     question: string;
     answer: string;
@@ -74,6 +81,9 @@ type ExpertiseRow = {
   }[];
 };
 type ProductRow = {
+  featured?: boolean;
+  published_at?: string | null;
+  media?: ProductMedia[];
   id: string;
   translation: {
     locale: string;
@@ -235,17 +245,26 @@ export async function getExpertise(slug: string, locale: "fr" | "en") {
       }
     : null;
 }
-export async function listProducts(locale: "fr" | "en") {
+export async function listProducts(
+  locale: "fr" | "en",
+  options: { home?: boolean } = {},
+) {
   const params = new URLSearchParams({
     select:
-      "id,translation:catalog_item_translations!inner(locale,title,slug,excerpt,description,features,target_audience),product:product_details!inner(product_type,availability,price_amount,currency,external_purchase_url,faq,store_key,cover_image_url)",
+      "id,featured,published_at,media:catalog_item_media(media_role,sort_order,asset:media_assets(storage_key,mime_type)),translation:catalog_item_translations!inner(locale,title,slug,excerpt,description,features,target_audience),product:product_details!inner(product_type,availability,price_amount,currency,external_purchase_url,faq,store_key,cover_image_url)",
     item_type: "eq.product",
     status: "eq.published",
     visibility: "eq.public",
     "translation.locale": publicationLocaleFilter(locale),
     or: `(published_at.is.null,published_at.lte.${new Date().toISOString()})`,
-    order: "featured.desc,sort_order.asc,published_at.desc.nullslast",
+    order: options.home
+      ? "featured.desc,published_at.desc.nullslast,id.asc"
+      : "sort_order.asc,published_at.desc.nullslast,id.asc",
   });
+  if (options.home) {
+    params.set("product.product_type", "ilike.ebook");
+    params.set("limit", "3");
+  }
   const result = await queryPublicRest<ProductRow[]>("catalog_items", params);
   return {
     configured: result.configured,
@@ -255,7 +274,7 @@ export async function listProducts(locale: "fr" | "en") {
 export async function getProduct(slug: string, locale: "fr" | "en") {
   const params = new URLSearchParams({
     select:
-      "id,translation:catalog_item_translations!inner(locale,title,slug,excerpt,description,features,target_audience,seo_title,seo_description),product:product_details!inner(product_type,availability,price_amount,currency,external_purchase_url,faq,store_key,cover_image_url)",
+      "id,featured,published_at,media:catalog_item_media(media_role,sort_order,asset:media_assets(storage_key,mime_type)),translation:catalog_item_translations!inner(locale,title,slug,excerpt,description,features,target_audience,seo_title,seo_description),product:product_details!inner(product_type,availability,price_amount,currency,external_purchase_url,faq,store_key,cover_image_url)",
     item_type: "eq.product",
     status: "eq.published",
     visibility: "eq.public",
@@ -282,6 +301,8 @@ function mapProduct(row: ProductRow, locale: "fr" | "en"): Product | null {
   return {
     id: row.id,
     contentLocale: t.locale,
+    featured: row.featured,
+    publishedAt: row.published_at,
     slug: t.slug,
     title: t.title,
     excerpt: t.excerpt,
@@ -301,6 +322,7 @@ function mapProduct(row: ProductRow, locale: "fr" | "en"): Product | null {
     faq,
     storeKey:
       details.store_key === "academi-digital" ? "academi-digital" : "lsv",
-    coverImageUrl: contentUrl(details.cover_image_url, true) || null,
+    coverImageUrl: resolveProductCover(details.cover_image_url, row.media),
+    coverCandidates: productCoverCandidates(details.cover_image_url, row.media),
   };
 }

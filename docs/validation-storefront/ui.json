@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "views": [
+    {
+      "view": "detail-storefront-lsv",
+      "width": 1376
+    },
+    {
+      "view": "detail-storefront-en",
+      "width": 1376
+    },
+    {
+      "view": "detail-home-ebooks",
+      "width": 1376
+    },
+    {
+      "view": "detail-storefront-lsv",
+      "width": 820
+    },
+    {
+      "view": "detail-storefront-en",
+      "width": 820
+    },
+    {
+      "view": "detail-home-ebooks",
+      "width": 820
+    },
+    {
+      "view": "detail-storefront-lsv",
+      "width": 390
+    },
+    {
+      "view": "detail-storefront-en",
+      "width": 390
+    },
+    {
+      "view": "detail-home-ebooks",
+      "width": 390
+    },
+    {
+      "view": "detail-storefront-lsv",
+      "width": 320
+    },
+    {
+      "view": "detail-storefront-en",
+      "width": 320
+    },
+    {
+      "view": "detail-home-ebooks",
+      "width": 320
+    }
+  ],
+  "checks": [
+    "12 populated store/home viewports: own-store header, no cross-shop switch, actual image decoded, designed availability/price, short summary and two distinct CTA buttons, no underline or overflow",
+    "Broken dedicated image recovers to a real attached image; no synthetic cover",
+    "Real product editor recovers legacy gallery-only image and preserves it in PATCH; existing gallery association retained"
+  ],
+  "errors": [],
+  "scope": "Actual shared components and editor, isolated fixtures/mocked admin API; not production"
+}

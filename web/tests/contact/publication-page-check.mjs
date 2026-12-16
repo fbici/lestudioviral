@@ -69,41 +69,78 @@ try {
   );
   for (const locale of ["fr", "en"])
     for (const store of [undefined, "lsv", "academi-digital"]) {
+      if (!store) {
+        await assert.rejects(
+          () => ProductsPage({ locale, searchParams: Promise.resolve({}) }),
+          new RegExp(
+            `TEST_REDIRECT:${locale === "en" ? "/en/shop" : "/boutique"}`,
+          ),
+        );
+        continue;
+      }
       const tree = await ProductsPage({
         locale,
         searchParams: Promise.resolve({ boutique: store }),
       });
-      const cards = elements(tree).filter(
-        (e) => e.props.className === "product-showcase-card",
+      const cards = elements(tree).find((e) => e.type?.name === "ProductCards");
+      assert.equal(cards.props.items.length, 1);
+      assert.equal(cards.props.items[0].storeKey, store);
+      assert.equal(
+        elements(tree).filter(
+          (e) => e.props.className === "product-store-switch",
+        ).length,
+        0,
       );
-      assert.equal(cards.length, store ? 1 : 2, `${locale}:${store}`);
-      const text = JSON.stringify(cards, (k, v) =>
-        typeof v === "function" ? v.name : v,
-      );
-      if (store) assert.ok(text.includes(`Ebook ${store}`));
     }
   checks.push(
-    "Actual ProductsPage FR/EN trees show both shops by default, exact selected shop when filtered; real repository receives to-one product objects",
+    "Actual FR/EN storefront pages only show the selected shop, with no cross-shop switch; unscoped /produits redirects to the two-shop portal",
   );
   const { default: ShopPage } = await server.ssrLoadModule(
     "/app/boutique/page.tsx",
   );
-  const shop = await ShopPage({ locale: "fr" });
-  const grid = elements(shop).find(
-    (e) => e.type?.name === "ProductPreviewGrid",
+  queries.length = 0;
+  const portal = await ShopPage({ locale: "fr" });
+  assert.ok(!queries.some((u) => u.pathname.endsWith("catalog_items")));
+  assert.equal(
+    elements(portal).filter((e) =>
+      ["ProductCards", "ProductPreviewGrid"].includes(e.type?.name),
+    ).length,
+    0,
   );
-  assert.equal(grid.props.items.length, 2);
   const { HomeDiscoveries } = await server.ssrLoadModule(
     "/components/home-discoveries.tsx",
   );
+  queries.length = 0;
+  const fixtureFetch = globalThis.fetch;
+  globalThis.fetch = async (input, ...rest) => {
+    const response = await fixtureFetch(input, ...rest);
+    if (new URL(String(input)).pathname.endsWith("catalog_items")) {
+      const rows = await response.json();
+      return Response.json(
+        Array.from({ length: 7 }, (_, i) => ({
+          ...rows[i % 2],
+          id: `ebook-${i}`,
+        })),
+      );
+    }
+    return response;
+  };
   const home = await HomeDiscoveries({ locale: "en" });
+  globalThis.fetch = fixtureFetch;
+  const cards = elements(home).find((e) => e.type?.name === "ProductCards");
+  assert.equal(cards.props.items.length, 3);
+  assert.equal(cards.props.variant, "home");
+  const q = queries.find((u) =>
+    u.pathname.endsWith("catalog_items"),
+  ).searchParams;
+  assert.equal(q.get("limit"), "3");
+  assert.equal(q.get("product.product_type"), "ilike.ebook");
   assert.equal(
-    elements(home).filter((e) => e.props.className === "home-discovery-card")
-      .length,
-    2,
+    q.get("order"),
+    "featured.desc,published_at.desc.nullslast,id.asc",
   );
   checks.push(
-    "Actual boutique page includes published previews from both shops; actual home discovery section receives both published ebooks without requiring featured status",
+    "Two-shop portal performs no product query and renders no ebooks; real homepage selects at most three ebooks, prioritising featured then newest publications",
   );
   const { default: ProjectsPage } = await server.ssrLoadModule(
     "/app/projets/page.tsx",

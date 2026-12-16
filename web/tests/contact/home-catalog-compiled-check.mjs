@@ -60,10 +60,13 @@ try {
           );
         }
       }
-      if (route.startsWith("/produits") || route.startsWith("/en/products"))
-        assert.equal(
-          await page.locator(".product-store-switch > a").count(),
-          3,
+      if (route.startsWith("/produits?") || route.startsWith("/en/products?")) {
+        assert.equal(await page.locator(".product-store-switch").count(), 0);
+        assert.equal(await page.locator(".storefront-hero h1").count(), 1);
+      }
+      if (route === "/produits" || route === "/en/products")
+        assert.ok(
+          page.url().endsWith(route === "/produits" ? "/boutique" : "/en/shop"),
         );
       views.push({ route, width, status: r.status() });
     }

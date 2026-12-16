@@ -1,4 +1,5 @@
 "use client";
+import { resolveProductCover } from "../features/catalog/product-cover";
 import { oneRelation } from "../lib/supabase/relation";
 import { datetimeInput, datetimePayload } from "../lib/cms/dates";
 import { useEffect, useState, type FormEvent } from "react";
@@ -21,6 +22,8 @@ type Translation = {
   seo_description: string;
 };
 type Media = {
+  sort_order?: number;
+  asset?: { storage_key: string; mime_type?: string } | null;
   media_id: string;
   media_role: string;
   caption?: { fr?: string; en?: string };
@@ -114,7 +117,12 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
           if (active) {
             setRecord(item);
             setType(item.item_type);
-            setCover(oneRelation(item.product)?.cover_image_url || "");
+            setCover(
+              resolveProductCover(
+                oneRelation(item.product)?.cover_image_url,
+                item.media,
+              ) || "",
+            );
             setTranslations(item.translations);
             setFaq(oneRelation(item.product)?.faq || []);
             setMedia(item.media || []);
@@ -617,6 +625,10 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
               onBusy={setMediaBusy}
               onChange={(value, assetId) => {
                 setCover(value);
+                if (!value)
+                  setMedia((old) =>
+                    old.filter((m) => m.media_role !== "cover"),
+                  );
                 if (assetId)
                   setMedia((old) => [
                     ...old.filter(

@@ -1,4 +1,4 @@
-import { shortDescription } from "../features/offers/presentation";
+import { ProductCards } from "./product-cards";
 import { pickPublicationTranslation } from "../lib/i18n/publication";
 import { ContentLanguageNote } from "./content-language-note";
 import { type Locale } from "../lib/i18n";
@@ -16,7 +16,7 @@ export async function HomeDiscoveries({
 } = {}) {
   const t = translator(locale);
   const [products, posts, testimonials] = await Promise.all([
-    listProducts(locale),
+    listProducts(locale, { home: true }),
     listBlogPosts(locale, undefined, undefined, 3),
     queryPublicRest<
       {
@@ -42,7 +42,7 @@ export async function HomeDiscoveries({
   ]);
   return (
     <div className="home-discoveries">
-      {products.items.length > 0 ? (
+      {products.items.some((p) => p.productType.toLowerCase() === "ebook") ? (
         <section>
           <header>
             <h2>
@@ -54,30 +54,20 @@ export async function HomeDiscoveries({
                 {t("Des ressources pour passer à l’action.")}
               </ManagedText>
             </h2>
-            <Link href={localizedPath("/boutique", locale)}>
+            <Link
+              className="lux-button lux-button--outline"
+              href={localizedPath("/boutique", locale)}
+            >
               {t("La boutique ↗")}
             </Link>
           </header>
-          <div className="home-discovery-grid">
-            {products.items.slice(0, 3).map((p) => (
-              <Link
-                className="home-discovery-card"
-                href={localizedPath(`/produits/${p.slug}`, locale)}
-                key={p.id}
-              >
-                {p.coverImageUrl && (
-                  <img src={p.coverImageUrl} alt={p.title} loading="lazy" />
-                )}
-                <ContentLanguageNote
-                  locale={locale}
-                  contentLocale={p.contentLocale}
-                />
-                <h3 lang={p.contentLocale}>{p.title}</h3>
-                <p>{shortDescription(p.excerpt || p.description)}</p>
-                <span>{t("Découvrir ↗")}</span>
-              </Link>
-            ))}
-          </div>
+          <ProductCards
+            items={products.items
+              .filter((p) => p.productType.toLowerCase() === "ebook")
+              .slice(0, 3)}
+            locale={locale}
+            variant="home"
+          />
         </section>
       ) : (
         <section className="home-shop-invitation">

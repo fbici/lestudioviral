@@ -48,3 +48,23 @@ export function groupExpertises(items: Expertise[]): ExpertiseGroup[] {
     return (a.category.sortOrder ?? 0) - (b.category.sortOrder ?? 0);
   });
 }
+
+// Keep the home short and avoid showing the same multi-category offer twice.
+export function homeExpertiseGroups(items: Expertise[]): ExpertiseGroup[] {
+  const groups = groupExpertises(items).sort(
+    (a, b) =>
+      Number(b.representative.featured) - Number(a.representative.featured),
+  );
+  const seen = new Set<string>();
+  const chosen: ExpertiseGroup[] = [];
+  for (const group of groups) {
+    const representative =
+      group.items.find((item) => !seen.has(item.id) && item.featured) ||
+      group.items.find((item) => !seen.has(item.id));
+    if (!representative) continue;
+    chosen.push({ ...group, representative });
+    seen.add(representative.id);
+    if (chosen.length === 3) break;
+  }
+  return chosen;
+}

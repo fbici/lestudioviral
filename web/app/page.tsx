@@ -124,6 +124,7 @@ export default async function Home({
               </ManagedText>
             </h2>
             <ManagedLink
+              className="lux-button lux-button--outline"
               href={localizedPath("/projets", locale)}
               pageKey="home"
               locale={locale}
@@ -200,6 +201,7 @@ export default async function Home({
                   </ManagedText>
                 </p>
                 <ManagedLink
+                  className="lux-button lux-button--outline"
                   href={localizedPath("/contact", locale)}
                   pageKey="home"
                   locale={locale}

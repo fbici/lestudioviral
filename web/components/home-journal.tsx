@@ -22,7 +22,10 @@ export function HomeJournal({
         <h2 id="home-journal-title">
           {title || t("Dans le journal du studio.")}
         </h2>
-        <Link href={localizedPath("/blog", locale)}>
+        <Link
+          className="lux-button lux-button--outline"
+          href={localizedPath("/blog", locale)}
+        >
           {t("Tous les articles ↗")}
         </Link>
       </header>

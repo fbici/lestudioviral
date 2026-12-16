@@ -4,7 +4,7 @@ import { localizedPath } from "../lib/i18n";
 import type { Expertise } from "../features/offers/repository";
 import { expertiseIcon } from "../features/offers/icons";
 import {
-  groupExpertises,
+  homeExpertiseGroups,
   shortDescription,
 } from "../features/offers/presentation";
 import { ContentLanguageNote } from "./content-language-note";
@@ -17,7 +17,7 @@ export function HomeExpertises({
   locale?: Locale;
 }) {
   const en = locale === "en";
-  const groups = groupExpertises(items).slice(0, 5);
+  const groups = homeExpertiseGroups(items);
   return (
     <div className="home-expertises">
       <div className="lux-capabilities lux-capabilities--categories">
@@ -88,7 +88,7 @@ export function HomeExpertises({
         )}
       </div>
       <Link
-        className="home-expertises-all"
+        className="home-expertises-all lux-button lux-button--outline"
         href={localizedPath("/expertises", locale)}
       >
         {en ? "All expertises" : "Toutes les expertises"} ↗

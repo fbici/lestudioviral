@@ -75,16 +75,16 @@
       "template": "_page_3zg75_1 creator-shops-page"
     },
     {
-      "route": "/produits",
+      "route": "/produits?boutique=lsv",
       "width": 1376,
       "status": 200,
-      "template": "_page_3zg75_1"
+      "template": "storefront-page storefront-page--lsv"
     },
     {
-      "route": "/en/products",
+      "route": "/en/products?boutique=lsv",
       "width": 1376,
       "status": 200,
-      "template": "_page_3zg75_1"
+      "template": "storefront-page storefront-page--lsv"
     },
     {
       "route": "/blog",
@@ -207,16 +207,16 @@
       "template": "_page_3zg75_1 creator-shops-page"
     },
     {
-      "route": "/produits",
+      "route": "/produits?boutique=lsv",
       "width": 390,
       "status": 200,
-      "template": "_page_3zg75_1"
+      "template": "storefront-page storefront-page--lsv"
     },
     {
-      "route": "/en/products",
+      "route": "/en/products?boutique=lsv",
       "width": 390,
       "status": 200,
-      "template": "_page_3zg75_1"
+      "template": "storefront-page storefront-page--lsv"
     },
     {
       "route": "/blog",

@@ -1,3 +1,6 @@
+import { StorefrontHero } from "../../components/storefront-hero";
+import { ProductCards } from "../../components/product-cards";
+import { ProductCover } from "../../components/product-cover";
 // Isolated regression fixtures; never imported by a production route.
 import { HomeExpertises } from "../../components/home-expertises";
 import { ExpertiseCatalog } from "../../components/expertise-catalog";
@@ -78,6 +81,69 @@ export const publicationProducts: Product[] = ["lsv", "academi-digital"].map(
   }),
 );
 export const publicationFixtures: Record<string, React.ReactNode> = {
+  "detail-storefront-lsv": (
+    <main className="storefront-page">
+      <StorefrontHero
+        name="Le Studio Viral"
+        intro="Les créations numériques et ressources pratiques du Studio Viral."
+        url="https://shop.example.test/lsv"
+        store="lsv"
+        count={1}
+      />
+      <section className="storefront-selection">
+        <ProductCards
+          items={[
+            {
+              ...publicationProducts[0],
+              title:
+                "Guide pratique de l’IA pour entrepreneurs — 40 outils comparés et classés",
+              excerpt: description,
+              coverCandidates: ["/images/shop-mockup.png"],
+            },
+          ]}
+        />
+      </section>
+    </main>
+  ),
+  "detail-storefront-en": (
+    <main className="storefront-page">
+      <StorefrontHero
+        name="Academi Digital"
+        intro="Practical resources to learn and build."
+        url="https://shop.example.test/ad"
+        store="academi-digital"
+        count={1}
+        locale="en"
+      />
+      <section className="storefront-selection">
+        <ProductCards items={[publicationProducts[1]]} locale="en" />
+      </section>
+    </main>
+  ),
+  "detail-home-ebooks": (
+    <main style={{ padding: 24 }}>
+      <h1>Accueil de test</h1>
+      <ProductCards
+        items={[
+          ...publicationProducts,
+          { ...publicationProducts[0], id: "third-ebook" },
+        ]}
+        variant="home"
+      />
+    </main>
+  ),
+  "detail-cover-recovery": (
+    <main>
+      <h1>Couverture de test</h1>
+      <ProductCover
+        src="/fixture-missing-cover.png"
+        candidates={["/images/shop-mockup.png"]}
+        alt="Couverture réelle liée"
+        fallback="Couverture à venir"
+      />
+    </main>
+  ),
+
   "detail-home-categories": (
     <main className="lux-home">
       <section className="lux-home__craft">

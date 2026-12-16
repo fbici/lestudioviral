@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Dedicated cover wins; linked image cover then gallery recover legacy products; only same-product image attachments, never PDF/video or fabricated imagery; candidate fallback retained",
+    "Actual public list/detail repositories resolve linked covers; home query selects at most three ebooks, featured first then newest; published/public/time gates retained",
+    "Home contains at most three distinct expertise representatives; featured is prioritised and multi-category offers are not duplicated"
+  ],
+  "scope": "Actual helpers/repositories, simulated published REST, no production data"
+}

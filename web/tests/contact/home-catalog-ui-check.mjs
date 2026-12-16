@@ -17,7 +17,7 @@ try {
         base + `detail-home-categories${locale === "en" ? "-en" : ""}`,
         { waitUntil: "networkidle" },
       );
-      assert.equal(await page.locator(".lux-capability").count(), 4);
+      assert.equal(await page.locator(".lux-capability").count(), 3);
       assert.equal(await page.locator("[data-category-id=web]").count(), 1);
       assert.ok(
         (
@@ -35,7 +35,7 @@ try {
       }
       assert.equal(
         await page.locator(".content-language-note").count(),
-        locale === "en" ? 4 : 0,
+        locale === "en" ? 3 : 0,
       );
       assert.ok(
         await page.evaluate(
@@ -71,7 +71,7 @@ try {
     await page.goto(base + "detail-published-products", {
       waitUntil: "networkidle",
     });
-    assert.equal(await page.locator(".published-product-card").count(), 2);
+    assert.equal(await page.locator(".product-tile").count(), 2);
     assert.equal(await page.locator(".content-language-note").count(), 2);
     assert.ok(
       await page.evaluate(
@@ -241,9 +241,7 @@ try {
   await page
     .getByRole("button", { name: "Enregistrer les modifications", exact: true })
     .click();
-  await page
-    .getByText("Fiche enregistrée.", { exact: false })
-    .waitFor();
+  await page.getByText("Fiche enregistrée.", { exact: false }).waitFor();
   assert.equal(productPayload.storeKey, "academi-digital");
   assert.equal(Number(productPayload.priceAmount), 4900);
   assert.equal(productPayload.purchaseUrl, "https://shop.example.test/ebook");

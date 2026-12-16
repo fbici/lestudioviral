@@ -1,3 +1,4 @@
+import { ProductCover } from "./product-cover";
 import { ContentLanguageNote } from "./content-language-note";
 import { type Locale } from "../lib/i18n";
 import { translator, localizedPath } from "../lib/i18n";
@@ -44,8 +45,11 @@ export function ProductDetail({
     purchase = product.purchaseUrl || store.url;
   return (
     <main className="public-product-detail">
-      <Link className="case-back" href={localizedPath("/produits", locale)}>
-        {locale === "en" ? "← All products" : "← Tous les produits"}
+      <Link
+        className="case-back"
+        href={localizedPath(`/produits?boutique=${product.storeKey}`, locale)}
+      >
+        {locale === "en" ? "← Back to the shop" : "← Retour à la boutique"}
       </Link>
       <nav className="public-breadcrumb" aria-label={t("Fil d’Ariane")}>
         <Link href={localizedPath("/boutique", locale)}>
@@ -62,21 +66,18 @@ export function ProductDetail({
       </nav>
       <section className="public-product-hero">
         <div className="public-product-visual">
-          {product.coverImageUrl ? (
-            <img
-              src={product.coverImageUrl}
-              alt={
-                locale === "en"
-                  ? `Presentation of ${product.title}`
-                  : `Présentation de ${product.title}`
-              }
-            />
-          ) : (
-            <div>
-              <Icon name="book" width="90" height="90" />
-              <span>{store.name}</span>
-            </div>
-          )}
+          <ProductCover
+            src={product.coverImageUrl}
+            candidates={product.coverCandidates}
+            alt={
+              locale === "en"
+                ? `Cover of ${product.title}`
+                : `Couverture de ${product.title}`
+            }
+            fallback={
+              locale === "en" ? "Cover coming soon" : "Couverture à venir"
+            }
+          />
         </div>
         <div className="public-product-copy">
           <ContentLanguageNote
