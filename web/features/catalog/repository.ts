@@ -157,6 +157,8 @@ export async function listCatalog(
   });
 
   if (filters.type) params.set("item_type", `eq.${filters.type}`);
+  else if (filters.types?.length)
+    params.set("item_type", `in.(${filters.types.join(",")})`);
   if (filters.type === "product" && filters.category)
     params.set("product.store_key", `eq.${filters.category}`);
   if (filters.featured) params.set("featured", "eq.true");

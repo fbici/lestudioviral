@@ -16,6 +16,7 @@ const server = await createServer({
 });
 const previous = globalThis.fetch;
 const checks = [];
+const queries = [];
 process.env.NEXT_PUBLIC_SUPABASE_URL = "https://db.example.test";
 process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "fixture-only";
 function elements(node, result = []) {
@@ -33,6 +34,7 @@ function elements(node, result = []) {
 try {
   globalThis.fetch = async (input) => {
     const url = new URL(String(input));
+    queries.push(url);
     if (url.pathname.endsWith("catalog_items"))
       return Response.json(
         ["lsv", "academi-digital"].map((key, i) => ({
@@ -102,6 +104,24 @@ try {
   );
   checks.push(
     "Actual boutique page includes published previews from both shops; actual home discovery section receives both published ebooks without requiring featured status",
+  );
+  const { default: ProjectsPage } = await server.ssrLoadModule(
+    "/app/projets/page.tsx",
+  );
+  for (const locale of ["fr", "en"]) {
+    queries.length = 0;
+    await ProjectsPage({ locale, searchParams: Promise.resolve({}) });
+    const q = queries.find((u) =>
+      u.pathname.endsWith("catalog_items"),
+    ).searchParams;
+    assert.equal(q.get("item_type"), "in.(project,experiment)");
+    assert.equal(
+      q.get("translation.locale"),
+      locale === "en" ? "in.(en,fr)" : "eq.fr",
+    );
+  }
+  checks.push(
+    "Actual ProjectsPage FR/EN requests only projects/experiments, not shop products or creative Studio content; English publication preference preserved",
   );
   fs.mkdirSync("../docs/validation-home-catalog", { recursive: true });
   fs.writeFileSync(

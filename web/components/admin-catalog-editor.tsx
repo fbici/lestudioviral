@@ -52,6 +52,15 @@ type ProductDetails = {
   cover_image_url: string;
   faq: { question: string; answer: string }[];
 };
+export function mediaRoleForMime(mime: string) {
+  return mime.startsWith("video/")
+    ? "video"
+    : mime.startsWith("audio/")
+      ? "audio"
+      : mime === "application/pdf"
+        ? "document"
+        : "gallery";
+}
 const root = "/bureau-prive-lsv-7c2a91e4f683b6d0";
 const blank = (locale: string): Translation => ({
   locale,
@@ -169,13 +178,7 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
         ...old,
         {
           media_id: d.id,
-          media_role: file.type.startsWith("video/")
-            ? "video"
-            : file.type.startsWith("audio/")
-              ? "audio"
-              : file.type === "application/pdf"
-                ? "document"
-                : "gallery",
+          media_role: mediaRoleForMime(file.type),
         },
       ]);
       setNotice("Média importé. Enregistrez la fiche pour l’associer.");
@@ -259,6 +262,18 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
           au même endroit.
         </p>
       </section>
+      <p className="contact-notice" role="note">
+        <strong>Destination publique : </strong>
+        {type === "product"
+          ? "Boutique et Produits. Pour un ebook, choisissez le type de produit « ebook »."
+          : type === "creative"
+            ? "Studio, avec les médias de la galerie."
+            : "Projets, dans la rubrique correspondante."}{" "}
+        Pour apparaître : statut « Publié », visibilité « Publique » et version
+        FR renseignée. « À la une » est facultatif.
+        {id &&
+          " Le type est fixé à la création pour préserver les relations de cette fiche."}
+      </p>
       {error && (
         <p role="alert" className="contact-notice contact-notice--error">
           {error}
@@ -351,7 +366,9 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
             <h2>Galerie et documents</h2>
             <p>
               Importez des images, vidéos, sons ou PDF puis choisissez leur
-              rôle. La couverture du projet se choisit ici.
+              rôle. Ces fichiers deviennent publics après publication. Pour un
+              ebook payant, ajoutez sa couverture et son lien d’achat, pas le
+              PDF intégral.
             </p>
             <input
               type="file"
@@ -377,7 +394,13 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
                   )
                     setMedia([
                       ...media,
-                      { media_id: e.target.value, media_role: "gallery" },
+                      {
+                        media_id: e.target.value,
+                        media_role: mediaRoleForMime(
+                          library.find((a) => a.id === e.target.value)
+                            ?.mimeType || "",
+                        ),
+                      },
                     ]);
                 }}
               >

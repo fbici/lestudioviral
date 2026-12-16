@@ -37,12 +37,7 @@ export default async function ProjectsPage({
   const t = translator(locale);
   const first = (value: string | string[] | undefined) =>
     Array.isArray(value) ? value[0] : value;
-  const validTypes: CatalogType[] = [
-    "project",
-    "product",
-    "creative",
-    "experiment",
-  ];
+  const validTypes: CatalogType[] = ["project", "experiment"];
   const params = await searchParams;
   const rawType = first(params.type);
   const type = validTypes.includes(rawType as CatalogType)
@@ -52,7 +47,8 @@ export default async function ProjectsPage({
   const yearNumber = Number(first(params.year));
   const progress = first(params.progress);
   const filters: CatalogFilters = {
-    locale: "fr" as const,
+    locale,
+    types: ["project", "experiment"],
     query: first(params.q)?.trim().slice(0, 80),
     type,
     category: first(params.category),
@@ -134,8 +130,6 @@ export default async function ProjectsPage({
           <select id="type" name="type" defaultValue={type ?? ""}>
             <option value="">{t("Tous les types")}</option>
             <option value="project">{t("Projet")}</option>
-            <option value="product">{t("Produit")}</option>
-            <option value="creative">{t("Création")}</option>
             <option value="experiment">{t("Expérimentation")}</option>
           </select>
         </div>

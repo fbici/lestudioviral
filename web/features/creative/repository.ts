@@ -52,7 +52,18 @@ export async function listCreative(locale: "fr" | "en", type?: string) {
     or: `(published_at.is.null,published_at.lte.${new Date().toISOString()})`,
     order: "featured.desc,sort_order.asc,published_at.desc.nullslast",
   });
-  if (type) params.set("media.media_role", `eq.${type}`);
+  if (type) {
+    params.set(
+      "select",
+      params
+        .get("select")!
+        .replace(
+          "media:catalog_item_media(",
+          "media:catalog_item_media!inner(",
+        ),
+    );
+    params.set("media.media_role", `eq.${type}`);
+  }
   const result = await queryPublicRest<CreativeRow[]>("catalog_items", params);
   const items = (result.data ?? []).flatMap((row) => {
     const translation = pickPublicationTranslation(row.translation, locale);

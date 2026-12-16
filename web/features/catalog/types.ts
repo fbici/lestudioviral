@@ -1,4 +1,9 @@
-export const catalogTypes = ["project", "product", "creative", "experiment"] as const;
+export const catalogTypes = [
+  "project",
+  "product",
+  "creative",
+  "experiment",
+] as const;
 export type CatalogType = (typeof catalogTypes)[number];
 
 export type CatalogTranslation = {
@@ -19,7 +24,12 @@ export type CatalogTranslation = {
 export type CatalogItem = {
   id: string;
   item_type: CatalogType;
-  progress_status: "unspecified" | "planned" | "in_progress" | "paused" | "completed";
+  progress_status:
+    | "unspecified"
+    | "planned"
+    | "in_progress"
+    | "paused"
+    | "completed";
   featured: boolean;
   start_date: string | null;
   completion_date: string | null;
@@ -27,14 +37,25 @@ export type CatalogItem = {
   technologies: { id: string; name: string; slug: string }[];
   categories: { id: string; name: string; slug: string }[];
   links: { id: string; label: string; url: string; link_type: string }[];
-  media: { url: string; mime_type: string; alt: string; role: string; caption: string | null }[];
-  product?: { store_key: "lsv" | "academi-digital"; cover_image_url: string | null; external_purchase_url: string | null } | null;
+  media: {
+    url: string;
+    mime_type: string;
+    alt: string;
+    role: string;
+    caption: string | null;
+  }[];
+  product?: {
+    store_key: "lsv" | "academi-digital";
+    cover_image_url: string | null;
+    external_purchase_url: string | null;
+  } | null;
 };
 
 export type CatalogFilters = {
   locale: "fr" | "en";
   query?: string;
   type?: CatalogType;
+  types?: CatalogType[];
   category?: string;
   technology?: string;
   year?: number;
