@@ -929,6 +929,10 @@ for (const format of ["video", "series", "music"]) {
       format,
       videoUrl:
         format === "music" ? "" : "https://www.youtube.com/watch?v=abcdefghijk",
+      videoUrl2:
+        format === "music"
+          ? ""
+          : "https://www.tiktok.com/@fixture/video/123456789",
       episodeCount: format === "series" ? 8 : null,
     },
   };
@@ -942,8 +946,109 @@ for (const format of ["video", "series", "music"]) {
     ])
   ).rows[0];
   assert.equal(detail.format, format);
+  assert.equal(
+    detail.video_url_secondary,
+    format === "music" ? null : studioData.creative.videoUrl2,
+  );
   assert.equal(detail.episode_count, format === "series" ? 8 : null);
   await db.exec("reset role");
+  if (format === "video") {
+    await assert.rejects(
+      db.query("select cms_save_catalog($1,$2)", [
+        {
+          ...studioData,
+          id: studioId,
+          translations: [
+            { ...studioData.translations[0], title: "Bad second link" },
+          ],
+          creative: {
+            ...studioData.creative,
+            videoUrl2: "https://evil.test/video",
+          },
+        },
+        admin,
+      ]),
+    );
+    assert.equal(
+      (
+        await db.query(
+          "select title from catalog_item_translations where item_id=$1 and locale='fr'",
+          [studioId],
+        )
+      ).rows[0].title,
+      "Studio video",
+    );
+    assert.equal(
+      (
+        await db.query(
+          "select video_url_secondary from creative_details where item_id=$1",
+          [studioId],
+        )
+      ).rows[0].video_url_secondary,
+      studioData.creative.videoUrl2,
+    );
+    const older = { ...studioData.creative };
+    delete older.videoUrl2;
+    await db.query("select cms_save_catalog($1,$2)", [
+      { ...studioData, id: studioId, creative: older },
+      admin,
+    ]);
+    assert.equal(
+      (
+        await db.query(
+          "select video_url_secondary from creative_details where item_id=$1",
+          [studioId],
+        )
+      ).rows[0].video_url_secondary,
+      studioData.creative.videoUrl2,
+    );
+    await db.query("select cms_save_catalog($1,$2)", [
+      {
+        ...studioData,
+        id: studioId,
+        creative: { ...studioData.creative, videoUrl2: "" },
+      },
+      admin,
+    ]);
+    assert.equal(
+      (
+        await db.query(
+          "select video_url_secondary from creative_details where item_id=$1",
+          [studioId],
+        )
+      ).rows[0].video_url_secondary,
+      null,
+    );
+    await db.query("select cms_save_catalog($1,$2)", [
+      { ...studioData, id: studioId },
+      admin,
+    ]);
+    await db.query("select cms_save_catalog($1,$2)", [
+      {
+        ...studioData,
+        id: studioId,
+        media: [
+          { media_id: studioCover, media_role: "cover" },
+          { media_id: studioAudio, media_role: "audio" },
+        ],
+        creative: { format: "music", videoUrl: "", videoUrl2: "" },
+      },
+      admin,
+    ]);
+    assert.equal(
+      (
+        await db.query(
+          "select video_url_secondary from creative_details where item_id=$1",
+          [studioId],
+        )
+      ).rows[0].video_url_secondary,
+      null,
+    );
+    await db.query("select cms_save_catalog($1,$2)", [
+      { ...studioData, id: studioId },
+      admin,
+    ]);
+  }
   if (format === "music") {
     await assert.rejects(
       db.query("select cms_save_catalog($1,$2)", [
@@ -1020,7 +1125,7 @@ assert.equal(
 );
 await db.exec("reset role");
 checks.push(
-  "Studio video/series/music saved atomically; public format/count and images/audio follow publication; invalid music rolls back translation/media; scheduled/draft details private; direct authenticated DB admin denied at AAL1, allowed only active admin AAL2",
+  "Studio primary/secondary links saved, removed and rolled back atomically; old clients preserve secondary, format switch clears it; Studio video/series/music saved atomically; public format/count and images/audio follow publication; invalid music rolls back translation/media; scheduled/draft details private; direct authenticated DB admin denied at AAL1, allowed only active admin AAL2",
 );
 fs.mkdirSync("../docs/validation-cms", { recursive: true });
 fs.writeFileSync(

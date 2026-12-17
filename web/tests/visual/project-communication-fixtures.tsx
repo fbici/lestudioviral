@@ -55,16 +55,49 @@ export const communicationProject: CatalogItem = {
     },
   ],
 };
+export const relatedProjectFixtures: CatalogItem[] = [
+  "LSV.ai — La création numérique accessible à tous",
+  "AutoZone 229 — La plateforme de vente et d’achat de véhicules en ligne",
+  "Orientia — La plateforme intelligente d’orientation universitaire",
+].map((title, i) => ({
+  ...communicationProject,
+  id: `related-${i}`,
+  progress_status: i === 1 ? "completed" : "in_progress",
+  translation: {
+    ...communicationProject.translation,
+    title,
+    slug: `related-${i}`,
+    excerpt:
+      "Une expérience numérique imaginée pour simplifier le quotidien et ouvrir de nouvelles perspectives.",
+  },
+  media:
+    i === 2
+      ? []
+      : [
+          {
+            ...communicationProject.media[0],
+            url:
+              i === 0
+                ? "/images/digital-suite.jpg"
+                : "/images/studio-interior.jpg",
+          },
+        ],
+}));
 export const communicationFixtures = Object.fromEntries(
   (["fr", "en"] as const).flatMap((locale) => [
     [
       `detail-communication-dev-${locale}`,
-      <ProjectCase item={communicationProject} locale={locale} />,
+      <ProjectCase
+        item={communicationProject}
+        related={relatedProjectFixtures}
+        locale={locale}
+      />,
     ],
     [
       `detail-communication-live-${locale}`,
       <ProjectCase
         item={{ ...communicationProject, progress_status: "completed" }}
+        related={relatedProjectFixtures}
         locale={locale}
       />,
     ],

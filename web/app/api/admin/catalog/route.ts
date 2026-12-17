@@ -66,6 +66,29 @@ async function save(request: Request, patch: boolean) {
       400,
     );
   }
+  // Older deployed RPCs ignore unknown JSON keys. Fail before saving rather than
+  // silently discarding a requested second link when migration 007 is missing.
+  if ((data.creative as { videoUrl2?: string } | undefined)?.videoUrl2) {
+    const capability = await adminFetch(
+      auth,
+      "creative_details?select=video_url_secondary&limit=0",
+    );
+    if (!capability.ok) {
+      const failure = (await capability.json().catch(() => ({}))) as {
+        code?: string;
+      };
+      return adminJson(
+        {
+          error: ["42703", "PGRST204", "42P01", "PGRST205"].includes(
+            failure.code || "",
+          )
+            ? "Le second lien nécessite la migration 202612130007_creative_video_alternatives.sql. Aucun changement n’a été appliqué."
+            : "Impossible de vérifier les liens vidéo. Aucun changement n’a été appliqué. Réessayez.",
+        },
+        503,
+      );
+    }
+  }
   const response = await adminFetch(auth, "rpc/cms_save_catalog", {
     method: "POST",
     body: JSON.stringify({ p_data: data, p_admin: auth.adminId }),

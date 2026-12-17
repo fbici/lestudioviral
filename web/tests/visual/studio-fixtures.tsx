@@ -27,6 +27,10 @@ export const studioItems: CreativeItem[] = (
         : format === "video"
           ? "https://www.youtube.com/watch?v=abcdefghijk"
           : null,
+    video_url_secondary:
+      format === "music"
+        ? null
+        : "https://www.facebook.com/studio/videos/12345678",
     episode_count: format === "series" ? 8 : null,
   },
   media: [
@@ -75,6 +79,18 @@ export const studioFixtures = {
           </section>
         </main>,
       ],
+      ...(["video", "series"] as const).map((format) => [
+        `detail-studio-${format}-${locale}`,
+        <main className="studio-detail-page">
+          <CreativeCards
+            items={studioItems.filter(
+              (item) => item.details?.format === format,
+            )}
+            locale={locale}
+            detail
+          />
+        </main>,
+      ]),
       [
         `detail-studio-music-${locale}`,
         <main className="studio-detail-page">

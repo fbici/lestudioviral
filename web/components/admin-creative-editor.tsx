@@ -73,6 +73,7 @@ export function AdminCreativeEditor({
     [cover, setCover] = useState(""),
     [media, setMedia] = useState<Media[]>([]),
     [videoUrl, setVideoUrl] = useState(""),
+    [videoUrl2, setVideoUrl2] = useState(""),
     [episodes, setEpisodes] = useState(""),
     [status, setStatus] = useState("draft"),
     [visibility, setVisibility] = useState("private"),
@@ -108,6 +109,7 @@ export function AdminCreativeEditor({
                     : "gallery"),
           );
           setVideoUrl(detail?.video_url || "");
+          setVideoUrl2(detail?.video_url_secondary || "");
           setEpisodes(String(detail?.episode_count || ""));
           setTranslations(item.translations || [blank("fr")]);
           setCover(resolveProductCover(null, files) || "");
@@ -185,7 +187,12 @@ export function AdminCreativeEditor({
         body: JSON.stringify({
           ...(id ? { id } : {}),
           type: "creative",
-          creative: { format: kind, videoUrl, episodeCount: episodes },
+          creative: {
+            format: kind,
+            videoUrl,
+            videoUrl2,
+            episodeCount: episodes,
+          },
           translations: translations.filter(
             (t) => t.locale === "fr" || t.title || t.slug,
           ),
@@ -343,6 +350,31 @@ export function AdminCreativeEditor({
                     : "Ce lien ne correspond pas à une vidéo prise en charge."}
                 </p>
               )}
+              <label className="admin-field">
+                {kind === "series"
+                  ? "Autre lien de l’épisode 1 (facultatif)"
+                  : "Autre lien de la vidéo (facultatif)"}
+                <input
+                  name="videoUrl2"
+                  value={videoUrl2}
+                  onChange={(e) => setVideoUrl2(e.target.value)}
+                  type="url"
+                  maxLength={1500}
+                  placeholder="https://www.tiktok.com/@…/video/…"
+                />
+              </label>
+              <p>
+                Proposez la même vidéo sur une deuxième plateforme, par exemple
+                YouTube et TikTok. Un seul lien suffit ; le second est
+                facultatif.
+              </p>
+              {videoUrl2 && (
+                <p className="studio-link-feedback">
+                  {socialVideo(videoUrl2)
+                    ? `Deuxième plateforme : ${socialVideo(videoUrl2)!.platform}`
+                    : "Ce second lien ne correspond pas à une vidéo prise en charge."}
+                </p>
+              )}
               {kind === "series" && (
                 <>
                   <label className="admin-field">
@@ -358,9 +390,9 @@ export function AdminCreativeEditor({
                     />
                   </label>
                   <p>
-                    Une seule affiche et une seule fiche pour toute la série. Le
-                    lien ouvre l’épisode 1 ; les autres épisodes se trouvent sur
-                    le compte de la plateforme.
+                    Une seule affiche et une seule fiche pour toute la série.
+                    Les liens ouvrent le même épisode 1 ; les autres épisodes se
+                    trouvent sur le compte de la plateforme.
                   </p>
                 </>
               )}

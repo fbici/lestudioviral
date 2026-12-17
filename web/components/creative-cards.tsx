@@ -25,7 +25,18 @@ export function CreativeCards({
             m.mimeType.startsWith("image/") &&
             ["cover", "gallery"].includes(m.role),
         );
-        const video = socialVideo(item.details?.video_url);
+        const videos = [
+          item.details?.video_url,
+          item.details?.video_url_secondary,
+        ]
+          .flatMap((url) => {
+            const video = socialVideo(url);
+            return video ? [video] : [];
+          })
+          .filter(
+            (video, index, all) =>
+              all.findIndex((v) => v.url === video.url) === index,
+          );
         const format =
           item.details?.format ||
           (item.media.some((m) => m.mimeType.startsWith("audio/"))
@@ -107,22 +118,39 @@ export function CreativeCards({
                     />
                   </div>
                 ))}
-              {video && (
-                <a
-                  href={video.url}
-                  className="lux-button"
-                  target="_blank"
-                  rel="noopener noreferrer"
+              {videos.length > 0 && (
+                <div
+                  className="studio-video-links"
+                  role="group"
+                  aria-label={
+                    en
+                      ? "Choose a video platform"
+                      : "Choisir une plateforme vidéo"
+                  }
                 >
-                  {format === "series"
-                    ? en
-                      ? "Watch episode 1"
-                      : "Voir l’épisode 1"
-                    : en
-                      ? "Watch the video"
-                      : "Voir la vidéo"}{" "}
-                  · {video.platform} ↗
-                </a>
+                  {videos.map((video, index) => (
+                    <a
+                      key={video.url}
+                      href={video.url}
+                      className={
+                        index === 0
+                          ? "lux-button"
+                          : "lux-button lux-button--outline"
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {format === "series"
+                        ? en
+                          ? "Watch episode 1"
+                          : "Voir l’épisode 1"
+                        : en
+                          ? "Watch the video"
+                          : "Voir la vidéo"}{" "}
+                      · {video.platform} ↗
+                    </a>
+                  ))}
+                </div>
               )}
               {format === "series" && (
                 <p className="studio-publication__note">

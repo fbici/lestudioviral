@@ -7,6 +7,7 @@ import {
   projectAccessPath,
 } from "../features/catalog/project-publication";
 import { Icon } from "./ui/icon";
+import { shortDescription } from "../features/offers/presentation";
 const progress = {
   fr: {
     unspecified: "Non précisé",
@@ -252,30 +253,63 @@ export function ProjectCase({
               {en ? "All projects" : "Tous les projets"} ↗
             </Link>
           </div>
-          <div>
+          <div className="case-related__grid">
             {related.map((entry) => {
-              const image = entry.media.find((media) =>
-                media.mime_type.startsWith("image/"),
-              );
+              const image =
+                entry.media.find(
+                  (media) =>
+                    media.role === "cover" &&
+                    media.mime_type.startsWith("image/"),
+                ) ||
+                entry.media.find((media) =>
+                  media.mime_type.startsWith("image/"),
+                );
               return (
                 <Link
                   key={entry.id}
+                  className="case-related-card"
                   href={`${index}/${encodeURIComponent(entry.translation.slug)}`}
                 >
-                  {image ? (
-                    <img src={image.url} alt={image.alt} loading="lazy" />
-                  ) : (
-                    <div className="case-related-placeholder">
-                      <Icon name="layers" width="40" height="40" />
+                  <div className="case-related-card__visual">
+                    {image ? (
+                      <img src={image.url} alt={image.alt} loading="lazy" />
+                    ) : (
+                      <div className="case-related-placeholder">
+                        <Icon name="layers" width="40" height="40" />
+                      </div>
+                    )}
+                    <i className="case-related-card__arrow" aria-hidden="true">
+                      ↗
+                    </i>
+                  </div>
+                  <div className="case-related-card__body">
+                    <div className="case-related-card__meta">
+                      {entry.categories[0] && (
+                        <span>{entry.categories[0].name}</span>
+                      )}
+                      {entry.progress_status !== "unspecified" && (
+                        <span className="case-related-card__status">
+                          {progress[locale][entry.progress_status]}
+                        </span>
+                      )}
                     </div>
-                  )}
-                  <span>{entry.categories[0]?.name || "LE STUDIO VIRAL"}</span>
-                  <ContentLanguageNote
-                    locale={locale}
-                    contentLocale={entry.translation.locale}
-                  />
-                  <h3>{entry.translation.title}</h3>
-                  <b>{en ? "Explore" : "Découvrir"} ↗</b>
+                    <ContentLanguageNote
+                      locale={locale}
+                      contentLocale={entry.translation.locale}
+                    />
+                    <h3 lang={entry.translation.locale}>
+                      {entry.translation.title}
+                    </h3>
+                    {entry.translation.excerpt && (
+                      <p lang={entry.translation.locale}>
+                        {shortDescription(entry.translation.excerpt, 145)}
+                      </p>
+                    )}
+                    <div className="case-related-card__footer">
+                      {en ? "Explore the project" : "Découvrir le projet"}
+                      <i aria-hidden="true">↗</i>
+                    </div>
+                  </div>
                 </Link>
               );
             })}

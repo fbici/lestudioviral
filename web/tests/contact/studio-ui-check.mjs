@@ -26,7 +26,27 @@ try {
       assert.equal(await p.locator("iframe").count(), 0);
       assert.equal(
         await p
+          .locator(".studio-publication--video .studio-video-links a")
+          .count(),
+        2,
+      );
+      assert.equal(
+        await p
+          .locator(".studio-publication--series .studio-video-links a")
+          .count(),
+        2,
+      );
+      assert.ok(
+        (
+          await p
+            .locator(".studio-publication--video .studio-video-links")
+            .innerText()
+        ).includes("Facebook"),
+      );
+      assert.equal(
+        await p
           .locator(".studio-publication--series a[target=_blank]")
+          .first()
           .getAttribute("href"),
         "https://www.tiktok.com/@fixture/video/123456789",
       );
@@ -92,6 +112,7 @@ try {
       creative: {
         format: payload.creative.format,
         video_url: payload.creative.videoUrl,
+        video_url_secondary: payload.creative.videoUrl2,
         episode_count: payload.creative.episodeCount,
       },
       media: payload.media.map((m) => ({
@@ -158,6 +179,14 @@ try {
       await p
         .locator("[name=videoUrl]")
         .fill("https://www.youtube.com/watch?v=abcdefghijk");
+    if (kind !== "music") {
+      await p
+        .locator("[name=videoUrl2]")
+        .fill("https://www.tiktok.com/@fixture/video/123456789");
+      await p
+        .getByText("Deuxième plateforme : TikTok", { exact: true })
+        .waitFor();
+    }
     if (kind === "series") await p.locator("[name=episodeCount]").fill("8");
     if (kind === "music") {
       assert.equal(await p.locator("[name=videoUrl]").count(), 0);
@@ -176,6 +205,11 @@ try {
     await p.getByText("Fiche enregistrée.", { exact: false }).waitFor();
     assert.equal(payload.type, "creative");
     assert.equal(payload.creative.format, kind);
+    if (kind !== "music")
+      assert.equal(
+        payload.creative.videoUrl2,
+        "https://www.tiktok.com/@fixture/video/123456789",
+      );
     assert.ok(payload.media.some((m) => m.media_role === "cover"));
     if (kind === "series") assert.equal(payload.creative.episodeCount, "8");
     if (kind === "music")
@@ -187,6 +221,15 @@ try {
       await p.getByLabel("Titre", { exact: true }).inputValue(),
       `Création ${kind}`,
     );
+    if (kind !== "music") {
+      assert.equal(
+        await p.locator("[name=videoUrl2]").inputValue(),
+        "https://www.tiktok.com/@fixture/video/123456789",
+      );
+      await p
+        .locator("[name=videoUrl2]")
+        .fill("https://www.facebook.com/studio/videos/12345678");
+    }
     await p
       .getByRole("button", {
         name: "Enregistrer les modifications",
@@ -195,10 +238,41 @@ try {
       .click();
     await p.getByText("Fiche enregistrée.", { exact: false }).waitFor();
     assert.equal(payload.id, id);
+    if (kind !== "music")
+      assert.equal(
+        payload.creative.videoUrl2,
+        "https://www.facebook.com/studio/videos/12345678",
+      );
     assert.equal(payload.creative.format, kind);
   }
   checks.push(
     "Actual dedicated editor: three create/reopen/PATCH flows, direct poster upload, series count + episode 1, music audio upload retained, no project/product fields",
+  );
+  for (const width of [1376, 390])
+    for (const locale of ["fr", "en"])
+      for (const kind of ["video", "series"]) {
+        await p.setViewportSize({ width, height: 950 });
+        await p.goto(base + `detail-studio-${kind}-${locale}`, {
+          waitUntil: "networkidle",
+        });
+        assert.equal(await p.locator("main h1").count(), 1);
+        const links = p.locator(".studio-video-links a");
+        assert.equal(await links.count(), 2);
+        assert.ok((await links.nth(1).innerText()).includes("Facebook"));
+        if (kind === "series")
+          assert.ok(
+            (await links.first().innerText()).includes(
+              locale === "en" ? "episode 1" : "épisode 1",
+            ),
+          );
+        assert.ok(
+          await p.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+      }
+  checks.push(
+    "Two external social options on FR/EN standalone video and single-series detail, desktop/mobile, with automatic labels and no overflow",
   );
   let enabled = false,
     lastAction;

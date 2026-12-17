@@ -9,6 +9,7 @@ export type CreativeKind = (typeof creativeKinds)[number];
 export type CreativeDetails = {
   format: CreativeKind;
   video_url: string | null;
+  video_url_secondary?: string | null;
   episode_count: number | null;
 };
 export function socialVideo(
@@ -80,10 +81,20 @@ export function validateCreative(value: unknown) {
   const format = v.format as CreativeKind;
   const raw = typeof v.videoUrl === "string" ? v.videoUrl.trim() : "";
   const video = raw ? socialVideo(raw) : null;
-  if (raw && !video)
+  if (raw.length > 1500 || (raw && !video))
     throw new Error(
       "Utilisez le lien HTTPS d’une vidéo YouTube, TikTok ou Facebook.",
     );
+  const raw2 = typeof v.videoUrl2 === "string" ? v.videoUrl2.trim() : "";
+  const video2 = raw2 ? socialVideo(raw2) : null;
+  if (raw2.length > 1500 || (raw2 && !video2))
+    throw new Error(
+      "Le second lien doit être une vidéo HTTPS YouTube, TikTok ou Facebook.",
+    );
+  if (raw2 && !video)
+    throw new Error("Renseignez d’abord le premier lien vidéo.");
+  if (video2 && video?.url === video2.url)
+    throw new Error("Les deux liens vidéo doivent être différents.");
   const count =
     v.episodeCount === "" || v.episodeCount == null
       ? null
@@ -96,6 +107,12 @@ export function validateCreative(value: unknown) {
   return {
     format,
     videoUrl: format === "video" || format === "series" ? video?.url || "" : "",
+    ...(v.videoUrl2 !== undefined
+      ? {
+          videoUrl2:
+            format === "video" || format === "series" ? video2?.url || "" : "",
+        }
+      : {}),
     episodeCount: format === "series" ? count : null,
   };
 }

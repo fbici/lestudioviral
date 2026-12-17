@@ -106,6 +106,24 @@ assert.doesNotThrow(() =>
 checks.push(
   "Actual validator accepts dedicated video/series/music and rejects invalid series count, missing public cover/audio/link; incomplete video drafts remain saveable",
 );
+assert.equal(
+  (
+    validateCatalog({
+      ...base,
+      creative: {
+        ...base.creative,
+        videoUrl2: "https://www.tiktok.com/@fixture/video/123456789",
+      },
+    }).creative as { videoUrl2: string }
+  ).videoUrl2,
+  "https://www.tiktok.com/@fixture/video/123456789",
+);
+for (const creative of [
+  { ...base.creative, videoUrl2: "https://evil.test/video" },
+  { ...base.creative, videoUrl2: base.creative.videoUrl },
+  { format: "video", videoUrl2: "https://fb.watch/ABCDE/" },
+])
+  assert.throws(() => validateCatalog({ ...base, creative }));
 const old = globalThis.fetch;
 process.env.NEXT_PUBLIC_SUPABASE_URL = "https://db.fixture.test";
 process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "fixture";
@@ -140,6 +158,7 @@ try {
                 {
                   format,
                   video_url: "https://youtu.be/abcdefghijk",
+                  video_url_secondary: "https://fb.watch/ABCDE/",
                   episode_count: 5,
                 },
               ]
@@ -174,6 +193,10 @@ try {
     ["video", "series"],
   );
   assert.ok(videos.items.every((i) => i.media[0].role === "cover"));
+  assert.equal(
+    videos.items[1].details?.video_url_secondary,
+    "https://fb.watch/ABCDE/",
+  );
   assert.equal((await listCreative("fr", "audio")).items[0].id, "music");
   assert.equal((await getCreative("video", "fr"))?.title, "video");
   assert.equal(seen.at(-1)?.searchParams.get("translation.slug"), "eq.video");

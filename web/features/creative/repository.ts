@@ -78,7 +78,12 @@ function map(row: Row, locale: "fr" | "en"): CreativeItem | null {
     contentLocale: t.locale,
     type: row.item_type,
     details: detail
-      ? { ...detail, video_url: socialVideo(detail.video_url)?.url || null }
+      ? {
+          ...detail,
+          video_url: socialVideo(detail.video_url)?.url || null,
+          video_url_secondary:
+            socialVideo(detail.video_url_secondary)?.url || null,
+        }
       : null,
     media,
   };
@@ -86,7 +91,7 @@ function map(row: Row, locale: "fr" | "en"): CreativeItem | null {
 async function query(locale: "fr" | "en", slug?: string) {
   const params = new URLSearchParams({
     select:
-      "id,item_type,creative:creative_details(format,video_url,episode_count),translation:catalog_item_translations!inner(locale,title,slug,excerpt,description),media:catalog_item_media(media_role,sort_order,caption,asset:media_assets!inner(storage_key,mime_type,alt_text))",
+      "id,item_type,creative:creative_details(*),translation:catalog_item_translations!inner(locale,title,slug,excerpt,description),media:catalog_item_media(media_role,sort_order,caption,asset:media_assets!inner(storage_key,mime_type,alt_text))",
     item_type: "eq.creative",
     status: "eq.published",
     visibility: "eq.public",
@@ -103,12 +108,7 @@ async function query(locale: "fr" | "en", slug?: string) {
   if (result.error === "query") {
     params.set(
       "select",
-      params
-        .get("select")!
-        .replace(
-          "creative:creative_details(format,video_url,episode_count),",
-          "",
-        ),
+      params.get("select")!.replace("creative:creative_details(*),", ""),
     );
     result = await queryPublicRest<Row[]>("catalog_items", params);
   }

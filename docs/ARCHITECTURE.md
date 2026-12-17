@@ -15,7 +15,7 @@ Les lectures publiques respectent statut, visibilité et date de publication. Un
 
 - **Boutique** : deux enseignes ; produits et ebooks, jamais une section produits dans Studio. Le portail présente les enseignes, pas une liste d’ebooks.
 - **Projets** : présentation dédiée, avancement et accès externe. La page d’attente/accès utilise le visuel plein écran sans en-tête ni pied de page. C’est une présentation, pas une garantie de confidentialité : garder les données sensibles privées/en brouillon.
-- **Studio** : fiche dédiée, pas une fiche projet. Vidéo indépendante : titre, description, couverture et URL HTTPS YouTube/TikTok/Facebook. Série : **une seule fiche**, affiche, nombre d’épisodes, URL de l’épisode 1 uniquement. Musique : titre, description, image et audio importé. Galerie et édition existantes conservées.
+- **Studio** : fiche dédiée, pas une fiche projet. Vidéo indépendante : titre, description, couverture et une ou deux URL HTTPS YouTube/TikTok/Facebook. Série : **une seule fiche**, affiche, nombre d’épisodes, un ou deux liens vers le même épisode 1 uniquement. Musique : titre, description, image et audio importé. Galerie et édition existantes conservées.
 - **Médias** : import authentifié, type/signature/taille vérifiés, stockage R2 privé ; exposition via l’API et les relations publiées. Requêtes byte-range supportées pour l’audio, sans contourner les contrôles d’accès.
 
 ## Hero Studio
