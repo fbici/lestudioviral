@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { StudioSignals } from "./studio-signals";
-import { ClockworkLens } from "./visuals/clockwork-lens";
+import { StudioShowcase } from "./studio-showcase";
 import type { Locale } from "../lib/i18n";
 export function StudioHero({
   locale = "fr",
@@ -27,9 +27,7 @@ export function StudioHero({
         </Link>
       </div>
       <StudioSignals locale={locale} />
-      <div className="creative-hero__visual" aria-hidden="true">
-        <ClockworkLens locale={locale} />
-      </div>
+      <StudioShowcase locale={locale} />
     </section>
   );
 }

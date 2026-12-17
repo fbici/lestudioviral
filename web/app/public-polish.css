@@ -1888,3 +1888,90 @@ body:has(.project-unavailable--fullscreen) #site-content {
     height: 310px;
   }
 }
+
+/* Studio-only sequence: the portrait film fits, it is never cropped or stretched. */
+#site-content .studio-showcase {
+  z-index: 3;
+  opacity: 1;
+  filter: none;
+  mask-image: none;
+  overflow: visible;
+  height: calc(100% - 32px);
+  max-height: 560px;
+}
+.studio-showcase__stage {
+  position: absolute;
+  inset: 4% 5% 18%;
+}
+.studio-showcase__scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 700ms ease, visibility 700ms;
+  pointer-events: none;
+}
+.studio-showcase__scene.is-current {
+  opacity: 1;
+  visibility: visible;
+}
+.studio-showcase__mechanism {
+  filter: brightness(1.35) saturate(.88);
+  mask-image: radial-gradient(ellipse, #000 42%, transparent 74%);
+}
+.studio-showcase[data-paused="true"] .lsv-mechanism__wheel,
+.studio-showcase[data-slide="video"] .lsv-mechanism__wheel {
+  animation-play-state: paused;
+}
+.studio-showcase__film video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.studio-showcase__controls {
+  position: absolute;
+  bottom: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border: 1px solid #c4a05b47;
+  border-radius: 50px;
+  background: #171915e8;
+}
+.studio-showcase__controls button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #b8b4a8;
+  background: transparent;
+  font: 500 11px var(--font-body, sans-serif);
+  cursor: pointer;
+}
+.studio-showcase__controls button[aria-pressed="true"] {
+  color: #f6d78c;
+  background: #c7a25719;
+}
+.studio-showcase__controls button:hover { color: #fff1cb; }
+.studio-showcase__controls button:disabled { opacity: .35; cursor: default; }
+.studio-showcase__controls button:focus-visible { outline: 2px solid #f6d78c; outline-offset: 2px; }
+.studio-showcase__line { width: 20px; height: 1px; background: #c4a05b66; }
+.studio-showcase__pause { margin-left: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .studio-showcase__scene { transition: none; }
+}
+
+@media (max-width: 600px) {
+  #site-content .studio-showcase { height: 300px; max-height: none; }
+}

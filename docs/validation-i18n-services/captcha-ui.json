@@ -1,9 +1,0 @@
-{
-  "status": "PASS",
-  "checks": [
-    "English form sends locale/language and contact action; in-flight duplicate blocked; expired token prompts refresh, then stale red notice clears while inputs remain",
-    "Server configuration failure is not disguised by a new green widget: notice retained, submit blocked until reload/configuration fix, direct email available"
-  ],
-  "errors": [],
-  "scope": "Mocked provider/API, no real token or email"
-}

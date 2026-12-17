@@ -1,1 +1,0 @@
-PASS — tsc --noEmit after Worker type generation.

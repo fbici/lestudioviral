@@ -1,1 +1,0 @@
-PASS 34 admin viewports, 6 interaction checks.

@@ -1,9 +1,0 @@
-{
-  "status": "PASS",
-  "checks": [
-    "Plain enumerations after a colon become semantic lists without rewriting words; prose without a cue and explicit Markdown remain intact",
-    "Project communication states explicit, old unspecified/completed projects keep their presentation; real validator preserves cover/gallery/link and rejects incomplete or unsafe links",
-    "Actual project-only repository preserves publication/date/locale gates, cover-first gallery order and rejects private/unsafe external links"
-  ],
-  "scope": "Actual helpers/validator/repository, mocked REST, no production data"
-}

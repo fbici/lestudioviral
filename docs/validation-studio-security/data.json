@@ -1,9 +1,0 @@
-{
-  "status": "PASS",
-  "checks": [
-    "Exact HTTPS social video URLs validated without fetching untrusted hosts; supported YouTube/TikTok/Facebook links, no embed/autoplay/tracking requests",
-    "Actual validator accepts dedicated video/series/music and rejects invalid series count, missing public cover/audio/link; incomplete video drafts remain saveable",
-    "Actual public repository: creative-only, FR fallback, dedicated details object/array, social-only video filtering retains covers, music filtering, detail route lookup, legacy-schema fallback"
-  ],
-  "scope": "Actual validators/repository; simulated REST, no production data"
-}

@@ -1,26 +1,17 @@
-# Le Studio Viral — application web
+# Application web du Studio Viral
 
-Application Next.js App Router déployée sur Cloudflare Workers au moyen de vinext.
+React 19 / TypeScript / Vinext, hébergé sur Cloudflare Workers.
 
-## Environnement requis
+Voir le [README principal](../README.md), les [règles d’architecture](../docs/ARCHITECTURE.md) et le [guide d’exploitation](../docs/EXPLOITATION.md).
 
-- Node.js `>=22.23.0` (le CLI Cloudflare actuellement verrouillé le requiert)
-- npm `11.17.0`
+Node.js `>=22.23.0`, npm `11.17.0`. Depuis ce dossier :
 
-Les versions des paquets sont verrouillées dans `package-lock.json`. Utiliser `npm ci` pour installer l'environnement reproductible.
-
-## Commandes
-
-```powershell
+```sh
 npm ci
 npm run dev
+npm run typecheck
 npm run build
-npm run start
+npm start -- --host 0.0.0.0 --port 5173
 ```
 
-`npm run deploy` est prévu pour un environnement Cloudflare configuré. Ne pas le lancer avant d'avoir défini les secrets et vérifié l'aperçu Worker.
-
-## Prototype Sprint 1
-
-La route d'accueil est une page de contrôle du socle technique; ce n'est pas encore le site public final. `GET /api/health` vérifie le routage d'un endpoint App Router. Aucune connexion Supabase, R2, authentification, ni donnée éditoriale n'est branchée à cette étape.
-
+`npm run deploy` est réservé à un environnement Cloudflare configuré, après vérification des migrations, secrets, compte et domaine. Aucun secret ne doit être ajouté au dépôt.

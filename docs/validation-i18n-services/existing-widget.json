@@ -1,9 +1,0 @@
-{
-  "status": "PASS",
-  "checks": [
-    "/contact: configured existing public key, contact action and fr locale reach widget; sending blocked without token",
-    "/en/contact: configured existing public key, contact action and en locale reach widget; sending blocked without token"
-  ],
-  "errors": [],
-  "scope": "Compiled Worker runtime with configured public key; public script mocked only for inspection. No secret retrieval, real challenge, valid token, storage or email. Destination validation pending."
-}

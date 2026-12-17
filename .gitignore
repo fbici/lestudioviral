@@ -8,3 +8,7 @@ web/.env*
 !web/.env.example
 *.tsbuildinfo
 npm-debug.log*
+
+# Generated test evidence — regenerate locally, keep scripts instead.
+docs/validation/
+docs/validation-*/

@@ -1,9 +1,0 @@
-{
-  "status": "PASS",
-  "checks": [
-    "Actual FR/EN storefront pages only show the selected shop, with no cross-shop switch; unscoped /produits redirects to the two-shop portal",
-    "Two-shop portal performs no product query and renders no ebooks; real homepage selects at most three ebooks, prioritising featured then newest publications",
-    "Actual ProjectsPage FR/EN requests only projects/experiments, not shop products or creative Studio content; English publication preference preserved"
-  ],
-  "scope": "Actual async page/component trees and repositories; simulated REST responses, no production data"
-}

@@ -1,8 +1,0 @@
-{
-  "status": "PASS",
-  "checks": [
-    "Actual validator accepts projects, creative work, experiments, products and ebook subtype; published-private rejected; ebook is not an independent catalog item_type",
-    "Real public repositories keep project/experiment, product and creative scopes distinct, EN preference preserved, matching media required for Studio filters; publication and scheduling gates unchanged"
-  ],
-  "scope": "Actual validators/repositories; simulated REST, no production data"
-}

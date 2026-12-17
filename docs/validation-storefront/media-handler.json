@@ -1,9 +1,0 @@
-{
-  "status": "PASS",
-  "checks": [
-    "Actual media handler serves authorised published image bytes with correct MIME",
-    "Private media unavailable anonymously; authenticated private preview stays no-store",
-    "Missing R2 object and invalid paths fail closed; authorised byte-range seeking returns 206, invalid range 416, private range cannot bypass authentication"
-  ],
-  "scope": "Real handler in workerd, auth/public RLS results/R2 mocked; no production access"
-}
