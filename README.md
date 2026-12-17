@@ -28,7 +28,7 @@ Les anciens guides par étape et captures de validation ont été retirés pour 
 - Pages FR/EN, projets, expertises, journal, contact et pages légales.
 - Deux boutiques ; produits et ebooks dans Boutique, créations dans Studio.
 - Formulaires Studio spécialisés : musique avec audio importé, vidéo externe avec couverture, série unique avec affiche/nombre d’épisodes/lien de l’épisode 1.
-- Hero Studio : alternance mécanisme animé (8 s) / vidéo verticale du logo (en entier, environ 10 s). Commandes manuelles, pause, son coupé, format 9:16 préservé ; pas d’alternance automatique si réduction des mouvements demandée. Aucune autre page ne charge cette vidéo.
+- Hero Studio : alternance mécanisme animé (8 s) / vidéo du logo (durée complète, environ 10 s). Commandes manuelles, pause, son coupé, affichage carré 1:1 avec recadrage centré du fichier vertical, sans déformation ; pas d’alternance automatique si réduction des mouvements demandée. Aucune autre page ne charge cette vidéo.
 - Administration, import de médias, journal d’audit, double facteur TOTP activable par le propriétaire. **Cloudflare Access non retenu**, sur décision du propriétaire ; aucune règle créée par cette intervention.
 - Contact conservé via Gmail/Brevo : `lestudioviral@gmail.com`.
 

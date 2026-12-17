@@ -78,7 +78,7 @@ try {
           muted: true,
           inline: true,
           paused: true,
-          fit: "contain",
+          fit: "cover",
         },
       );
       assert.ok(
@@ -89,6 +89,8 @@ try {
       const stage = root.locator(".studio-showcase__stage");
       const box = await stage.boundingBox();
       assert.ok(box.width > 150 && box.height > 150);
+      const frame = await video.boundingBox();
+      assert.ok(Math.abs(frame.width / frame.height - 1) < 0.01, "Video display is square at every breakpoint");
       const heroBox = await page.locator(".creative-hero").boundingBox();
       const controlBox = await root
         .locator(".studio-showcase__controls")
@@ -100,7 +102,7 @@ try {
       );
       assert.ok(
         box.y >= heroBox.y && box.y + box.height <= heroBox.y + heroBox.height,
-        "Full video fits inside hero",
+        "Square video presentation fits inside hero",
       );
       if ([1376, 390].includes(width))
         await page.screenshot({
@@ -203,7 +205,7 @@ try {
       {
         status: "PASS",
         checks: [
-          "8 FR/EN responsive views, original 10 wheels, contained portrait 720x1280 film, no overflow",
+          "8 FR/EN responsive views, original 10 wheels, square centered crop of original 720x1280 film, no overflow",
           "Reduced motion does not request the video or start playback; manual scene selection and play/pause work",
           "Real 8-second mechanism / complete 10-second video / mechanism / video automatic cycle",
           "Muted inline playback, offscreen pause/resume and fallback when the MP4 fails",

@@ -20,7 +20,7 @@ Les lectures publiques respectent statut, visibilité et date de publication. Un
 
 ## Hero Studio
 
-`studio-hero.tsx` garde le titre, l’introduction et le bouton publics. `studio-showcase.tsx` alterne dans le même emplacement le composant mécanique partagé (10 roues en rotation interne, pas un zoom) et `/images/logo-reveal_b03a1ecf.mp4`, fourni par le propriétaire, 720 × 1280, environ 10 secondes. La vidéo est affichée en `object-fit: contain`, sans recadrage ; `studio-logo-poster.jpg` est une image extraite du même fichier.
+`studio-hero.tsx` garde le titre, l’introduction et le bouton publics. `studio-showcase.tsx` alterne dans le même emplacement le composant mécanique partagé (10 roues en rotation interne, pas un zoom) et `/images/logo-reveal_b03a1ecf.mp4`, fourni par le propriétaire, 720 × 1280, environ 10 secondes. La vidéo est présentée dans un cadre carré 1:1 en `object-fit: cover`, recadrée au centre en haut et en bas sans déformer le logo ; le fichier original vertical reste inchangé ; `studio-logo-poster.jpg` est une image extraite du même fichier.
 
 L’alternance utilise 8 secondes de mécanisme puis la vidéo complète. Les boutons permettent de choisir une scène et de mettre les animations en pause. Lecture muette et inline ; pause hors écran/onglet masqué. Si la vidéo échoue, retour au mécanisme. La préférence système de réduction des mouvements empêche la lecture et l’alternance automatiques. La source MP4 n’est affectée qu’au premier passage demandé ; aucun chargement vidéo ajouté à l’accueil ou aux autres pages.
 

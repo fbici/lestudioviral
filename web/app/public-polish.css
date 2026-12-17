@@ -1889,7 +1889,7 @@ body:has(.project-unavailable--fullscreen) #site-content {
   }
 }
 
-/* Studio-only sequence: the portrait film fits, it is never cropped or stretched. */
+/* Studio-only sequence: square logo framing, centered crop without stretching. */
 #site-content .studio-showcase {
   z-index: 3;
   opacity: 1;
@@ -1940,22 +1940,24 @@ body:has(.project-unavailable--fullscreen) #site-content {
   animation-play-state: paused;
 }
 .studio-showcase__film {
+  container-type: size;
   mix-blend-mode: screen;
   min-width: 0;
   min-height: 0;
 }
 .studio-showcase__film video {
   display: block;
-  width: auto;
-  height: 100%;
-  aspect-ratio: 9 / 16;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  aspect-ratio: 1;
   max-width: 100%;
   max-height: 100%;
   min-height: 0;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
   border-radius: 0;
   mask-image:
-    linear-gradient(to right, transparent, #000 14%, #000 86%, transparent),
+    linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
     linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
   mask-composite: intersect;
 }
