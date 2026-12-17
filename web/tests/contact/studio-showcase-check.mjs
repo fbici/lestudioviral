@@ -37,6 +37,23 @@ try {
         "No MP4 download before requested/reduced motion",
       );
       assert.equal(await root.locator(".lsv-mechanism__wheel").count(), 10);
+      assert.equal(await page.locator(".studio-light-composition").count(), 0);
+      assert.equal(
+        await root.evaluate((n) => getComputedStyle(n).mixBlendMode),
+        "screen",
+      );
+      assert.ok(
+        await root.locator(".lsv-mechanism").evaluate((n) => {
+          const box = n.getBoundingClientRect(),
+            stage = n.parentElement.getBoundingClientRect();
+          return (
+            box.height <= stage.height + 1 &&
+            box.width <= stage.width + 1 &&
+            getComputedStyle(n).overflow === "hidden"
+          );
+        }),
+        "Entire mechanism fits the stage without oversized SVG overflow",
+      );
       const buttons = root.locator("button");
       await buttons.nth(1).click();
       await page.waitForFunction(

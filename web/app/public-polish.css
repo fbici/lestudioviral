@@ -1898,10 +1898,11 @@ body:has(.project-unavailable--fullscreen) #site-content {
   overflow: visible;
   height: calc(100% - 32px);
   max-height: 560px;
+  mix-blend-mode: screen;
 }
 .studio-showcase__stage {
   position: absolute;
-  inset: 4% 5% 18%;
+  inset: 2% 0 15%;
 }
 .studio-showcase__scene {
   position: absolute;
@@ -1918,20 +1919,45 @@ body:has(.project-unavailable--fullscreen) #site-content {
   visibility: visible;
 }
 .studio-showcase__mechanism {
-  filter: brightness(1.35) saturate(.88);
-  mask-image: radial-gradient(ellipse, #000 42%, transparent 74%);
+  filter: brightness(1.2) saturate(.88);
+  mask-image: none;
+  min-width: 0;
+  min-height: 0;
+}
+.studio-showcase__mechanism .lsv-mechanism {
+  width: auto;
+  height: 100%;
+  aspect-ratio: 600 / 640;
+  mask-image: radial-gradient(ellipse, #000 60%, transparent 80%);
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
 }
 .studio-showcase[data-paused="true"] .lsv-mechanism__wheel,
 .studio-showcase[data-slide="video"] .lsv-mechanism__wheel {
   animation-play-state: paused;
 }
+.studio-showcase__film {
+  mix-blend-mode: screen;
+  min-width: 0;
+  min-height: 0;
+}
 .studio-showcase__film video {
   display: block;
-  width: 100%;
+  width: auto;
   height: 100%;
+  aspect-ratio: 9 / 16;
+  max-width: 100%;
+  max-height: 100%;
   min-height: 0;
   object-fit: contain;
-  border-radius: 12px;
+  border-radius: 0;
+  mask-image:
+    linear-gradient(to right, transparent, #000 14%, #000 86%, transparent),
+    linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+  mask-composite: intersect;
 }
 .studio-showcase__controls {
   position: absolute;
@@ -1942,9 +1968,9 @@ body:has(.project-unavailable--fullscreen) #site-content {
   align-items: center;
   gap: 4px;
   padding: 3px 7px;
-  border: 1px solid #c4a05b47;
-  border-radius: 50px;
-  background: #171915e8;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .studio-showcase__controls button {
   display: grid;
@@ -1961,7 +1987,9 @@ body:has(.project-unavailable--fullscreen) #site-content {
 }
 .studio-showcase__controls button[aria-pressed="true"] {
   color: #f6d78c;
-  background: #c7a25719;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 6px;
 }
 .studio-showcase__controls button:hover { color: #fff1cb; }
 .studio-showcase__controls button:disabled { opacity: .35; cursor: default; }

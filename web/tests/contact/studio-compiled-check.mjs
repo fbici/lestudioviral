@@ -25,7 +25,7 @@ try {
       assert.equal(await p.locator("#site-content h1").count(), 1);
       assert.equal(await p.locator(".lsv-mechanism__wheel").count(), 10);
       assert.equal(await p.locator(".studio-signal").count(), 0);
-      assert.equal(await p.locator(".studio-light-composition").count(), 1);
+      assert.equal(await p.locator(".studio-light-composition").count(), 0);
       assert.ok(
         await p
           .locator(".creative-hero__visual")

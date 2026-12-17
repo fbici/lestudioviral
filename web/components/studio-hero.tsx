@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { StudioSignals } from "./studio-signals";
 import { StudioShowcase } from "./studio-showcase";
 import type { Locale } from "../lib/i18n";
 export function StudioHero({
@@ -26,7 +25,6 @@ export function StudioHero({
             : "Explorer les créations ↓"}
         </Link>
       </div>
-      <StudioSignals locale={locale} />
       <StudioShowcase locale={locale} />
     </section>
   );

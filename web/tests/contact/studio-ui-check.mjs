@@ -20,7 +20,7 @@ try {
       assert.equal(await p.locator(".lsv-mechanism").count(), 1);
       assert.equal(await p.locator(".lsv-mechanism__wheel").count(), 10);
       assert.equal(await p.locator(".studio-signal").count(), 0);
-      assert.equal(await p.locator(".studio-light-composition").count(), 1);
+      assert.equal(await p.locator(".studio-light-composition").count(), 0);
       assert.equal(await p.locator(".studio-publication").count(), 3);
       assert.equal(await p.locator("audio").count(), 1);
       assert.equal(await p.locator("iframe").count(), 0);
