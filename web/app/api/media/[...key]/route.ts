@@ -37,7 +37,50 @@ export async function GET(request: Request, { params }: Params) {
   }
   if (!rows?.length) return new Response("Not found", { status: 404 });
 
-  const object = await env.MEDIA.get(key);
+  const range = request.headers.get("range");
+  let partial: { offset: number; length: number } | undefined;
+  let total: number | undefined;
+  if (range && !request.headers.has("if-range")) {
+    const metadata = await env.MEDIA.head(key);
+    if (!metadata) return new Response("Not found", { status: 404 });
+    total = metadata.size;
+    const match = range.match(/^bytes=(\d*)-(\d*)$/);
+    if (!match || (!match[1] && !match[2]))
+      return new Response(null, {
+        status: 416,
+        headers: {
+          "Content-Range": `bytes */${total}`,
+          "Cache-Control": "no-store",
+        },
+      });
+    let start = match[1]
+      ? Number(match[1])
+      : Math.max(0, total - Number(match[2]));
+    const end = match[1]
+      ? match[2]
+        ? Math.min(Number(match[2]), total - 1)
+        : total - 1
+      : total - 1;
+    if (
+      !Number.isSafeInteger(start) ||
+      !Number.isSafeInteger(end) ||
+      start > end ||
+      start >= total ||
+      start < 0
+    )
+      return new Response(null, {
+        status: 416,
+        headers: {
+          "Content-Range": `bytes */${total}`,
+          "Cache-Control": "no-store",
+        },
+      });
+    partial = { offset: start, length: end - start + 1 };
+  }
+  const object = await env.MEDIA.get(
+    key,
+    partial ? { range: partial } : undefined,
+  );
   if (!object) return new Response("Not found", { status: 404 });
 
   const headers = new Headers();
@@ -53,5 +96,14 @@ export async function GET(request: Request, { params }: Params) {
     "Content-Security-Policy",
     "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:",
   );
-  return new Response(object.body, { headers });
+  headers.set("Accept-Ranges", "bytes");
+  if (partial) {
+    headers.set(
+      "Content-Range",
+      `bytes ${partial.offset}-${partial.offset + partial.length - 1}/${total}`,
+    );
+    headers.set("Content-Length", String(partial.length));
+  } else if (typeof object.size === "number")
+    headers.set("Content-Length", String(object.size));
+  return new Response(object.body, { headers, status: partial ? 206 : 200 });
 }

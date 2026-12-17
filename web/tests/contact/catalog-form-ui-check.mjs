@@ -44,7 +44,6 @@ try {
     ["product", "ebook", "Boutique"],
     ["product", "digital", "Boutique"],
     ["project", null, "Projets"],
-    ["creative", null, "Studio"],
     ["experiment", null, "Projets"],
   ]) {
     await p.goto(
@@ -124,7 +123,9 @@ try {
       2,
     ),
   );
-  console.log("PASS: 5 shared catalogue form flows + media roles");
+  console.log(
+    "PASS: 4 shared product/project/experiment flows (Studio has its dedicated suite)",
+  );
 } finally {
   await b.close();
 }

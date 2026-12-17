@@ -16,6 +16,7 @@
     "Explicit service categories: deduplication, draft privacy, public active categories, omitted selection and illustration preservation, invalid/inactive category rollback, restricted deletion, explicit clearing and RPC privileges.",
     "Icon migration: allowlisted names, omitted icon preserved with image/categories/translations, invalid icon rolls back the whole transaction, public read follows service RLS",
     "Published Academi ebook without featured flag readable with shop/price/URL; unique product relation enforced; draft/future/archived product details private; immediate republication visible",
-    "Project CMS RPC saves title/description/progress/link/cover/gallery; anonymous published media and links readable; draft/future/archived project, links and images invisible; completed republication preserves all relations"
+    "Project CMS RPC saves title/description/progress/link/cover/gallery; anonymous published media and links readable; draft/future/archived project, links and images invisible; completed republication preserves all relations",
+    "Studio video/series/music saved atomically; public format/count and images/audio follow publication; invalid music rolls back translation/media; scheduled/draft details private; direct authenticated DB admin denied at AAL1, allowed only active admin AAL2"
   ]
 }

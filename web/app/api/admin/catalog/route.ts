@@ -16,12 +16,26 @@ export async function GET(request: Request) {
     return adminJson({ error: "Identifiant invalide." }, 400);
   const query = new URLSearchParams({
     select:
-      "*,translations:catalog_item_translations(*),product:product_details(*),categories:catalog_item_categories(category_id),technologies:catalog_item_technologies(technology:technologies(id,name)),media:catalog_item_media(media_id,media_role,sort_order,caption,asset:media_assets(storage_key,mime_type)),links:catalog_item_links(*)",
+      "*,translations:catalog_item_translations(*),product:product_details(*),creative:creative_details(*),categories:catalog_item_categories(category_id),technologies:catalog_item_technologies(technology:technologies(id,name)),media:catalog_item_media(media_id,media_role,sort_order,caption,asset:media_assets(storage_key,mime_type)),links:catalog_item_links(*)",
     order: "updated_at.desc",
     limit: "200",
   });
   if (id) query.set("id", `eq.${id}`);
-  const r = await adminFetch(auth, `catalog_items?${query}`);
+  let r = await adminFetch(auth, `catalog_items?${query}`);
+  if (!r.ok) {
+    const failure = (await r
+      .clone()
+      .json()
+      .catch(() => ({}))) as { code?: string };
+    if (["PGRST200", "PGRST205", "42P01"].includes(failure.code || "")) {
+      query.set(
+        "select",
+        query.get("select")!.replace("creative:creative_details(*),", ""),
+      );
+      r = await adminFetch(auth, `catalog_items?${query}`);
+    }
+  }
+
   return r.ok
     ? adminJson({
         items: ((await r.json()) as Record<string, unknown>[]).map((item) => ({
@@ -65,7 +79,10 @@ async function save(request: Request, patch: boolean) {
         error:
           error.code === "23505"
             ? "Ce slug est déjà utilisé."
-            : "Enregistrement refusé. Aucune modification n’a été appliquée. Vérifiez les relations et la migration CMS.",
+            : ["PGRST202", "42P01", "42703"].includes(error.code || "") &&
+                body.creative
+              ? "Le Studio nécessite la migration 202612130005_creative_publications.sql. Aucun changement n’a été appliqué."
+              : "Enregistrement refusé. Aucune modification n’a été appliquée. Vérifiez les relations et la migration CMS.",
       },
       error.code === "23505" ? 409 : 502,
     );

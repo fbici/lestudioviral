@@ -40,7 +40,7 @@ export function switchLocalePath(path: string, locale: Locale): string {
   // A translated editorial slug may differ. A page-specific alternate, when
   // available, overrides this safe index fallback in SiteHeader.
   const match = result.match(
-    /^(\/en\/(?:projects|products|expertise|blog)|\/(?:projets|produits|expertises|blog))\//,
+    /^(\/en\/(?:projects|products|expertise|blog|studio)|\/(?:projets|produits|expertises|blog|studio))\//,
   );
   return match ? match[1] : result;
 }

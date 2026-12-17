@@ -3,14 +3,17 @@ import {
   pickPublicationTranslation,
 } from "../../lib/i18n/publication";
 import { queryPublicRest } from "../../lib/supabase/public";
-
+import { oneRelation } from "../../lib/supabase/relation";
+import { socialVideo, type CreativeDetails } from "./schema";
 export type CreativeItem = {
   contentLocale?: string;
   id: string;
   slug: string;
   title: string;
   excerpt: string | null;
+  description?: string | null;
   type: string;
+  details?: CreativeDetails | null;
   media: {
     url: string;
     mimeType: string;
@@ -19,32 +22,71 @@ export type CreativeItem = {
     role: string;
   }[];
 };
-
-type MediaRow = {
-  media_role: string;
-  caption: Record<string, string> | null;
-  asset: {
-    storage_key: string;
-    mime_type: string;
-    alt_text: Record<string, string> | null;
-  } | null;
-};
-type CreativeRow = {
+type Row = {
   id: string;
   item_type: string;
+  creative?: CreativeDetails | CreativeDetails[];
   translation: {
     locale: string;
     title: string;
     slug: string;
     excerpt: string | null;
+    description?: string | null;
   }[];
-  media: MediaRow[] | null;
+  media:
+    | {
+        media_role: string;
+        sort_order?: number;
+        caption: Record<string, string> | null;
+        asset: {
+          storage_key: string;
+          mime_type: string;
+          alt_text: Record<string, string> | null;
+        } | null;
+      }[]
+    | null;
 };
-
-export async function listCreative(locale: "fr" | "en", type?: string) {
+function map(row: Row, locale: "fr" | "en"): CreativeItem | null {
+  const t = pickPublicationTranslation(row.translation, locale);
+  if (!t) return null;
+  const detail = oneRelation(row.creative);
+  const media = [...(row.media || [])]
+    .sort(
+      (a, b) =>
+        Number(b.media_role === "cover") - Number(a.media_role === "cover") ||
+        (a.sort_order || 0) - (b.sort_order || 0),
+    )
+    .flatMap((m) =>
+      m.asset
+        ? [
+            {
+              url: `/api/media/${m.asset.storage_key.split("/").map(encodeURIComponent).join("/")}`,
+              mimeType: m.asset.mime_type,
+              alt: m.asset.alt_text?.[locale] || t.title,
+              caption: m.caption?.[locale] || null,
+              role: m.media_role,
+            },
+          ]
+        : [],
+    );
+  return {
+    id: row.id,
+    slug: t.slug,
+    title: t.title,
+    excerpt: t.excerpt,
+    description: t.description,
+    contentLocale: t.locale,
+    type: row.item_type,
+    details: detail
+      ? { ...detail, video_url: socialVideo(detail.video_url)?.url || null }
+      : null,
+    media,
+  };
+}
+async function query(locale: "fr" | "en", slug?: string) {
   const params = new URLSearchParams({
     select:
-      "id,item_type,translation:catalog_item_translations!inner(locale,title,slug,excerpt),media:catalog_item_media(media_role,sort_order,caption,asset:media_assets!inner(storage_key,mime_type,alt_text))",
+      "id,item_type,creative:creative_details(format,video_url,episode_count),translation:catalog_item_translations!inner(locale,title,slug,excerpt,description),media:catalog_item_media(media_role,sort_order,caption,asset:media_assets!inner(storage_key,mime_type,alt_text))",
     item_type: "eq.creative",
     status: "eq.published",
     visibility: "eq.public",
@@ -52,51 +94,46 @@ export async function listCreative(locale: "fr" | "en", type?: string) {
     or: `(published_at.is.null,published_at.lte.${new Date().toISOString()})`,
     order: "featured.desc,sort_order.asc,published_at.desc.nullslast",
   });
-  if (type) {
+  if (slug) {
+    params.set("translation.slug", `eq.${slug}`);
+    params.set("limit", "1");
+  }
+  let result = await queryPublicRest<Row[]>("catalog_items", params);
+  // Existing publications stay visible while migration 005 is being installed.
+  if (result.error === "query") {
     params.set(
       "select",
       params
         .get("select")!
         .replace(
-          "media:catalog_item_media(",
-          "media:catalog_item_media!inner(",
+          "creative:creative_details(format,video_url,episode_count),",
+          "",
         ),
     );
-    params.set("media.media_role", `eq.${type}`);
+    result = await queryPublicRest<Row[]>("catalog_items", params);
   }
-  const result = await queryPublicRest<CreativeRow[]>("catalog_items", params);
-  const items = (result.data ?? []).flatMap((row) => {
-    const translation = pickPublicationTranslation(row.translation, locale);
-    if (!translation) return [];
-    const media = (row.media ?? [])
-      .flatMap((entry) => {
-        if (!entry.asset) return [];
-        const key = entry.asset.storage_key
-          .split("/")
-          .map(encodeURIComponent)
-          .join("/");
-        return [
-          {
-            url: `/api/media/${key}`,
-            mimeType: entry.asset.mime_type,
-            alt: entry.asset.alt_text?.[locale] ?? translation.title,
-            caption: entry.caption?.[locale] ?? null,
-            role: entry.media_role,
-          },
-        ];
-      })
-      .sort((a, b) => a.role.localeCompare(b.role));
-    return [
-      {
-        id: row.id,
-        contentLocale: translation.locale,
-        slug: translation.slug,
-        title: translation.title,
-        excerpt: translation.excerpt,
-        type: row.item_type,
-        media,
-      },
-    ];
-  });
-  return { configured: result.configured, items };
+  return {
+    configured: result.configured,
+    items: (result.data || []).flatMap((row) => {
+      const item = map(row, locale);
+      return item ? [item] : [];
+    }),
+  };
+}
+export async function listCreative(locale: "fr" | "en", type?: string) {
+  const result = await query(locale);
+  return {
+    ...result,
+    items: result.items.filter(
+      (item) =>
+        !type ||
+        (type === "video" &&
+          ["video", "series"].includes(item.details?.format || "")) ||
+        (type === "audio" && item.details?.format === "music") ||
+        item.media.some((m) => m.role === type),
+    ),
+  };
+}
+export async function getCreative(slug: string, locale: "fr" | "en") {
+  return (await query(locale, slug)).items[0] || null;
 }

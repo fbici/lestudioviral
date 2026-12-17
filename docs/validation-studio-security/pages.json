@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Actual FR/EN Studio lists pass the right video/series/music cards and hero; actual detail routes use creative-only repository and alternate slugs; missing creations call notFound instead of ProjectCase"
+  ],
+  "scope": "Actual async public pages with simulated published REST, no production data"
+}

@@ -1,3 +1,4 @@
+import { studioFixtures } from "./studio-fixtures";
 import { communicationFixtures } from "./project-communication-fixtures";
 import { publicationFixtures } from "./publication-fixtures";
 import { ContactForm } from "../../features/contact/contact-form";
@@ -31,6 +32,7 @@ import { detailFixtures } from "./detail-fixtures";
 const pages: Record<string, React.ReactNode> = {
   ...detailFixtures,
   ...communicationFixtures,
+  ...studioFixtures,
   ...publicationFixtures,
   "detail-contact": (
     <main className="lux-contact-page">

@@ -1,6 +1,12 @@
 import { queryPublicRest } from "../supabase/public";
 import type { Locale } from "./index";
 const sources = {
+  creative: {
+    table: "catalog_item_translations",
+    column: "item_id",
+    fr: "/studio",
+    en: "/en/studio",
+  },
   project: {
     table: "catalog_item_translations",
     column: "item_id",

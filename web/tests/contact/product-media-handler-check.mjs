@@ -7,7 +7,7 @@ let code = fs
   .replace('"../../../../lib/admin-rest"', '"./fixtures.js"')
   .replace('"../../../../lib/worker-env"', '"./fixtures.js"')
   .replace('"../../../../lib/supabase/public"', '"./fixtures.js"');
-const fixtures = `let mode='public';export function setMode(v){mode=v}const row={storage_key:'fixture/cover.png',mime_type:'image/png'};export const queryPublicRest=async()=>({data:mode==='public'||mode==='missing-object'?[row]:[]});export const authorizeAdmin=async r=>r.headers.get('cookie')==='fixture-admin'?{}:null;export const adminFetch=async()=>Response.json([row]);export const env={MEDIA:{get:async key=>mode==='missing-object'||key!=='fixture/cover.png'?null:{body:new Uint8Array([137,80,78,71,13,10,26,10]),writeHttpMetadata(h){h.set('Content-Type','image/png')}}}};`;
+const fixtures = `let mode='public';export function setMode(v){mode=v}const row={storage_key:'fixture/cover.png',mime_type:'image/png'};export const queryPublicRest=async()=>({data:mode==='public'||mode==='missing-object'?[row]:[]});export const authorizeAdmin=async r=>r.headers.get('cookie')==='fixture-admin'?{}:null;export const adminFetch=async()=>Response.json([row]);export const env={MEDIA:{head:async key=>mode==='missing-object'?null:{size:8},get:async (key,options)=>mode==='missing-object'||key!=='fixture/cover.png'?null:{size:8,body:new Uint8Array([137,80,78,71,13,10,26,10]).slice(options?.range?.offset||0,options?.range?options.range.offset+options.range.length:8),writeHttpMetadata(h){h.set('Content-Type','image/png')}}}};`;
 const modules = {
   "route.js": {
     type: "esm",
@@ -53,6 +53,20 @@ try {
     (await mf.dispatchFetch("https://test.example/?key=../secret")).status,
     404,
   );
+  r = await mf.dispatchFetch("https://test.example/?mode=public", {
+    headers: { Range: "bytes=2-5" },
+  });
+  assert.equal(r.status, 206);
+  assert.equal(r.headers.get("content-range"), "bytes 2-5/8");
+  assert.equal((await r.arrayBuffer()).byteLength, 4);
+  r = await mf.dispatchFetch("https://test.example/?mode=public", {
+    headers: { Range: "bytes=99-" },
+  });
+  assert.equal(r.status, 416);
+  r = await mf.dispatchFetch("https://test.example/?mode=private", {
+    headers: { Range: "bytes=2-5" },
+  });
+  assert.equal(r.status, 404);
   fs.mkdirSync("../docs/validation-storefront", { recursive: true });
   fs.writeFileSync(
     "../docs/validation-storefront/media-handler.json",
@@ -62,7 +76,7 @@ try {
         checks: [
           "Actual media handler serves authorised published image bytes with correct MIME",
           "Private media unavailable anonymously; authenticated private preview stays no-store",
-          "Missing R2 object and invalid paths fail closed",
+          "Missing R2 object and invalid paths fail closed; authorised byte-range seeking returns 206, invalid range 416, private range cannot bypass authentication",
         ],
         scope:
           "Real handler in workerd, auth/public RLS results/R2 mocked; no production access",

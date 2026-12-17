@@ -1,46 +1,175 @@
 import { env } from "../../../../lib/worker-env";
-
-const cookieName = "lsv_admin";
-const json = (body: Record<string, unknown>, status = 200, headers: HeadersInit = {}) => Response.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
-const config = () => ({ url: env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "") ?? process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, ""), anon: env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, service: env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY });
-
-async function isAdmin(token: string) {
-  const { url, anon, service } = config();
-  if (!url || !anon || !service) return false;
-  const userResponse = await fetch(`${url}/auth/v1/user`, { headers: { apikey: anon, Authorization: `Bearer ${token}` } }).catch(() => null);
-  if (!userResponse?.ok) return false;
-  const user = await userResponse.json() as { id?: string };
-  if (!user.id) return false;
-  const profileResponse = await fetch(`${url}/rest/v1/admin_users?auth_user_id=eq.${encodeURIComponent(user.id)}&is_active=eq.true&select=id&limit=1`, { headers: { apikey: service, Authorization: `Bearer ${service}` } }).catch(() => null);
-  if (!profileResponse?.ok) return false;
-  return (await profileResponse.json() as unknown[]).length > 0;
+import {
+  authConfig,
+  authRequest,
+  resolveAdminSession,
+  requestCookie,
+  sessionCookie,
+  adminCookie,
+  pendingCookie,
+} from "../../../../lib/admin-session";
+const json = (
+  body: Record<string, unknown>,
+  status = 200,
+  extra: HeadersInit = {},
+) => {
+  const headers = new Headers(extra);
+  headers.set("Cache-Control", "no-store");
+  return Response.json(body, { status, headers });
+};
+const sameOrigin = (r: Request) =>
+  r.headers.get("origin") === new URL(r.url).origin;
+async function limited(r: Request) {
+  return !(
+    await env.ADMIN_LOGIN_LIMIT.limit({
+      key: `auth:${r.headers.get("cf-connecting-ip") || "unknown"}`,
+    })
+  ).success;
 }
-
+function signedIn(request: Request, token: string) {
+  const headers = new Headers();
+  headers.append("Set-Cookie", sessionCookie(request, token));
+  headers.append("Set-Cookie", sessionCookie(request, "", pendingCookie, 0));
+  return json({ ok: true }, 200, headers);
+}
 export async function POST(request: Request) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) return json({ error: "Requête refusée." }, 403);
-  const rate = await env.ADMIN_LOGIN_LIMIT.limit({ key: request.headers.get("cf-connecting-ip") ?? "unknown" });
-  if (!rate.success) return json({ error: "Trop de tentatives. Réessaie dans une minute." }, 429);
-  const { url, anon, service } = config();
-  const missing = [!url && "NEXT_PUBLIC_SUPABASE_URL", !anon && "NEXT_PUBLIC_SUPABASE_ANON_KEY", !service && "SUPABASE_SERVICE_ROLE_KEY"].filter(Boolean);
-  if (missing.length) return json({ error: `Configuration Cloudflare incomplète : ${missing.join(", ")}. Vérifie les bindings du Worker en Production, puis redéploie.` }, 503);
-  if (!url || !anon || !service) return json({ error: "Configuration Cloudflare incomplète." }, 503);
-  const body = await request.json().catch(() => null) as { email?: unknown; password?: unknown } | null;
-  if (!body || typeof body.email !== "string" || typeof body.password !== "string" || body.email.length > 254 || body.password.length > 256) return json({ error: "Identifiants invalides." }, 400);
-  const response = await fetch(`${url}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: anon, "Content-Type": "application/json" }, body: JSON.stringify({ email: body.email.trim(), password: body.password }) }).catch(() => null);
-  const session = response?.ok ? await response.json() as { access_token?: string; expires_in?: number } : null;
-  if (!session?.access_token || !(await isAdmin(session.access_token))) return json({ error: "Identifiants invalides ou compte non autorisé." }, 401);
-  const maxAge = Math.min(Math.max(session.expires_in ?? 3600, 60), 3600);
-  const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
-  return json({ ok: true }, 200, { "Set-Cookie": `${cookieName}=${session.access_token}; Path=/; HttpOnly${secure}; SameSite=Strict; Max-Age=${maxAge}` });
+  if (!sameOrigin(request)) return json({ error: "Requête refusée." }, 403);
+  if (await limited(request))
+    return json(
+      { error: "Trop de tentatives. Réessayez dans une minute." },
+      429,
+      { "Retry-After": "60" },
+    );
+  const { url, anon, service } = authConfig();
+  if (!url || !anon || !service)
+    return json(
+      { error: "La connexion administrateur est temporairement indisponible." },
+      503,
+    );
+  const body = (await request.json().catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
+  if (
+    !body ||
+    typeof body.email !== "string" ||
+    typeof body.password !== "string" ||
+    body.email.length > 254 ||
+    body.password.length > 256
+  )
+    return json({ error: "Identifiants invalides." }, 400);
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(body.email.trim().toLowerCase()),
+  );
+  const account = Array.from(new Uint8Array(digest))
+    .map((x) => x.toString(16).padStart(2, "0"))
+    .join("");
+  if (
+    !(await env.ADMIN_LOGIN_LIMIT.limit({ key: `account:${account}` })).success
+  )
+    return json(
+      { error: "Trop de tentatives. Réessayez dans une minute." },
+      429,
+      { "Retry-After": "60" },
+    );
+  const response = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: { apikey: anon, "Content-Type": "application/json" },
+    body: JSON.stringify({ email: body.email.trim(), password: body.password }),
+    cache: "no-store",
+  }).catch(() => null);
+  const session = response?.ok
+    ? ((await response.json()) as import("../../../../lib/admin-session").AuthPayload)
+    : null;
+  const auth = session?.access_token
+    ? await resolveAdminSession(session.access_token)
+    : null;
+  if (!auth || !session?.access_token)
+    return json(
+      { error: "Identifiants invalides ou compte non autorisé." },
+      401,
+    );
+  if (!auth.mfaSatisfied) {
+    if (!auth.factors.some((f) => f.factor_type === "totp"))
+      return json(
+        {
+          error:
+            "Ce compte utilise un facteur non pris en charge. Contactez votre administrateur.",
+        },
+        403,
+      );
+    const headers = new Headers();
+    headers.append(
+      "Set-Cookie",
+      sessionCookie(request, session.access_token, pendingCookie, 300),
+    );
+    headers.append("Set-Cookie", sessionCookie(request, "", adminCookie, 0));
+    return json({ mfaRequired: true }, 200, headers);
+  }
+  return signedIn(request, session.access_token);
 }
-
+export async function PATCH(request: Request) {
+  if (!sameOrigin(request)) return json({ error: "Requête refusée." }, 403);
+  if (await limited(request))
+    return json(
+      { error: "Trop de tentatives. Réessayez dans une minute." },
+      429,
+      { "Retry-After": "60" },
+    );
+  const token = requestCookie(request, pendingCookie);
+  const auth = token ? await resolveAdminSession(token) : null;
+  if (!auth || !token)
+    return json({ error: "La vérification a expiré. Reconnectez-vous." }, 401);
+  const body = (await request.json().catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
+  if (!/^\d{6}$/.test(String(body?.code || "")))
+    return json({ error: "Saisissez le code à six chiffres." }, 400);
+  const factor = auth.factors.find((f) => f.factor_type === "totp");
+  if (!factor)
+    return json({ error: "Facteur indisponible. Reconnectez-vous." }, 401);
+  const challenge = await authRequest(
+    `factors/${encodeURIComponent(factor.id)}/challenge`,
+    token,
+    { method: "POST", body: "{}" },
+  );
+  const c = challenge?.ok
+    ? ((await challenge.json()) as import("../../../../lib/admin-session").AuthPayload)
+    : null;
+  if (!c?.id)
+    return json({ error: "Vérification momentanément indisponible." }, 503);
+  const verify = await authRequest(
+    `factors/${encodeURIComponent(factor.id)}/verify`,
+    token,
+    {
+      method: "POST",
+      body: JSON.stringify({ challenge_id: c.id, code: body!.code }),
+    },
+  );
+  const session = verify?.ok
+    ? ((await verify.json()) as import("../../../../lib/admin-session").AuthPayload)
+    : null;
+  if (!session?.access_token)
+    return json({ error: "Code incorrect ou expiré." }, 401);
+  const elevated = await resolveAdminSession(session.access_token);
+  if (!elevated?.aal2) return json({ error: "Vérification refusée." }, 401);
+  return signedIn(request, session.access_token);
+}
 export async function GET(request: Request) {
-  const token = request.headers.get("cookie")?.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${cookieName}=`))?.slice(cookieName.length + 1);
-  return token && await isAdmin(token) ? json({ authenticated: true }) : json({ authenticated: false }, 401);
+  const token = requestCookie(request);
+  const auth = token ? await resolveAdminSession(token) : null;
+  return auth?.mfaSatisfied
+    ? json({ authenticated: true, mfaEnabled: auth.factors.length > 0 })
+    : json({ authenticated: false }, 401);
 }
-
 export async function DELETE(request: Request) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) return json({ error: "Requête refusée." }, 403);
-  const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
-  return json({ ok: true }, 200, { "Set-Cookie": `${cookieName}=; Path=/; HttpOnly${secure}; SameSite=Strict; Max-Age=0` });
+  if (!sameOrigin(request)) return json({ error: "Requête refusée." }, 403);
+  const token = requestCookie(request);
+  if (token) await authRequest("logout?scope=local", token, { method: "POST" });
+  const headers = new Headers();
+  headers.append("Set-Cookie", sessionCookie(request, "", adminCookie, 0));
+  headers.append("Set-Cookie", sessionCookie(request, "", pendingCookie, 0));
+  return json({ ok: true }, 200, headers);
 }

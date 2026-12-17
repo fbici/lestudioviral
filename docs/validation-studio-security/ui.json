@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "views": [
+    {
+      "width": 1376,
+      "locale": "fr"
+    },
+    {
+      "width": 1376,
+      "locale": "en"
+    },
+    {
+      "width": 820,
+      "locale": "fr"
+    },
+    {
+      "width": 820,
+      "locale": "en"
+    },
+    {
+      "width": 390,
+      "locale": "fr"
+    },
+    {
+      "width": 390,
+      "locale": "en"
+    },
+    {
+      "width": 320,
+      "locale": "fr"
+    },
+    {
+      "width": 320,
+      "locale": "en"
+    }
+  ],
+  "checks": [
+    "8 populated Studio viewports: brighter mechanism/drawn light, no floating template cards, independent video/series/music, own Studio links, series episode 1 and count, decoded cover images and native audio metadata, no iframe or autoplay, no overflow",
+    "Actual dedicated editor: three create/reopen/PATCH flows, direct poster upload, series count + episode 1, music audio upload retained, no project/product fields",
+    "Real security screen: explicit setup, personal QR/manual key, first-code confirmation, active status and secret removed from DOM",
+    "Real login form switches from password to six-digit second-factor challenge"
+  ],
+  "errors": [],
+  "scope": "Actual components and forms, isolated fixtures and simulated admin API/storage. Not production data."
+}

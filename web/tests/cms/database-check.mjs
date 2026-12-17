@@ -893,6 +893,135 @@ await db.exec("reset role");
 checks.push(
   "Project CMS RPC saves title/description/progress/link/cover/gallery; anonymous published media and links readable; draft/future/archived project, links and images invisible; completed republication preserves all relations",
 );
+// Studio metadata, files and publication share the same transaction.
+const studioCover = (
+  await db.query(
+    "insert into media_assets(storage_key,file_name,mime_type,file_size) values('studio/cover.jpg','cover.jpg','image/jpeg',128) returning id",
+  )
+).rows[0].id;
+const studioAudio = (
+  await db.query(
+    "insert into media_assets(storage_key,file_name,mime_type,file_size) values('studio/music.wav','music.wav','audio/wav',128) returning id",
+  )
+).rows[0].id;
+let studioId;
+for (const format of ["video", "series", "music"]) {
+  const studioData = {
+    ...data,
+    type: "creative",
+    status: "published",
+    visibility: "public",
+    translations: [
+      {
+        ...translation,
+        title: `Studio ${format}`,
+        slug: `studio-${format}`,
+        description: "Une vraie présentation",
+      },
+    ],
+    media: [
+      { media_id: studioCover, media_role: "cover" },
+      ...(format === "music"
+        ? [{ media_id: studioAudio, media_role: "audio" }]
+        : []),
+    ],
+    creative: {
+      format,
+      videoUrl:
+        format === "music" ? "" : "https://www.youtube.com/watch?v=abcdefghijk",
+      episodeCount: format === "series" ? 8 : null,
+    },
+  };
+  studioId = (
+    await db.query("select cms_save_catalog($1,$2) as id", [studioData, admin])
+  ).rows[0].id;
+  await db.exec("set role anon");
+  let detail = (
+    await db.query("select * from creative_details where item_id=$1", [
+      studioId,
+    ])
+  ).rows[0];
+  assert.equal(detail.format, format);
+  assert.equal(detail.episode_count, format === "series" ? 8 : null);
+  await db.exec("reset role");
+  if (format === "music") {
+    await assert.rejects(
+      db.query("select cms_save_catalog($1,$2)", [
+        {
+          ...studioData,
+          id: studioId,
+          media: [{ media_id: studioCover, media_role: "cover" }],
+          translations: [
+            { ...translation, title: "Must roll back", slug: "must-roll-back" },
+          ],
+        },
+        admin,
+      ]),
+    );
+    assert.equal(
+      (
+        await db.query(
+          "select title from catalog_item_translations where item_id=$1 and locale='fr'",
+          [studioId],
+        )
+      ).rows[0].title,
+      "Studio music",
+    );
+  }
+  await db.query("select cms_save_catalog($1,$2)", [
+    {
+      ...studioData,
+      id: studioId,
+      status: "scheduled",
+      publishedAt: "2099-01-01T00:00:00Z",
+    },
+    admin,
+  ]);
+  await db.exec("set role anon");
+  assert.equal(
+    (
+      await db.query("select * from creative_details where item_id=$1", [
+        studioId,
+      ])
+    ).rows.length,
+    0,
+  );
+  await db.exec("reset role");
+  await db.query("select cms_save_catalog($1,$2)", [
+    { ...studioData, id: studioId, status: "draft" },
+    admin,
+  ]);
+}
+await db.exec(
+  `select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);select set_config('request.jwt.claims','{"aal":"aal1"}',false);set role authenticated;`,
+);
+assert.equal(
+  (await db.query("select public.is_active_admin() as allowed")).rows[0]
+    .allowed,
+  false,
+);
+assert.equal(
+  (await db.query("select * from catalog_items where id=$1", [studioId])).rows
+    .length,
+  0,
+);
+await db.exec(
+  `reset role;select set_config('request.jwt.claims','{"aal":"aal2"}',false);set role authenticated;`,
+);
+assert.equal(
+  (await db.query("select public.is_active_admin() as allowed")).rows[0]
+    .allowed,
+  true,
+);
+assert.equal(
+  (await db.query("select * from catalog_items where id=$1", [studioId])).rows
+    .length,
+  1,
+);
+await db.exec("reset role");
+checks.push(
+  "Studio video/series/music saved atomically; public format/count and images/audio follow publication; invalid music rolls back translation/media; scheduled/draft details private; direct authenticated DB admin denied at AAL1, allowed only active admin AAL2",
+);
 fs.mkdirSync("../docs/validation-cms", { recursive: true });
 fs.writeFileSync(
   "../docs/validation-cms/database-check.json",

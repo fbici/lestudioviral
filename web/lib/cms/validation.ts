@@ -1,3 +1,4 @@
+import { validateCreative } from "../../features/creative/schema";
 import { contentUrl } from "../../features/site-content/schema";
 import { validUuid } from "../uuid";
 export function text(value: unknown, max = 20000) {
@@ -224,5 +225,29 @@ export function validateCatalog(body: Record<string, unknown>, patch = false) {
       answer: text(v.answer, 5000),
     }))
     .filter((v) => v.question && v.answer);
+  if (body.creative !== undefined) {
+    data.creative = validateCreative(body.creative);
+    if (["published", "scheduled"].includes(String(data.status))) {
+      if (
+        !(data.translations as { locale: string; description: string }[]).some(
+          (t) => t.locale === "fr" && t.description.trim(),
+        )
+      )
+        throw new Error("Ajoutez une description française avant publication.");
+      const detail = data.creative as ReturnType<typeof validateCreative>;
+      if (["video", "series"].includes(detail.format) && !detail.videoUrl)
+        throw new Error(
+          "Ajoutez le lien de la vidéo ou de l’épisode 1 avant publication.",
+        );
+      const media = (data.media || []) as { media_role: string }[];
+      if (!media.some((m) => m.media_role === "cover"))
+        throw new Error("Ajoutez une image de couverture avant publication.");
+      if (
+        detail.format === "music" &&
+        !media.some((m) => m.media_role === "audio")
+      )
+        throw new Error("Importez le fichier audio avant publication.");
+    }
+  }
   return data;
 }

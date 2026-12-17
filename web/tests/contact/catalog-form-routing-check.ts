@@ -73,8 +73,9 @@ try {
   await listCreative("fr", "video");
   const p = calls.at(-1)!.searchParams;
   assert.equal(p.get("item_type"), "eq.creative");
-  assert.equal(p.get("media.media_role"), "eq.video");
-  assert.ok(p.get("select")?.includes("media:catalog_item_media!inner("));
+  assert.ok(p.get("select")?.includes("creative:creative_details("));
+  assert.equal(p.get("media.media_role"), null); // Filter after mapping: retain covers/audio; linked social videos need no uploaded video.
+
   for (const u of calls) {
     assert.equal(u.searchParams.get("status"), "eq.published");
     assert.equal(u.searchParams.get("visibility"), "eq.public");

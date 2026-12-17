@@ -85,7 +85,8 @@ try {
   );
   await page.goto(base + "/studio", { waitUntil: "networkidle" });
   assert.equal(await page.locator(".lsv-mechanism__wheel").count(), 10);
-  assert.equal(await page.locator(".studio-signal").count(), 3);
+  assert.equal(await page.locator(".studio-light-composition").count(), 1);
+  assert.equal(await page.locator(".studio-signal").count(), 0);
   assert.ok((await page.locator("h1").innerText()).includes("studio créatif"));
   assert.equal(
     await page
@@ -97,7 +98,7 @@ try {
   await page.getByRole("link", { name: "Explorer les créations ↓" }).click();
   assert.ok(page.url().includes("#studio-creations"));
   checks.push(
-    "Studio retains all ten original rotating wheels, adds three themed layers, fixes joined words, honors reduced motion and links to the gallery",
+    "Studio retains all ten original rotating wheels, adds a luminous drawn composition, fixes joined words, honors reduced motion and links to the gallery",
   );
   await page.goto(base + "/projets", { waitUntil: "networkidle" });
   assert.ok(

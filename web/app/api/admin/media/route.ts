@@ -8,7 +8,6 @@ import {
 } from "../../../../lib/admin-rest";
 import { env } from "../../../../lib/worker-env";
 
-const cookieName = "lsv_admin";
 const json = (body: Record<string, unknown>, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 const allowed = new Set([
@@ -51,37 +50,7 @@ function hasExpectedSignature(type: string, bytes: Uint8Array) {
   if (type === "application/pdf") return ascii(0, 5) === "%PDF-";
   return false;
 }
-async function authorize(request: Request) {
-  const token = request.headers
-    .get("cookie")
-    ?.split(";")
-    .map((part) => part.trim())
-    .find((part) => part.startsWith(`${cookieName}=`))
-    ?.slice(cookieName.length + 1);
-  const url = (
-      env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL
-    )?.replace(/\/$/, ""),
-    anon =
-      env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    service =
-      env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!token || !url || !anon || !service) return null;
-  const userResponse = await fetch(`${url}/auth/v1/user`, {
-    headers: { apikey: anon, Authorization: `Bearer ${token}` },
-  }).catch(() => null);
-  if (!userResponse?.ok) return null;
-  const user = (await userResponse.json()) as { id?: string };
-  if (!user.id) return null;
-  const adminResponse = await fetch(
-    `${url}/rest/v1/admin_users?auth_user_id=eq.${encodeURIComponent(user.id)}&is_active=eq.true&select=id&limit=1`,
-    { headers: { apikey: service, Authorization: `Bearer ${service}` } },
-  ).catch(() => null);
-  const admins = adminResponse?.ok
-    ? ((await adminResponse.json()) as { id: string }[])
-    : [];
-  return admins[0] ? { url, service, adminId: admins[0].id } : null;
-}
+const authorize = authorizeAdmin;
 
 export async function POST(request: Request) {
   if (request.headers.get("origin") !== new URL(request.url).origin)

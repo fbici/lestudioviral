@@ -1,4 +1,5 @@
 "use client";
+import { AdminCreativeEditor } from "./admin-creative-editor";
 import { resolveProductCover } from "../features/catalog/product-cover";
 import { oneRelation } from "../lib/supabase/relation";
 import { datetimeInput, datetimePayload } from "../lib/cms/dates";
@@ -247,6 +248,8 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
   }
   const t = translations.find((x) => x.locale === locale) || blank(locale),
     product = oneRelation(record?.product);
+  if (!loading && type === "creative")
+    return <AdminCreativeEditor id={id} onTypeChange={setType} />;
   if (loading)
     return (
       <main className={styles.page}>

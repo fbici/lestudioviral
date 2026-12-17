@@ -10,7 +10,8 @@ const source = fs
 const validation = fs
   .readFileSync("lib/cms/validation.ts", "utf8")
   .replace('"../../features/site-content/schema"', '"./schema.js"')
-  .replace('"../uuid"', '"./uuid.js"');
+  .replace('"../uuid"', '"./uuid.js"')
+  .replace('"../../features/creative/schema"', '"./creative.js"');
 const mock = `import {validUuid} from './uuid.js';export {validUuid};
 export const adminJson=(v,status=200)=>Response.json(v,{status});
 export const authorizeAdmin=async r=>r.headers.get('x-fixture-auth')==='yes'?{adminId:'10000000-0000-4000-8000-000000000002',scenario:r.headers.get('x-fixture-scenario')||'current'}:null;
@@ -31,6 +32,7 @@ for (const [name, code] of Object.entries({
   "route.js": source,
   "icons.js": fs.readFileSync("features/offers/icons.ts", "utf8"),
   "validation.js": validation,
+  "creative.js": fs.readFileSync("features/creative/schema.ts", "utf8"),
   "schema.js": fs.readFileSync("features/site-content/schema.ts", "utf8"),
   "uuid.js": fs.readFileSync("lib/uuid.ts", "utf8"),
   "admin.js": mock,

@@ -6,7 +6,7 @@ export async function LocaleAlternate({
   locale,
   suffix = "",
 }: {
-  kind: "project" | "product" | "expertise" | "blog";
+  kind: "project" | "product" | "expertise" | "blog" | "creative";
   id: string;
   locale: Locale;
   suffix?: "/access" | "";

@@ -4,7 +4,6 @@
     "product/ebook: correct fields, destination and POST payload",
     "product/digital: correct fields, destination and POST payload",
     "project/-: correct fields, destination and POST payload",
-    "creative/-: correct fields, destination and POST payload",
     "experiment/-: correct fields, destination and POST payload"
   ],
   "errors": [],

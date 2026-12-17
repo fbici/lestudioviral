@@ -1,4 +1,5 @@
-import { StudioSignals } from "../../components/studio-signals";
+import { StudioHero } from "../../components/studio-hero";
+import { CreativeCards } from "../../components/creative-cards";
 import { ContentLanguageNote } from "../../components/content-language-note";
 import { type Locale } from "../../lib/i18n";
 import { translator, localizedPath } from "../../lib/i18n";
@@ -17,7 +18,6 @@ import {
 } from "../../components/managed-page-content";
 import Link from "next/link";
 import { listCreative } from "../../features/creative/repository";
-import { ClockworkLens } from "../../components/visuals/clockwork-lens";
 import styles from "../../features/catalog/catalog.module.css";
 export const metadata = {
   title: "Studio créatif — Le Studio Viral",
@@ -67,34 +67,21 @@ export default async function CreativeStudioPage({
           </ManagedText>
         </ManagedLink>
       </header>
-      <section className="creative-hero">
-        <div className="creative-hero__copy">
-          <h1>
-            <PageTitle pageKey="studio" locale={locale}>
-              {t("Le studio")} <em>{t("créatif.")}</em>
-            </PageTitle>
-          </h1>
-          <p>
-            <PageIntro pageKey="studio" locale={locale}>
-              {t(
-                "Explorez les créations visuelles, sonores et éditoriales publiées par le studio.",
-              )}
-            </PageIntro>
-          </p>
-          <Link
-            href="#studio-creations"
-            className="lux-button lux-button--outline"
-          >
-            {locale === "en"
-              ? "Explore the creations ↓"
-              : "Explorer les créations ↓"}
-          </Link>
-        </div>
-        <StudioSignals locale={locale} />
-        <div className="creative-hero__visual" aria-hidden="true">
-          <ClockworkLens locale={locale} />
-        </div>
-      </section>
+      <StudioHero
+        locale={locale}
+        title={
+          <PageTitle pageKey="studio" locale={locale}>
+            {t("Le studio")} <em>{t("créatif.")}</em>
+          </PageTitle>
+        }
+        intro={
+          <PageIntro pageKey="studio" locale={locale}>
+            {t(
+              "Explorez les créations visuelles, sonores et éditoriales publiées par le studio.",
+            )}
+          </PageIntro>
+        }
+      />
       <nav
         id="studio-creations"
         className={styles.creativeFilters}
@@ -157,89 +144,7 @@ export default async function CreativeStudioPage({
         </ManagedLink>
       </nav>
       {items.length ? (
-        <section
-          className={styles.creativeGallery}
-          aria-label={t("Créations publiées")}
-        >
-          {items.map((item) => (
-            <article className={styles.creativeCard} key={item.id}>
-              <Link
-                href={localizedPath(
-                  `/projets/${encodeURIComponent(item.slug)}`,
-                  locale,
-                )}
-                className={styles.creativeCard__title}
-              >
-                <span className={styles.eyebrow}>
-                  {item.type.toUpperCase()}
-                </span>
-                <ContentLanguageNote
-                  locale={locale}
-                  contentLocale={item.contentLocale}
-                />
-                <h2 lang={item.contentLocale}>{item.title}</h2>
-                {item.excerpt && <p>{item.excerpt}</p>}
-              </Link>
-              <div className={styles.creativeCard__media}>
-                {item.media.map((media) =>
-                  media.mimeType.startsWith("video/") ? (
-                    <video
-                      controls
-                      preload="metadata"
-                      key={media.url}
-                      aria-label={media.alt}
-                    >
-                      <source src={media.url} type={media.mimeType} />
-                      {t("Votre navigateur ne prend pas en charge la vidéo.")}
-                    </video>
-                  ) : media.mimeType.startsWith("audio/") ? (
-                    <audio
-                      controls
-                      preload="none"
-                      key={media.url}
-                      aria-label={media.alt}
-                    >
-                      <source src={media.url} type={media.mimeType} />
-                    </audio>
-                  ) : media.mimeType === "application/pdf" ? (
-                    <a
-                      key={media.url}
-                      href={localizedPath(media.url, locale)}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <ManagedText
-                        pageKey="studio"
-                        locale={locale}
-                        field="text-8"
-                      >
-                        {t("Ouvrir l’édition ↗")}
-                      </ManagedText>
-                    </a>
-                  ) : (
-                    <img
-                      key={media.url}
-                      src={media.url}
-                      alt={media.alt}
-                      loading="lazy"
-                    />
-                  ),
-                )}
-              </div>
-              {item.media.map(
-                (media) =>
-                  media.caption && (
-                    <p
-                      className={styles.creativeCaption}
-                      key={`${media.url}-caption`}
-                    >
-                      {media.caption}
-                    </p>
-                  ),
-              )}
-            </article>
-          ))}
-        </section>
+        <CreativeCards items={items} locale={locale} />
       ) : (
         <div className={styles.empty}>
           <h2>

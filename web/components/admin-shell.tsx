@@ -19,6 +19,11 @@ const items: { href: string; label: string; icon: IconName }[] = [
   { href: `${root}/messages`, label: "Messages", icon: "inbox" },
   { href: `${root}/users`, label: "Utilisateurs", icon: "users" },
   { href: `${root}/settings`, label: "Paramètres", icon: "settings" },
+  {
+    href: `${root}/security`,
+    label: "Sécurité & double facteur",
+    icon: "shield",
+  },
   { href: `${root}/audit`, label: "Journal d’audit", icon: "history" },
   { href: `${root}/redirects`, label: "Redirections", icon: "link" },
 ];
