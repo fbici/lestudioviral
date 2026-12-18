@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     return adminJson({ error: "Identifiant invalide." }, 400);
   const query = new URLSearchParams({
     select:
-      "*,translations:catalog_item_translations(*),product:product_details(*),creative:creative_details(*),categories:catalog_item_categories(category_id),technologies:catalog_item_technologies(technology:technologies(id,name)),media:catalog_item_media(media_id,media_role,sort_order,caption,asset:media_assets(storage_key,mime_type)),links:catalog_item_links(*)",
+      "*,translations:catalog_item_translations(*),product:product_details(*),creative:creative_details(*),categories:catalog_item_categories(category_id),technologies:catalog_item_technologies(technology:technologies(*)),media:catalog_item_media(media_id,media_role,sort_order,caption,asset:media_assets(storage_key,mime_type)),links:catalog_item_links(*)",
     order: "updated_at.desc",
     limit: "200",
   });

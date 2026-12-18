@@ -19,7 +19,7 @@ const itemSelect = [
   "id,item_type,progress_status,featured,start_date,completion_date",
   "translation:catalog_item_translations!inner(locale,title,slug,excerpt,description,objectives,problem_statement,solution,features,target_audience,seo_title,seo_description)",
   "categoryLinks:catalog_item_categories(category_id,category:categories(id,category_translations!inner(locale,name,slug)))",
-  "technologyLinks:catalog_item_technologies(technology_id,technology:technologies(id,name,slug))",
+  "technologyLinks:catalog_item_technologies(technology_id,technology:technologies(*))",
   "links:catalog_item_links(id,label,url,link_type,is_public,sort_order)",
   "media:catalog_item_media(media_role,sort_order,caption,asset:media_assets!inner(storage_key,mime_type,alt_text))",
   "product:product_details(store_key,cover_image_url,external_purchase_url)",
@@ -33,7 +33,7 @@ type RestCategoryLink = {
   };
 };
 type RestTechnologyLink = {
-  technology: { id: string; name: string; slug: string };
+  technology: { id: string; name: string; slug: string; icon_key?: string | null };
 };
 type RestLink = {
   id: string;

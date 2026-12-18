@@ -2202,3 +2202,20 @@ section.case-related > .case-related__grid {
 .admin-technology-actions .admin-secondary { min-height: 40px; padding: 9px 13px; border-radius: 6px; max-width: 100%; white-space: normal; }
 .admin-technologies .admin-page-heading { max-width: 850px; }
 .admin-technologies .admin-page-heading p { color: #bdb7aa; line-height: 1.75; font-size: 14px; }
+
+/* Local technology logos: consistent optical size, original brand artwork. */
+.technology-label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; vertical-align: middle; }
+.technology-label > span { min-width: 0; overflow-wrap: anywhere; }
+.technology-icon { display: inline-block; flex: 0 0 24px; width: 24px; height: 24px; min-height: 0; max-width: none; padding: 3px; box-sizing: border-box; object-fit: contain; border-radius: 5px; background: #f1eee6; }
+.technology-icon--generic { background: #d3b66d18; color: #d9bd7e; padding: 3px; }
+.case-tags > span:has(.technology-label) { display: inline-flex; align-items: center; }
+.technology-preset { margin-bottom: 20px; }
+.technology-icon-picker { margin: 0 0 24px; border: 1px solid #c7a25735; padding: 18px; border-radius: 8px; min-width: 0; }
+.technology-icon-preview { margin: 16px 0; color: #ead2a1; }
+.technology-icon-picker summary { color: #dec38a; cursor: pointer; padding: 10px 0; font-size: 13px; }
+.technology-icon-picker p { color: #bcb6a8; line-height: 1.7; font-size: 12px; }
+.technology-icon-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(145px,1fr)); gap: 8px; margin-top: 14px; padding: 3px; max-height: 320px; overflow-y: auto; }
+.technology-icon-grid button { min-height: 46px; min-width: 0; padding: 10px; text-align: left; background: #111513; color: #ddd8cd; border: 1px solid #c7a25735; border-radius: 6px; font: inherit; font-size: 12px; cursor: pointer; }
+.technology-icon-grid button[aria-pressed=true] { border-color: #e2c47c; background: #b5934024; }
+.technology-icon-grid button:focus-visible { outline: 2px solid #ebc77c; outline-offset: 1px; }
+@media(max-width:600px) { .technology-icon-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .technology-icon-picker { padding: 12px; } }

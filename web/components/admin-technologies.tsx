@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-type Technology = { id: string; name: string; slug: string };
+import { technologyIcons } from "../features/technologies/icons";
+import { TechnologyLabel } from "./technology-label";
+type Technology = {
+  id: string;
+  name: string;
+  slug: string;
+  icon_key?: string | null;
+};
 function slugify(value: string) {
   return value
     .normalize("NFD")
@@ -24,6 +31,8 @@ export function AdminTechnologies() {
     [editing, setEditing] = useState<string | null>(null),
     [name, setName] = useState(""),
     [slug, setSlug] = useState(""),
+    [iconKey, setIconKey] = useState(""),
+    [iconQuery, setIconQuery] = useState(""),
     [confirming, setConfirming] = useState<string | null>(null);
   const load = useCallback(async () => {
     setLoading(true);
@@ -45,6 +54,8 @@ export function AdminTechnologies() {
     setEditing(null);
     setName("");
     setSlug("");
+    setIconKey("");
+    setIconQuery("");
   }
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -59,6 +70,7 @@ export function AdminTechnologies() {
           ...(editing ? { id: editing } : {}),
           name,
           slug,
+          iconKey: iconKey || null,
         }),
       });
       const d = (await r.json()) as { error?: string; auditWarning?: string };
@@ -121,6 +133,40 @@ export function AdminTechnologies() {
         <h2>
           {editing ? "Modifier la technologie" : "Ajouter une technologie"}
         </h2>
+        {!editing && (
+          <label className="admin-field technology-preset">
+            Partir d’une technologie courante
+            <select
+              value=""
+              onChange={(e) => {
+                const preset = technologyIcons.find(
+                  (icon) => icon.key === e.target.value,
+                );
+                if (!preset) return;
+                setName(preset.name);
+                setSlug(slugify(preset.name));
+                setIconKey(preset.key);
+              }}
+            >
+              <option value="">
+                Choisir un langage, framework, serveur ou une base…
+              </option>
+              {[...new Set(technologyIcons.map((icon) => icon.group))].map(
+                (group) => (
+                  <optgroup label={group} key={group}>
+                    {technologyIcons
+                      .filter((icon) => icon.group === group)
+                      .map((icon) => (
+                        <option key={icon.key} value={icon.key}>
+                          {icon.name}
+                        </option>
+                      ))}
+                  </optgroup>
+                ),
+              )}
+            </select>
+          </label>
+        )}
         <div className="admin-technology-form__fields">
           <label className="admin-field">
             Nom
@@ -151,6 +197,85 @@ export function AdminTechnologies() {
             />
           </label>
         </div>
+        <section
+          className="technology-icon-picker"
+          aria-label="Icône de la technologie"
+        >
+          <label className="admin-field">
+            Icône
+            <select
+              name="technologyIcon"
+              value={iconKey}
+              onChange={(e) => setIconKey(e.target.value)}
+            >
+              <option value="">Automatique (nom exact)</option>
+              <option value="generic">Icône générique</option>
+              {[...new Set(technologyIcons.map((icon) => icon.group))].map(
+                (group) => (
+                  <optgroup label={group} key={group}>
+                    {technologyIcons
+                      .filter((icon) => icon.group === group)
+                      .map((icon) => (
+                        <option key={icon.key} value={icon.key}>
+                          {icon.name}
+                        </option>
+                      ))}
+                  </optgroup>
+                ),
+              )}
+            </select>
+          </label>
+          <div className="technology-icon-preview" aria-live="polite">
+            <TechnologyLabel
+              technology={{
+                name: name || "Aperçu de la technologie",
+                slug,
+                icon_key: iconKey || null,
+              }}
+            />
+          </div>
+          <details>
+            <summary>
+              Parcourir les {technologyIcons.length} icônes disponibles
+            </summary>
+            <label className="admin-field">
+              Rechercher une icône
+              <input
+                type="search"
+                value={iconQuery}
+                onChange={(e) => setIconQuery(e.target.value)}
+                placeholder="Python, serveur, PostgreSQL…"
+              />
+            </label>
+            <div className="technology-icon-grid">
+              {technologyIcons
+                .filter((icon) =>
+                  [icon.name, icon.key, icon.group, ...icon.aliases]
+                    .join(" ")
+                    .toLowerCase()
+                    .includes(iconQuery.toLowerCase()),
+                )
+                .map((icon) => (
+                  <button
+                    key={icon.key}
+                    type="button"
+                    aria-pressed={iconKey === icon.key}
+                    onClick={() => setIconKey(icon.key)}
+                    title={icon.group}
+                  >
+                    <TechnologyLabel
+                      technology={{ name: icon.name, icon_key: icon.key }}
+                    />
+                  </button>
+                ))}
+            </div>
+          </details>
+          <p>
+            Icônes intégrées au site : aucun chargement depuis un service
+            externe. Vous pouvez renommer la technologie sans changer son icône
+            sélectionnée.
+          </p>
+        </section>
         <div className="admin-technology-actions">
           <button className="contact-submit" disabled={busy} type="submit">
             {busy
@@ -187,7 +312,9 @@ export function AdminTechnologies() {
           {filtered.map((tech) => (
             <article key={tech.id}>
               <div>
-                <h2>{tech.name}</h2>
+                <h2>
+                  <TechnologyLabel technology={tech} />
+                </h2>
                 <code>{tech.slug}</code>
               </div>
               <div className="admin-technology-actions">
@@ -199,6 +326,7 @@ export function AdminTechnologies() {
                     setEditing(tech.id);
                     setName(tech.name);
                     setSlug(tech.slug);
+                    setIconKey(tech.icon_key || "");
                     setConfirming(null);
                     document
                       .querySelector<HTMLInputElement>("[name=technologyName]")

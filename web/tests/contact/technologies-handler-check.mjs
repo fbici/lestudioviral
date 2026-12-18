@@ -4,6 +4,7 @@ import { transformWithOxc } from "vite";
 import { Miniflare } from "miniflare";
 const modules = {};
 for (const [name, file] of Object.entries({
+  "icons.js": "features/technologies/icons.ts",
   "workspace.js": "app/api/admin/workspace/route.ts",
   "catalog.js": "app/api/admin/catalog/route.ts",
   "validation.js": "lib/cms/validation.ts",
@@ -13,6 +14,7 @@ for (const [name, file] of Object.entries({
 })) {
   const code = fs
     .readFileSync(file, "utf8")
+    .replaceAll('"../../../../features/technologies/icons"', '"./icons.js"')
     .replaceAll('"../../../../lib/admin-rest"', '"./admin.js"')
     .replaceAll('"../../../../lib/cms/validation"', '"./validation.js"')
     .replaceAll('"../../features/creative/schema"', '"./creative.js"')
@@ -32,7 +34,7 @@ export const auditAdminAction=async(ctx,action,type,id)=>{audits.push({action,ty
 export async function adminFetch(ctx,path,init={}){calls.push(path);if(path.startsWith('rpc/')){if(ctx.scenario==='missing')return Response.json({code:'PGRST202'},{status:404});saved={path,data:JSON.parse(init.body).p_data};return Response.json('10000000-0000-4000-8000-000000000003');}
  const u=new URL(path,'https://db.fixture.test/');if(u.pathname!='/technologies')throw Error('Unexpected endpoint '+path);const method=init.method||'GET';if(method==='GET')return Response.json(items);const id=u.searchParams.get('id')?.slice(3),index=items.findIndex(t=>t.id===id);
  if(method==='DELETE'){if(ctx.scenario==='used')return Response.json({code:'23503'},{status:409});return Response.json(index<0?[]:items.splice(index,1));}
- const data=JSON.parse(init.body);if(items.some(t=>t.id!==id&&(t.name===data.name||t.slug===data.slug)))return Response.json({code:'23505'},{status:409});
+ const data=JSON.parse(init.body);if(ctx.scenario==='icons-missing')return Response.json({code:'PGRST204'},{status:400});if(items.some(t=>t.id!==id&&(t.name===data.name||t.slug===data.slug)))return Response.json({code:'23505'},{status:409});
  if(method==='POST'){const row={id:'10000000-0000-4000-8000-'+String(++n).padStart(12,'0'),...data};items.push(row);return Response.json([row]);}if(index<0)return Response.json([]);items[index]={...items[index],...data};return Response.json([items[index]]);
 }`,
 };
@@ -116,6 +118,79 @@ try {
     409,
   );
   assert.equal((await state()).items.length, 1);
+  assert.equal(
+    (
+      await request(endpoint, "PATCH", {
+        id,
+        name: "React 19",
+        slug: "react",
+        iconKey: "react",
+      })
+    ).status,
+    200,
+  );
+  assert.equal((await state()).items[0].icon_key, "react");
+  assert.equal(
+    (
+      await request(endpoint, "PATCH", {
+        id,
+        name: "React renamed",
+        slug: "react",
+      })
+    ).status,
+    200,
+  );
+  assert.equal((await state()).items[0].icon_key, "react");
+  for (const iconKey of [
+    "https://evil.test/icon.svg",
+    "../../file",
+    "<svg onload=alert(1)>",
+    "not-an-icon",
+    12,
+  ])
+    assert.equal(
+      (
+        await request(endpoint, "PATCH", {
+          id,
+          name: "React",
+          slug: "react",
+          iconKey,
+        })
+      ).status,
+      400,
+    );
+  const missing = await request(
+    endpoint,
+    "PATCH",
+    { id, name: "React", slug: "react", iconKey: "react" },
+    "icons-missing",
+  );
+  assert.equal(missing.status, 502);
+  assert.match((await missing.json()).error, /202612130010/);
+  assert.equal(
+    (
+      await request(endpoint, "PATCH", {
+        id,
+        name: "React 19",
+        slug: "react",
+        iconKey: "generic",
+      })
+    ).status,
+    200,
+  );
+  assert.equal((await state()).items[0].icon_key, "generic");
+  assert.equal(
+    (
+      await request(endpoint, "PATCH", {
+        id,
+        name: "React 19",
+        slug: "react",
+        iconKey: null,
+      })
+    ).status,
+    200,
+  );
+  assert.equal((await state()).items[0].icon_key, null);
   const data = {
     type: "project",
     status: "draft",

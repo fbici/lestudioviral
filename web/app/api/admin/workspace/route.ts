@@ -1,3 +1,4 @@
+import { validTechnologyIcon } from "../../../../features/technologies/icons";
 import {
   adminFetch,
   adminJson,
@@ -45,7 +46,7 @@ export async function GET(request: Request) {
   if (!resource) return errorResponse("Ressource inconnue.");
 
   const selects: Record<Resource, string> = {
-    technologies: "id,name,slug",
+    technologies: "*",
     categories: "id,parent_id,category_type,icon,sort_order,is_active,translations:category_translations(locale,name,slug,description)",
     pages: "id,internal_name,page_type,status,translations:page_translations(id,locale,title,slug,seo_title,seo_description,sections:page_sections(id,section_type,content_json,sort_order,is_visible))",
     testimonials: "id,author_name,author_role,organization,status,sort_order,translations:testimonial_translations(locale,content)",
@@ -275,13 +276,41 @@ function validPath(value: string) {
   return value.startsWith("/") && !value.startsWith("//") && value.length <= 500 && !/[?#\\\u0000-\u001f]/.test(value);
 }
 
-async function saveTechnology(context: NonNullable<Awaited<ReturnType<typeof authorizeAdmin>>>, body: Record<string,unknown>, id?: string) {
-  const name=typeof body.name === "string" ? body.name.trim() : "";
-  const slug=typeof body.slug === "string" ? body.slug.trim().toLowerCase() : "";
-  if (!text(name,1,80) || !slugPattern.test(slug) || slug.length>100) return errorResponse("Nom ou slug de technologie invalide.");
-  const response=await adminFetch(context,id ? `technologies?id=eq.${encodeURIComponent(id)}&select=id` : "technologies",{method:id?"PATCH":"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({name,slug})});
-  if(!response.ok){const failure=await response.json().catch(()=>({})) as {code?:string};return errorResponse(failure.code==="23505"?"Ce nom ou ce slug de technologie est déjà utilisé.":"Enregistrement de la technologie impossible.",failure.code==="23505"?409:502);}
-  const rows=await response.json() as {id:string}[];
-  if(!rows[0])return errorResponse("Technologie introuvable.",404);
-  return adminJson({ok:true,id:rows[0].id,auditWarning:await audited(context,id?"technology.update":"technology.create","technology",rows[0].id)},id?200:201);
+async function saveTechnology(
+  context: NonNullable<Awaited<ReturnType<typeof authorizeAdmin>>>,
+  body: Record<string, unknown>,
+  id?: string,
+) {
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const slug = typeof body.slug === "string" ? body.slug.trim().toLowerCase() : "";
+  if (!text(name, 1, 80) || !slugPattern.test(slug) || slug.length > 100)
+    return errorResponse("Nom ou slug de technologie invalide.");
+  if (body.iconKey !== undefined && body.iconKey !== null && !validTechnologyIcon(body.iconKey))
+    return errorResponse("Choisissez une icône dans la bibliothèque.");
+  const icon = body.iconKey === undefined ? {} : { icon_key: body.iconKey };
+  const response = await adminFetch(
+    context,
+    id ? `technologies?id=eq.${encodeURIComponent(id)}&select=id` : "technologies",
+    {
+      method: id ? "PATCH" : "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ name, slug, ...icon }),
+    },
+  );
+  if (!response.ok) {
+    const failure = (await response.json().catch(() => ({}))) as { code?: string };
+    if (["42703", "PGRST204"].includes(failure.code || ""))
+      return errorResponse("Les icônes nécessitent la migration 202612130010_technology_icons.sql. Aucun changement n’a été appliqué.", 502);
+    return errorResponse(
+      failure.code === "23505" ? "Ce nom ou ce slug de technologie est déjà utilisé." : "Enregistrement de la technologie impossible.",
+      failure.code === "23505" ? 409 : 502,
+    );
+  }
+  const rows = (await response.json()) as { id: string }[];
+  if (!rows[0]) return errorResponse("Technologie introuvable.", 404);
+  return adminJson({
+    ok: true,
+    id: rows[0].id,
+    auditWarning: await audited(context, id ? "technology.update" : "technology.create", "technology", rows[0].id),
+  }, id ? 200 : 201);
 }

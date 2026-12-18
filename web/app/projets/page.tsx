@@ -1,3 +1,4 @@
+import { TechnologyLabel } from "../../components/technology-label";
 import { ProjectFilters } from "../../components/project-filters";
 import { isProjectDevelopment } from "../../features/catalog/project-publication";
 import { ContentLanguageNote } from "../../components/content-language-note";
@@ -217,7 +218,7 @@ export default async function ProjectsPage({
                 ))}
                 {item.technologies.slice(0, 3).map((tech) => (
                   <span className={styles.tag} key={tech.id}>
-                    {tech.name}
+                    <TechnologyLabel technology={tech} />
                   </span>
                 ))}
               </div>

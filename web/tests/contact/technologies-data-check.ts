@@ -23,7 +23,9 @@ try {
     const u = new URL(String(input));
     queries.push(u);
     if (u.pathname.endsWith("/technologies"))
-      return Response.json([{ id, name: "React 19", slug: "react" }]);
+      return Response.json([
+        { id, name: "React 19", slug: "react", icon_key: "react" },
+      ]);
     if (u.pathname.endsWith("/category_translations")) return Response.json([]);
     return Response.json(
       [
@@ -33,7 +35,14 @@ try {
           progress_status: "completed",
           translation: [{ locale: "fr", title: "Projet", slug: "projet" }],
           technologyLinks: [
-            { technology: { id, name: "React 19", slug: "react" } },
+            {
+              technology: {
+                id,
+                name: "React 19",
+                slug: "react",
+                icon_key: "react",
+              },
+            },
           ],
         },
       ],
@@ -64,6 +73,7 @@ try {
   assert.ok(query.get("or")?.includes("published_at.lte."));
   assert.equal(result.items[0].technologies[0].name, "React 19");
   assert.equal(result.total, 1);
+  assert.equal(result.items[0].technologies[0].icon_key, "react");
   assert.equal((await listCatalogFacets("fr")).technologies[0].id, id);
   await listCatalog({ locale: "en", types: ["project", "experiment"] });
   assert.ok(

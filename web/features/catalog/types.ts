@@ -34,7 +34,12 @@ export type CatalogItem = {
   start_date: string | null;
   completion_date: string | null;
   translation: CatalogTranslation;
-  technologies: { id: string; name: string; slug: string }[];
+  technologies: {
+    id: string;
+    name: string;
+    slug: string;
+    icon_key?: string | null;
+  }[];
   categories: { id: string; name: string; slug: string }[];
   links: { id: string; label: string; url: string; link_type: string }[];
   media: {

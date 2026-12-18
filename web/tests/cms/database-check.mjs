@@ -1342,6 +1342,53 @@ assert.equal(
 checks.push(
   "Motivation explicit category: bilingual seed, safe rerun, saved association, public translations",
 );
+const iconTechnology = (
+  await db.query(
+    "insert into technologies(name,slug,icon_key)values('Postgres custom label','postgres-custom','postgresql') returning id",
+  )
+).rows[0].id;
+await db.query("select cms_save_catalog_technologies($1,$2)", [
+  { ...projectData, id: projectId, technologyIds: [iconTechnology] },
+  admin,
+]);
+await db.query("update technologies set name='Database renamed' where id=$1", [
+  iconTechnology,
+]);
+await db.exec("set role anon");
+assert.equal(
+  (
+    await db.query(
+      "select t.icon_key from technologies t join catalog_item_technologies l on l.technology_id=t.id where l.item_id=$1",
+      [projectId],
+    )
+  ).rows[0].icon_key,
+  "postgresql",
+);
+await db.exec("reset role");
+await assert.rejects(
+  db.query(
+    "update technologies set icon_key='https://evil.test/icon.svg' where id=$1",
+    [iconTechnology],
+  ),
+);
+await db.query("update technologies set icon_key='generic' where id=$1", [
+  iconTechnology,
+]);
+await db.query("update technologies set icon_key=null where id=$1", [
+  iconTechnology,
+]);
+assert.equal(
+  (
+    await db.query(
+      "select * from catalog_item_technologies where item_id=$1 and technology_id=$2",
+      [projectId, iconTechnology],
+    )
+  ).rows.length,
+  1,
+);
+checks.push(
+  "Technology icons: bounded keys only; public persisted icon, rename and generic/automatic changes preserve existing project associations; external URLs rejected",
+);
 fs.mkdirSync("../docs/validation-cms", { recursive: true });
 fs.writeFileSync(
   "../docs/validation-cms/database-check.json",

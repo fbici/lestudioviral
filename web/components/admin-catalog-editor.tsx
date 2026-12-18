@@ -1,4 +1,6 @@
 "use client";
+
+import { TechnologyLabel } from "./technology-label";
 import { AdminCreativeEditor } from "./admin-creative-editor";
 import { resolveProductCover } from "../features/catalog/product-cover";
 import { oneRelation } from "../lib/supabase/relation";
@@ -101,7 +103,7 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
     >([]),
     [selected, setSelected] = useState<string[]>([]),
     [technologyOptions, setTechnologyOptions] = useState<
-      { id: string; name: string; slug: string }[]
+      { id: string; name: string; slug: string; icon_key?: string | null }[]
     >([]),
     [selectedTechnologyIds, setSelectedTechnologyIds] = useState<string[]>([]),
     [technologyLoading, setTechnologyLoading] = useState(true),
@@ -866,7 +868,7 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
                             )
                           }
                         />
-                        {tech.name}
+                        <TechnologyLabel technology={tech} />
                       </label>
                     ))}
                   </div>

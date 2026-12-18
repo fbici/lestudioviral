@@ -1,3 +1,4 @@
+import { TechnologyLabel } from "./technology-label";
 import { ContentLanguageNote } from "./content-language-note";
 import Link from "next/link";
 import type { CatalogItem } from "../features/catalog/types";
@@ -210,7 +211,9 @@ export function ProjectCase({
               <h2>{en ? "Technologies" : "Savoir-faire & technologies"}</h2>
               <div className="case-tags">
                 {item.technologies.map((tech) => (
-                  <span key={tech.id}>{tech.name}</span>
+                  <span key={tech.id}>
+                    <TechnologyLabel technology={tech} />
+                  </span>
                 ))}
               </div>
             </>
