@@ -88,7 +88,7 @@ function map(row: Row, locale: "fr" | "en"): CreativeItem | null {
     media,
   };
 }
-async function query(locale: "fr" | "en", slug?: string) {
+async function query(locale: "fr" | "en", slug?: string, motivation = false) {
   const params = new URLSearchParams({
     select:
       "id,item_type,creative:creative_details(*),translation:catalog_item_translations!inner(locale,title,slug,excerpt,description),media:catalog_item_media(media_role,sort_order,caption,asset:media_assets!inner(storage_key,mime_type,alt_text))",
@@ -99,6 +99,18 @@ async function query(locale: "fr" | "en", slug?: string) {
     or: `(published_at.is.null,published_at.lte.${new Date().toISOString()})`,
     order: "featured.desc,sort_order.asc,published_at.desc.nullslast",
   });
+  if (motivation) {
+    params.set(
+      "select",
+      params.get("select") +
+        ",categoryLinks:catalog_item_categories!inner(category:categories!inner(categoryTranslations:category_translations!inner(locale,slug)))",
+    );
+    params.set("categoryLinks.category.categoryTranslations.locale", "eq.fr");
+    params.set(
+      "categoryLinks.category.categoryTranslations.slug",
+      "eq.video-de-motivation",
+    );
+  }
   if (slug) {
     params.set("translation.slug", `eq.${slug}`);
     params.set("limit", "1");
@@ -121,16 +133,16 @@ async function query(locale: "fr" | "en", slug?: string) {
   };
 }
 export async function listCreative(locale: "fr" | "en", type?: string) {
-  const result = await query(locale);
+  const result = await query(locale, undefined, type === "motivation");
   return {
     ...result,
     items: result.items.filter(
       (item) =>
         !type ||
-        (type === "video" &&
+        (["video", "motivation"].includes(type) &&
           ["video", "series"].includes(item.details?.format || "")) ||
         (type === "audio" && item.details?.format === "music") ||
-        item.media.some((m) => m.role === type),
+        (type !== "motivation" && item.media.some((m) => m.role === type)),
     ),
   };
 }

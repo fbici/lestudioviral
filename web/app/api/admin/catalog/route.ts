@@ -89,10 +89,16 @@ async function save(request: Request, patch: boolean) {
       );
     }
   }
-  const response = await adminFetch(auth, "rpc/cms_save_catalog", {
-    method: "POST",
-    body: JSON.stringify({ p_data: data, p_admin: auth.adminId }),
-  });
+  const response = await adminFetch(
+    auth,
+    data.technologyIds !== undefined
+      ? "rpc/cms_save_catalog_technologies"
+      : "rpc/cms_save_catalog",
+    {
+      method: "POST",
+      body: JSON.stringify({ p_data: data, p_admin: auth.adminId }),
+    },
+  );
   if (!response.ok) {
     const error = (await response.json().catch(() => ({}))) as {
       code?: string;
@@ -100,12 +106,15 @@ async function save(request: Request, patch: boolean) {
     return adminJson(
       {
         error:
-          error.code === "23505"
-            ? "Ce slug est déjà utilisé."
-            : ["PGRST202", "42P01", "42703"].includes(error.code || "") &&
-                body.creative
-              ? "Le Studio nécessite la migration 202612130005_creative_publications.sql. Aucun changement n’a été appliqué."
-              : "Enregistrement refusé. Aucune modification n’a été appliquée. Vérifiez les relations et la migration CMS.",
+          data.technologyIds !== undefined &&
+          ["PGRST202", "42883"].includes(error.code || "")
+            ? "La sélection de technologies nécessite la migration 202612130008_catalog_technology_selection.sql. Aucun changement n’a été appliqué."
+            : error.code === "23505"
+              ? "Ce slug est déjà utilisé."
+              : ["PGRST202", "42P01", "42703"].includes(error.code || "") &&
+                  body.creative
+                ? "Le Studio nécessite la migration 202612130005_creative_publications.sql. Aucun changement n’a été appliqué."
+                : "Enregistrement refusé. Aucune modification n’a été appliquée. Vérifiez les relations et la migration CMS.",
       },
       error.code === "23505" ? 409 : 502,
     );

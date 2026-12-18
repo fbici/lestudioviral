@@ -1,3 +1,4 @@
+import { ProjectFilters } from "../../components/project-filters";
 import { isProjectDevelopment } from "../../features/catalog/project-publication";
 import { ContentLanguageNote } from "../../components/content-language-note";
 import { type Locale } from "../../lib/i18n";
@@ -111,108 +112,13 @@ export default async function ProjectsPage({
           </PageIntro>
         </p>
       </section>
-      <form
-        className={styles.filter}
-        action={localizedPath("/projets", locale)}
-        method="get"
-      >
-        <div className={styles.field}>
-          <label htmlFor="q">{t("Rechercher")}</label>
-          <input
-            id="q"
-            name="q"
-            defaultValue={filters.query}
-            placeholder={t("Un projet, une technologie…")}
-            maxLength={80}
-          />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="type">Type</label>
-          <select id="type" name="type" defaultValue={type ?? ""}>
-            <option value="">{t("Tous les types")}</option>
-            <option value="project">{t("Projet")}</option>
-            <option value="experiment">{t("Expérimentation")}</option>
-          </select>
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="category">{t("Catégorie")}</label>
-          <select
-            id="category"
-            name="category"
-            defaultValue={filters.category ?? ""}
-          >
-            <option value="">{t("Toutes les catégories")}</option>
-            {facets.categories.map((category) => (
-              <option key={category.category_id} value={category.category_id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="technology">{t("Technologie")}</label>
-          <select
-            id="technology"
-            name="technology"
-            defaultValue={filters.technology ?? ""}
-          >
-            <option value="">{t("Toutes les technologies")}</option>
-            {facets.technologies.map((technology) => (
-              <option key={technology.id} value={technology.id}>
-                {technology.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="year">{t("Année")}</label>
-          <input
-            id="year"
-            name="year"
-            inputMode="numeric"
-            pattern="[0-9]{4}"
-            placeholder="2026"
-            defaultValue={filters.year ?? ""}
-          />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="progress">{t("Avancement")}</label>
-          <select
-            id="progress"
-            name="progress"
-            defaultValue={filters.progress ?? ""}
-          >
-            <option value="">{t("Tous")}</option>
-            <option value="planned">{t("Prévu")}</option>
-            <option value="in_progress">{t("En cours")}</option>
-            <option value="paused">{t("En pause")}</option>
-            <option value="completed">{t("Terminé")}</option>
-          </select>
-        </div>
-        <label className={styles.featured}>
-          <input
-            type="checkbox"
-            name="featured"
-            value="true"
-            defaultChecked={filters.featured}
-          />{" "}
-          {t("Mis en avant")}
-        </label>
-        <button className={styles.button} type="submit">
-          {t("Filtrer")}
-        </button>
-        <ManagedLink
-          className={styles.reset}
-          href={localizedPath("/projets", locale)}
-          pageKey="projects"
-          locale={locale}
-          field="link-3"
-        >
-          <ManagedText pageKey="projects" locale={locale} field="text-3">
-            {t("Réinitialiser")}
-          </ManagedText>
-        </ManagedLink>
-      </form>
+      <ProjectFilters
+        key={JSON.stringify(filters)}
+        locale={locale}
+        filters={filters}
+        categories={facets.categories}
+        technologies={facets.technologies}
+      />
 
       {!configured ? (
         <div className={styles.empty}>

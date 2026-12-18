@@ -137,8 +137,21 @@ export async function listCatalog(
     pageSize,
     configured: Boolean(getPublicSupabaseConfig()),
   };
+  // Embedded filters alone only trim the relation; !inner also filters the
+  // parent catalogue rows and keeps server-side pagination/counts correct.
+  let selectedFields = itemSelect;
+  if (filters.technology)
+    selectedFields = selectedFields.replace(
+      "technologyLinks:catalog_item_technologies(",
+      "technologyLinks:catalog_item_technologies!inner(",
+    );
+  if (filters.category && filters.type !== "product")
+    selectedFields = selectedFields.replace(
+      "categoryLinks:catalog_item_categories(",
+      "categoryLinks:catalog_item_categories!inner(",
+    );
   const params = new URLSearchParams({
-    select: itemSelect,
+    select: selectedFields,
     status: "eq.published",
     visibility: "eq.public",
     "translation.locale": publicationLocaleFilter(filters.locale),

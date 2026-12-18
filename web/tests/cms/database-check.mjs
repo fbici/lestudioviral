@@ -1127,6 +1127,221 @@ await db.exec("reset role");
 checks.push(
   "Studio primary/secondary links saved, removed and rolled back atomically; old clients preserve secondary, format switch clears it; Studio video/series/music saved atomically; public format/count and images/audio follow publication; invalid music rolls back translation/media; scheduled/draft details private; direct authenticated DB admin denied at AAL1, allowed only active admin AAL2",
 );
+// Explicit technology identity preserves C#, C++, names and existing relations.
+const technologyIds = [];
+for (const [name, slug] of [
+  ["C++", "cpp-explicit"],
+  ["C#", "c-sharp-explicit"],
+])
+  technologyIds.push(
+    (
+      await db.query(
+        "insert into technologies(name,slug) values($1,$2) returning id",
+        [name, slug],
+      )
+    ).rows[0].id,
+  );
+await db.query("select cms_save_catalog_technologies($1,$2)", [
+  {
+    ...projectData,
+    id: projectId,
+    technologyIds: [...technologyIds, technologyIds[0]],
+  },
+  admin,
+]);
+assert.equal(
+  (
+    await db.query("select * from catalog_item_technologies where item_id=$1", [
+      projectId,
+    ])
+  ).rows.length,
+  2,
+);
+await db.exec("set role anon");
+assert.equal(
+  (
+    await db.query(
+      "select t.name from catalog_item_technologies l join technologies t on t.id=l.technology_id where l.item_id=$1",
+      [projectId],
+    )
+  ).rows.length,
+  2,
+);
+await db.exec("reset role");
+await db.query("update technologies set name='C++ moderne' where id=$1", [
+  technologyIds[0],
+]);
+assert.equal(
+  (
+    await db.query(
+      "select t.name from catalog_item_technologies l join technologies t on t.id=l.technology_id where l.item_id=$1 and t.id=$2",
+      [projectId, technologyIds[0]],
+    )
+  ).rows[0].name,
+  "C++ moderne",
+);
+await assert.rejects(
+  db.query("delete from technologies where id=$1", [technologyIds[0]]),
+);
+await assert.rejects(
+  db.query("select cms_save_catalog_technologies($1,$2)", [
+    {
+      ...projectData,
+      id: projectId,
+      technologyIds: ["10000000-0000-4000-8000-999999999999"],
+      translations: [
+        {
+          ...projectData.translations[0],
+          title: "Must roll back invalid technology",
+        },
+      ],
+    },
+    admin,
+  ]),
+);
+assert.equal(
+  (
+    await db.query(
+      "select title from catalog_item_translations where item_id=$1 and locale='fr'",
+      [projectId],
+    )
+  ).rows[0].title,
+  projectData.translations[0].title,
+);
+const omittedTechnologyData = { ...projectData, id: projectId };
+delete omittedTechnologyData.technologies;
+await db.query("select cms_save_catalog($1,$2)", [
+  omittedTechnologyData,
+  admin,
+]);
+assert.equal(
+  (
+    await db.query("select * from catalog_item_technologies where item_id=$1", [
+      projectId,
+    ])
+  ).rows.length,
+  2,
+);
+await db.query("select cms_save_catalog_technologies($1,$2)", [
+  { ...projectData, id: projectId, technologyIds: [] },
+  admin,
+]);
+assert.equal(
+  (
+    await db.query("select * from catalog_item_technologies where item_id=$1", [
+      projectId,
+    ])
+  ).rows.length,
+  0,
+);
+await db.query("delete from technologies where id=any($1::uuid[])", [
+  technologyIds,
+]);
+assert.equal(
+  (
+    await db.query(
+      "select has_function_privilege('anon','public.cms_save_catalog_technologies(jsonb,uuid)','execute') as allowed",
+    )
+  ).rows[0].allowed,
+  false,
+);
+checks.push(
+  "Explicit technology IDs: C++ / C# distinct, deduplicated selection, anonymous published relations, renaming retains links, in-use deletion restricted, invalid ID atomic rollback, omitted legacy selection retained, explicit clearing, anonymous RPC denied",
+);
+const motivation = (
+  await db.query(
+    "select category_id from category_translations where locale='fr' and slug='video-de-motivation'",
+  )
+).rows[0].category_id;
+assert.equal(
+  (
+    await db.query(
+      "select name from category_translations where category_id=$1 and locale='en'",
+      [motivation],
+    )
+  ).rows[0].name,
+  "Motivational video",
+);
+await db.exec(
+  fs.readFileSync(
+    "supabase/migrations/202612130009_studio_motivation_category.sql",
+    "utf8",
+  ),
+);
+assert.equal(
+  (
+    await db.query(
+      "select * from category_translations where locale='fr' and slug='video-de-motivation'",
+    )
+  ).rows.length,
+  1,
+);
+await db.query("select cms_save_catalog($1,$2)", [
+  { ...projectData, id: projectId, categoryIds: [motivation] },
+  admin,
+]);
+assert.equal(
+  (
+    await db.query(
+      "select * from catalog_item_categories where item_id=$1 and category_id=$2",
+      [projectId, motivation],
+    )
+  ).rows.length,
+  1,
+);
+await db.exec("set role anon");
+assert.equal(
+  (
+    await db.query("select * from category_translations where category_id=$1", [
+      motivation,
+    ])
+  ).rows.length,
+  2,
+);
+await db.exec("reset role");
+const motivationVideoData = {
+  type: "creative",
+  status: "published",
+  visibility: "public",
+  translations: [
+    { locale: "fr", title: "Motivation test", slug: "motivation-test" },
+  ],
+  creative: { format: "video", videoUrl: "https://youtu.be/abcdefghijk" },
+  media: [{ media_id: studioCover, media_role: "cover" }],
+  categoryIds: [motivation],
+};
+const motivationVideoId = (
+  await db.query("select cms_save_catalog($1,$2) as id", [
+    motivationVideoData,
+    admin,
+  ])
+).rows[0].id;
+await db.exec("set role anon");
+assert.equal(
+  (
+    await db.query(
+      "select ci.id from catalog_items ci join creative_details d on d.item_id=ci.id join catalog_item_categories l on l.item_id=ci.id join category_translations t on t.category_id=l.category_id where ci.id=$1 and t.locale='fr' and t.slug='video-de-motivation' and d.format in ('video','series')",
+      [motivationVideoId],
+    )
+  ).rows.length,
+  1,
+);
+await db.exec("reset role");
+await db.query("select cms_save_catalog($1,$2)", [
+  { ...motivationVideoData, id: motivationVideoId, categoryIds: [] },
+  admin,
+]);
+assert.equal(
+  (
+    await db.query("select * from catalog_item_categories where item_id=$1", [
+      motivationVideoId,
+    ])
+  ).rows.length,
+  0,
+);
+checks.push(
+  "Motivation explicit category: bilingual seed, safe rerun, saved association, public translations",
+);
 fs.mkdirSync("../docs/validation-cms", { recursive: true });
 fs.writeFileSync(
   "../docs/validation-cms/database-check.json",

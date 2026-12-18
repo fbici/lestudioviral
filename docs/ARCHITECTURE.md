@@ -18,6 +18,14 @@ Les lectures publiques respectent statut, visibilité et date de publication. Un
 - **Studio** : fiche dédiée, pas une fiche projet. Vidéo indépendante : titre, description, couverture et une ou deux URL HTTPS YouTube/TikTok/Facebook. Série : **une seule fiche**, affiche, nombre d’épisodes, un ou deux liens vers le même épisode 1 uniquement. Musique : titre, description, image et audio importé. Galerie et édition existantes conservées.
 - **Médias** : import authentifié, type/signature/taille vérifiés, stockage R2 privé ; exposition via l’API et les relations publiées. Requêtes byte-range supportées pour l’audio, sans contourner les contrôles d’accès.
 
+## Taxonomies et navigation mobile
+
+`technologies` reste la source unique : CRUD administratif protégé, sélection de projets par ID, relations `catalog_item_technologies`. L’enveloppe `cms_save_catalog_technologies` (008, rôle serveur uniquement) valide les IDs avant toute écriture et remplace les associations dans la même transaction que la fiche. Les filtres publics catégorie/technologie utilisent des jointures `!inner` pour filtrer les parents et leurs totaux, pas seulement leurs relations imbriquées.
+
+La catégorie Studio explicite « Vidéo de motivation » est créée en FR/EN par 009 et sélectionnable dans `admin-creative-editor.tsx`. Le filtre dédié s’appuie sur son slug technique FR stable `video-de-motivation` via les jointures internes de catégories ; aucun nouveau format média, aucune classification par mot-clé, aucun produit dans Studio. Les filtres ordinaires restent compatibles.
+
+`mobile-site-drawer.tsx` utilise un dialogue modal natif, panneau droit 50vw (390px max), fond cliquable, Échap, boucle de tabulation, restitution du focus et verrouillage du défilement. `project-filters.tsx` conserve les champs GET, avec options repliées sur mobile et ouvertes sur ordinateur ; la clé issue des filtres réinitialise correctement les champs après navigation.
+
 ## Hero Studio
 
 `studio-hero.tsx` garde le titre, l’introduction et le bouton publics. `studio-showcase.tsx` alterne dans le même emplacement le composant mécanique partagé (10 roues en rotation interne, pas un zoom) et `/images/logo-reveal_b03a1ecf.mp4`, fourni par le propriétaire, 720 × 1280, environ 10 secondes. La vidéo est présentée dans un cadre carré 1:1 en `object-fit: cover`, recadrée au centre en haut et en bas sans déformer le logo ; le fichier original vertical reste inchangé ; `studio-logo-poster.jpg` est une image extraite du même fichier.

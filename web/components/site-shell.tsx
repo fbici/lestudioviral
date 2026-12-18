@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { MobileSiteDrawer } from "./mobile-site-drawer";
 import { localizedPath, switchLocalePath } from "../lib/i18n";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import {
   defaultIdentity,
   type BrandIdentity,
@@ -30,6 +31,7 @@ export function SiteHeader({
   const [scrolled, setScrolled] = useState(false);
   const english = pathname === "/en" || pathname.startsWith("/en/");
   const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
   const [alternate, setAlternate] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   useEffect(() => {
@@ -224,32 +226,13 @@ export function SiteHeader({
           {menuOpen ? (english ? "Close ×" : "Fermer ×") : "Menu ☰"}
         </button>
         {menuOpen && (
-          <nav
-            className="mobile-site-navigation"
-            id="mobile-site-navigation"
-            aria-label={english ? "Mobile navigation" : "Navigation mobile"}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") setMenuOpen(false);
-            }}
-          >
-            {links.map(({ href, label }) => (
-              <Link
-                href={href}
-                key={href}
-                aria-current={pathname === href ? "page" : undefined}
-              >
-                {label}
-                <span>↗</span>
-              </Link>
-            ))}
-            <Link href={english ? "/en/contact" : "/contact"}>
-              Contact<span>↗</span>
-            </Link>
-            <Link href={alternateHref} lang={english ? "fr" : "en"}>
-              {english ? "Français" : "English"}
-              <span>↗</span>
-            </Link>
-          </nav>
+          <MobileSiteDrawer
+            links={links}
+            pathname={pathname}
+            english={english}
+            alternateHref={alternateHref}
+            onClose={closeMenu}
+          />
         )}
       </div>
     </header>

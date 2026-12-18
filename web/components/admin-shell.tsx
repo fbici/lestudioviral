@@ -10,6 +10,7 @@ const items: { href: string; label: string; icon: IconName }[] = [
   { href: root, label: "Vue d’ensemble", icon: "grid" },
   { href: `${root}/catalog`, label: "Projets & produits", icon: "folder" },
   { href: `${root}/categories`, label: "Catégories", icon: "layers" },
+  { href: `${root}/technologies`, label: "Technologies", icon: "layers" },
   { href: `${root}/blog`, label: "Journal", icon: "book" },
   { href: `${root}/site-content`, label: "Contenus du site", icon: "edit" },
   { href: `${root}/services`, label: "Expertises", icon: "layers" },

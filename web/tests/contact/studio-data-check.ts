@@ -200,6 +200,29 @@ try {
   assert.equal((await listCreative("fr", "audio")).items[0].id, "music");
   assert.equal((await getCreative("video", "fr"))?.title, "video");
   assert.equal(seen.at(-1)?.searchParams.get("translation.slug"), "eq.video");
+  const motivational = await listCreative("en", "motivation");
+  assert.deepEqual(
+    motivational.items.map((i) => i.id),
+    ["video", "series"],
+  );
+  const motivationQuery = seen.at(-1)!.searchParams;
+  assert.equal(
+    motivationQuery.get("categoryLinks.category.categoryTranslations.slug"),
+    "eq.video-de-motivation",
+  );
+  assert.equal(
+    motivationQuery.get("categoryLinks.category.categoryTranslations.locale"),
+    "eq.fr",
+  );
+  assert.ok(
+    motivationQuery
+      .get("select")
+      ?.includes("categoryLinks:catalog_item_categories!inner("),
+  );
+  assert.equal(motivationQuery.get("item_type"), "eq.creative");
+  checks.push(
+    "Motivation filter uses an explicit bilingual-independent category join, preserves cover and video/series only; no title inference",
+  );
   legacy = true;
   assert.ok((await listCreative("fr")).items.length > 0);
   checks.push(

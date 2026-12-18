@@ -176,6 +176,12 @@ export function validateCatalog(body: Record<string, unknown>, patch = false) {
     throw new Error("Prix ou devise invalide.");
   data.currency = body.currency ?? "XOF";
   if (body.categoryIds !== undefined) data.categoryIds = ids(body.categoryIds);
+  if (body.technologyIds !== undefined) {
+    const selected = ids(body.technologyIds);
+    if (selected.length > 30)
+      throw new Error("Sélectionnez au maximum 30 technologies.");
+    data.technologyIds = selected;
+  }
   if (body.technologies !== undefined)
     data.technologies = lines(body.technologies, 30);
   if (body.media !== undefined) {

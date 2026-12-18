@@ -34,6 +34,7 @@ type CreativeRecord = {
   id: string;
   creative: CreativeDetails | CreativeDetails[];
   media: Media[];
+  categories?: { category_id: string }[];
   translations: Translation[];
   status: string;
   visibility: string;
@@ -82,7 +83,40 @@ export function AdminCreativeEditor({
     [library, setLibrary] = useState<
       { id: string; fileName: string; mimeType: string; url: string }[]
     >([]),
-    [legacy, setLegacy] = useState(false);
+    [legacy, setLegacy] = useState(false),
+    [categoryOptions, setCategoryOptions] = useState<
+      {
+        id: string;
+        category_type?: string | null;
+        is_active?: boolean;
+        translations: { locale: string; name: string }[];
+      }[]
+    >([]),
+    [categoryIds, setCategoryIds] = useState<string[]>([]),
+    [categoryError, setCategoryError] = useState("");
+  useEffect(() => {
+    let active = true;
+    void fetch("/api/admin/workspace?resource=categories", {
+      cache: "no-store",
+    })
+      .then(async (r) => {
+        if (!r.ok)
+          throw Error(
+            "Impossible de charger les catégories. Rechargez la page pour modifier le classement.",
+          );
+        const d = (await r.json()) as { items?: typeof categoryOptions };
+        if (active) setCategoryOptions(d.items || []);
+      })
+      .catch((e) => {
+        if (active)
+          setCategoryError(
+            e instanceof Error ? e.message : "Chargement impossible.",
+          );
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   useEffect(() => {
     let active = true;
     if (id)
@@ -114,6 +148,7 @@ export function AdminCreativeEditor({
           setTranslations(item.translations || [blank("fr")]);
           setCover(resolveProductCover(null, files) || "");
           setMedia(files);
+          setCategoryIds((item.categories || []).map((c) => c.category_id));
           setStatus(item.status || "draft");
           setVisibility(item.visibility || "private");
           setFeatured(!!item.featured);
@@ -187,6 +222,7 @@ export function AdminCreativeEditor({
         body: JSON.stringify({
           ...(id ? { id } : {}),
           type: "creative",
+          categoryIds,
           creative: {
             format: kind,
             videoUrl,
@@ -535,6 +571,63 @@ export function AdminCreativeEditor({
                 </button>
               </div>
             ))}
+          </section>
+          <section
+            className="admin-technology-picker"
+            aria-label="Catégories Studio"
+          >
+            <h2>Catégories Studio</h2>
+            <p>
+              Pour une vidéo motivationnelle, choisissez le format « Vidéo
+              indépendante » ou « Série vidéo » et cochez « Vidéo de motivation
+              ». Cette sélection alimente le filtre du Studio public, sans
+              classement automatique par titre.
+            </p>
+            {categoryError && <p role="alert">{categoryError}</p>}
+            {!categoryError &&
+              !categoryOptions.some(
+                (c) => c.category_type === "creative" || !c.category_type,
+              ) && (
+                <p>
+                  Aucune catégorie Studio disponible. Vérifiez la migration 009
+                  ou gérez les catégories.
+                </p>
+              )}
+            <div className="admin-technology-options">
+              {categoryOptions
+                .filter(
+                  (c) =>
+                    c.category_type === "creative" ||
+                    !c.category_type ||
+                    categoryIds.includes(c.id),
+                )
+                .map((c) => (
+                  <label className="contact-consent" key={c.id}>
+                    <input
+                      type="checkbox"
+                      checked={categoryIds.includes(c.id)}
+                      onChange={(e) =>
+                        setCategoryIds((old) =>
+                          e.target.checked
+                            ? [...old, c.id]
+                            : old.filter((id) => id !== c.id),
+                        )
+                      }
+                    />
+                    {c.translations.find((t) => t.locale === "fr")?.name ||
+                      "Catégorie"}
+                    {c.is_active === false ? " (inactive)" : ""}
+                  </label>
+                ))}
+            </div>
+            <Link
+              className="editor-back"
+              href={`${root}/categories`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Gérer les catégories ↗
+            </Link>
           </section>
           <label className="admin-field">
             Statut

@@ -8,9 +8,10 @@ import {
   validUuid,
 } from "../../../../lib/admin-rest";
 
-type Resource = "categories" | "pages" | "testimonials" | "settings" | "audit" | "redirects" | "users";
-const resources = new Set<Resource>(["categories", "pages", "testimonials", "settings", "audit", "redirects", "users"]);
+type Resource = "technologies" | "categories" | "pages" | "testimonials" | "settings" | "audit" | "redirects" | "users";
+const resources = new Set<Resource>(["technologies", "categories", "pages", "testimonials", "settings", "audit", "redirects", "users"]);
 const tableNames: Record<Resource, string> = {
+  technologies: "technologies",
   categories: "categories",
   pages: "pages",
   testimonials: "testimonials",
@@ -44,6 +45,7 @@ export async function GET(request: Request) {
   if (!resource) return errorResponse("Ressource inconnue.");
 
   const selects: Record<Resource, string> = {
+    technologies: "id,name,slug",
     categories: "id,parent_id,category_type,icon,sort_order,is_active,translations:category_translations(locale,name,slug,description)",
     pages: "id,internal_name,page_type,status,translations:page_translations(id,locale,title,slug,seo_title,seo_description,sections:page_sections(id,section_type,content_json,sort_order,is_visible))",
     testimonials: "id,author_name,author_role,organization,status,sort_order,translations:testimonial_translations(locale,content)",
@@ -52,7 +54,7 @@ export async function GET(request: Request) {
     redirects: "id,source_path,destination_path,status_code,is_active",
     users: "id,display_name,is_active,last_login_at,created_at",
   };
-  const path = `${tableNames[resource]}?select=${encodeURIComponent(selects[resource])}&order=${resource === "categories" ? "sort_order.asc" : resource === "audit" ? "created_at.desc" : "id.asc"}&limit=200`;
+  const path = `${tableNames[resource]}?select=${encodeURIComponent(selects[resource])}&order=${resource === "technologies" ? "name.asc" : resource === "categories" ? "sort_order.asc" : resource === "audit" ? "created_at.desc" : "id.asc"}&limit=200`;
   const response = await adminFetch(context, path, { cache: "no-store" });
   if (!response.ok) return errorResponse(`Impossible de charger ${resource}.`, 502);
   return adminJson({ items: await response.json() as unknown[] });
@@ -65,6 +67,8 @@ export async function POST(request: Request) {
   const resource = getResource(request);
   const body = await readJsonObject(request);
   if (!resource || !body) return errorResponse("Données invalides.");
+
+  if (resource === "technologies") return saveTechnology(context, body);
 
   if (resource === "categories") {
     const name = typeof body.name === "string" ? body.name.trim() : "";
@@ -153,6 +157,8 @@ export async function PATCH(request: Request) {
   if (!resource || !body) return errorResponse("Données invalides.");
   const id = body.id;
   if (!validUuid(id)) return errorResponse("Identifiant invalide.");
+
+  if (resource === "technologies") return saveTechnology(context, body, id);
 
   if (resource === "categories") {
     const name = typeof body.name === "string" ? body.name.trim() : "";
@@ -248,6 +254,16 @@ export async function DELETE(request: Request) {
   if (!context) return errorResponse("Session administrateur requise.", 401);
   const resource = getResource(request);
   const id = uuidParam(request);
+  if (resource === "technologies") {
+    if (!id || !validUuid(id)) return errorResponse("Identifiant invalide.");
+    const response = await adminFetch(context, `technologies?id=eq.${encodeURIComponent(id)}&select=id`, {method:"DELETE",headers:{Prefer:"return=representation"}});
+    if (!response.ok) {
+      const failure = await response.json().catch(()=>({})) as {code?:string};
+      return errorResponse(failure.code === "23503" ? "Cette technologie est utilisée par une fiche. Retirez d’abord ses associations avant de la supprimer." : "La technologie n’a pas pu être supprimée.", failure.code === "23503" ? 409 : 502);
+    }
+    if (!(await response.json() as unknown[]).length) return errorResponse("Technologie introuvable.",404);
+    return adminJson({ok:true,auditWarning:await audited(context,"technology.delete","technology",id)});
+  }
   if (resource !== "redirects" || !id || !validUuid(id)) return errorResponse("Cette suppression n’est pas autorisée.", 405);
   const response = await adminFetch(context, `redirects?id=eq.${encodeURIComponent(id)}&select=id`, { method: "DELETE", headers: { Prefer: "return=representation" } });
   if (!response.ok) return errorResponse("La redirection n’a pas pu être supprimée.", 502);
@@ -257,4 +273,15 @@ export async function DELETE(request: Request) {
 
 function validPath(value: string) {
   return value.startsWith("/") && !value.startsWith("//") && value.length <= 500 && !/[?#\\\u0000-\u001f]/.test(value);
+}
+
+async function saveTechnology(context: NonNullable<Awaited<ReturnType<typeof authorizeAdmin>>>, body: Record<string,unknown>, id?: string) {
+  const name=typeof body.name === "string" ? body.name.trim() : "";
+  const slug=typeof body.slug === "string" ? body.slug.trim().toLowerCase() : "";
+  if (!text(name,1,80) || !slugPattern.test(slug) || slug.length>100) return errorResponse("Nom ou slug de technologie invalide.");
+  const response=await adminFetch(context,id ? `technologies?id=eq.${encodeURIComponent(id)}&select=id` : "technologies",{method:id?"PATCH":"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({name,slug})});
+  if(!response.ok){const failure=await response.json().catch(()=>({})) as {code?:string};return errorResponse(failure.code==="23505"?"Ce nom ou ce slug de technologie est déjà utilisé.":"Enregistrement de la technologie impossible.",failure.code==="23505"?409:502);}
+  const rows=await response.json() as {id:string}[];
+  if(!rows[0])return errorResponse("Technologie introuvable.",404);
+  return adminJson({ok:true,id:rows[0].id,auditWarning:await audited(context,id?"technology.update":"technology.create","technology",rows[0].id)},id?200:201);
 }

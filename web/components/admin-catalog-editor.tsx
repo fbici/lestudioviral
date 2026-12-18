@@ -100,6 +100,12 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
       { id: string; translations: { locale: string; name: string }[] }[]
     >([]),
     [selected, setSelected] = useState<string[]>([]),
+    [technologyOptions, setTechnologyOptions] = useState<
+      { id: string; name: string; slug: string }[]
+    >([]),
+    [selectedTechnologyIds, setSelectedTechnologyIds] = useState<string[]>([]),
+    [technologyLoading, setTechnologyLoading] = useState(true),
+    [technologyError, setTechnologyError] = useState(""),
     [library, setLibrary] = useState<
       { id: string; fileName: string; mimeType: string; url: string }[]
     >([]);
@@ -135,6 +141,11 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
               ) || [],
             );
             setLinks(item.links || []);
+            setSelectedTechnologyIds(
+              (item.technologies || []).flatMap((x) =>
+                x.technology?.id ? [x.technology.id] : [],
+              ),
+            );
           }
         })
         .catch((e) => {
@@ -153,6 +164,34 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
       active = false;
     };
   }, [id]);
+  useEffect(() => {
+    void loadTechnologies();
+  }, []);
+  async function loadTechnologies() {
+    setTechnologyLoading(true);
+    setTechnologyError("");
+    try {
+      const response = await fetch(
+        "/api/admin/workspace?resource=technologies",
+        { cache: "no-store" },
+      );
+      const data = (await response.json()) as {
+        items?: typeof technologyOptions;
+        error?: string;
+      };
+      if (!response.ok)
+        throw Error(data.error || "Chargement des technologies impossible.");
+      setTechnologyOptions(data.items || []);
+    } catch (e) {
+      setTechnologyError(
+        e instanceof Error
+          ? e.message
+          : "Chargement des technologies impossible.",
+      );
+    } finally {
+      setTechnologyLoading(false);
+    }
+  }
   function tUpdate(key: keyof Translation, value: string | string[]) {
     setTranslations((current) => {
       const existing =
@@ -223,9 +262,13 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
           coverImageUrl: cover,
           media,
           categoryIds: selected,
-          technologies: String(values.technologies || "")
-            .split("\n")
-            .filter(Boolean),
+          ...(["project", "experiment"].includes(type)
+            ? { technologyIds: selectedTechnologyIds }
+            : {
+                technologies: String(values.technologies || "")
+                  .split("\n")
+                  .filter(Boolean),
+              }),
           faq,
           links,
         }),
@@ -782,18 +825,87 @@ export function AdminCatalogEditor({ id }: { id?: string }) {
                 defaultValue={record?.completion_date || ""}
               />
             </label>
-            <label className="admin-field">
-              Technologies (une par ligne)
-              <textarea
-                rows={4}
-                name="technologies"
-                defaultValue={
-                  record?.technologies
-                    ?.map((x) => x.technology.name)
-                    .join("\n") || ""
-                }
-              />
-            </label>
+            {["project", "experiment"].includes(type) ? (
+              <fieldset className="admin-technology-picker">
+                <legend>Technologies utilisées</legend>
+                <p>
+                  Sélectionnez les langages, outils et technologies réellement
+                  utilisés. Ils seront affichés sur la fiche et disponibles dans
+                  le filtre public.
+                </p>
+                {technologyError && (
+                  <p
+                    className="contact-notice contact-notice--error"
+                    role="alert"
+                  >
+                    {technologyError} Les associations déjà chargées sont
+                    conservées.
+                  </p>
+                )}
+                {technologyLoading ? (
+                  <p role="status">Chargement des technologies…</p>
+                ) : technologyOptions.length === 0 ? (
+                  <p>
+                    Aucune technologie. Créez-en une depuis « Gérer les
+                    technologies », puis actualisez la liste.
+                  </p>
+                ) : (
+                  <div className="admin-technology-options">
+                    {technologyOptions.map((tech) => (
+                      <label key={tech.id} className="contact-consent">
+                        <input
+                          type="checkbox"
+                          name="technologyIds"
+                          value={tech.id}
+                          checked={selectedTechnologyIds.includes(tech.id)}
+                          onChange={(e) =>
+                            setSelectedTechnologyIds((old) =>
+                              e.target.checked
+                                ? [...old, tech.id]
+                                : old.filter((id) => id !== tech.id),
+                            )
+                          }
+                        />
+                        {tech.name}
+                      </label>
+                    ))}
+                  </div>
+                )}
+                <div className="admin-technology-actions">
+                  <Link
+                    className="editor-back"
+                    href={`${root}/technologies`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Gérer les technologies ↗
+                  </Link>
+                  <button
+                    type="button"
+                    className="admin-secondary"
+                    onClick={() => void loadTechnologies()}
+                    disabled={technologyLoading}
+                  >
+                    Actualiser la liste
+                  </button>
+                </div>
+              </fieldset>
+            ) : (
+              <>
+                <label className="admin-field">
+                  Technologies (une par ligne)
+                  <textarea
+                    rows={4}
+                    name="technologies"
+                    defaultValue={
+                      record?.technologies
+                        ?.map((x) => x.technology.name)
+                        .join("\n") || ""
+                    }
+                  />
+                </label>
+              </>
+            )}
             <h3>Catégories</h3>
             {categories.map((c) => (
               <label className="contact-consent" key={c.id}>

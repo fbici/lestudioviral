@@ -35,9 +35,14 @@ export default async function CreativeStudioPage({
 }) {
   const t = translator(locale);
   const params = await searchParams;
-  const validType = ["cover", "gallery", "video", "audio", "document"].includes(
-    params.type ?? "",
-  )
+  const validType = [
+    "cover",
+    "gallery",
+    "video",
+    "audio",
+    "document",
+    "motivation",
+  ].includes(params.type ?? "")
     ? params.type
     : undefined;
   const { configured, items } = await listCreative(locale, validType);
@@ -109,6 +114,12 @@ export default async function CreativeStudioPage({
             {t("Vidéo & 3D")}
           </ManagedText>
         </ManagedLink>
+        <Link
+          href={localizedPath("/studio?type=motivation", locale)}
+          aria-current={validType === "motivation" ? "page" : undefined}
+        >
+          {locale === "en" ? "Motivational videos" : "Vidéos de motivation"}
+        </Link>
         <ManagedLink
           href={localizedPath("/studio?type=audio", locale)}
           aria-current={validType === "audio" ? "page" : undefined}

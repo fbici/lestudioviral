@@ -1,3 +1,4 @@
+import { AdminTechnologies } from "../../components/admin-technologies";
 import { studioFixtures } from "./studio-fixtures";
 import { communicationFixtures } from "./project-communication-fixtures";
 import { publicationFixtures } from "./publication-fixtures";
@@ -79,6 +80,7 @@ const pages: Record<string, React.ReactNode> = {
       </section>
     </main>
   ),
+  technologies: <AdminTechnologies />,
   "site-content": <AdminSitePages />,
   services: <AdminServices />,
   "": <Dashboard />,
