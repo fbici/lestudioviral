@@ -28,6 +28,14 @@ La catégorie Studio explicite « Vidéo de motivation » est créée en FR/EN p
 
 `mobile-site-drawer.tsx` utilise un dialogue modal natif, panneau droit 50vw (390px max), fond cliquable, Échap, boucle de tabulation, restitution du focus et verrouillage du défilement. `project-filters.tsx` conserve les champs GET, avec options repliées sur mobile et ouvertes sur ordinateur ; la clé issue des filtres réinitialise correctement les champs après navigation.
 
+## Catalogue administratif et identité privée
+
+Le catalogue utilise un tableau HTML natif avec colonnes partagées, transformé en fiches lisibles sur mobile. `/api/admin/catalog/stats` est authentifié et effectue trois lectures PostgREST avec `count=exact` et `limit=0` : produits, projets/expérimentations, créations. Les totaux ne dépendent ni des filtres clients, ni de la liste limitée aux 200 dernières fiches.
+
+`AdminShell` fournit `AdminProfileProvider` : chargement du profil privé, lien nom/avatar dans le header, mise à jour immédiate après sauvegarde. L’éditeur `admin-profile.tsx` réutilise les imports de la médiathèque ; les photos restent dans R2 privé et leur accès passe par les contrôles existants de `/api/media/`. La migration 011 ajoute `avatar_media_id` (FK avec suppression restreinte), `job_title` et `bio`. Aucun changement d’Auth, de rôle, d’activation, de MFA ou de politique de lecture publique. Le handler profil limite ses mutations à la ligne de la session (`adminId` et `authUserId`), valide les champs et le média, puis applique les champs en une seule écriture. Les identifiants, rôles et URLs arbitraires sont refusés. Les droits d’administration existants ne sont pas étendus.
+
+Le nom public par défaut utilise une signature à deux lignes en Cormorant Garamond (« Le Studio », « Viral »), sans changer le blason ou les marques personnalisées configurées. Les ressources typographiques restent locales et la variante mobile conserve la place de Contact et du menu.
+
 ## Hero Studio
 
 `studio-hero.tsx` garde le titre, l’introduction et le bouton publics. `studio-showcase.tsx` alterne dans le même emplacement le composant mécanique partagé (10 roues en rotation interne, pas un zoom) et `/images/logo-reveal_b03a1ecf.mp4`, fourni par le propriétaire, 720 × 1280, environ 10 secondes. La vidéo est présentée dans un cadre carré 1:1 en `object-fit: cover`, recadrée au centre en haut et en bas sans déformer le logo ; le fichier original vertical reste inchangé ; `studio-logo-poster.jpg` est une image extraite du même fichier.

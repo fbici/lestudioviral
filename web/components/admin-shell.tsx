@@ -3,6 +3,11 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import {
+  AdminProfileProvider,
+  ProfileAvatar,
+  useAdminProfile,
+} from "./admin-profile-context";
 import { Icon, type IconName } from "./ui/icon";
 
 const root = "/bureau-prive-lsv-7c2a91e4f683b6d0";
@@ -19,6 +24,7 @@ const items: { href: string; label: string; icon: IconName }[] = [
   { href: `${root}/media`, label: "Médiathèque", icon: "image" },
   { href: `${root}/messages`, label: "Messages", icon: "inbox" },
   { href: `${root}/users`, label: "Utilisateurs", icon: "users" },
+  { href: `${root}/profile`, label: "Mon profil", icon: "users" },
   { href: `${root}/settings`, label: "Paramètres", icon: "settings" },
   {
     href: `${root}/security`,
@@ -30,6 +36,14 @@ const items: { href: string; label: string; icon: IconName }[] = [
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
+  return (
+    <AdminProfileProvider>
+      <AdminShellContent>{children}</AdminShellContent>
+    </AdminProfileProvider>
+  );
+}
+function AdminShellContent({ children }: { children: React.ReactNode }) {
+  const { profile, loading } = useAdminProfile();
   const pathname = usePathname();
   const router = useRouter();
   const [logoutError, setLogoutError] = useState("");
@@ -100,10 +114,22 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               Administration <i>/</i> {current?.label ?? "Espace privé"}
             </span>
             <div className="admin-topbar__actions">
-              <span className="admin-topbar__status">
-                <i aria-hidden="true" /> Espace privé
-              </span>
-              <Link href="/">Voir le site ↗</Link>
+              <Link className="admin-topbar__site" href="/">
+                Voir le site ↗
+              </Link>
+              <Link
+                className="admin-profile-link"
+                href={`${root}/profile`}
+                aria-label={`Mon profil — ${profile?.displayName || "Administrateur"}`}
+                aria-busy={loading}
+              >
+                <ProfileAvatar profile={profile} />
+                <span className="admin-profile-link__name">
+                  <b>{profile?.displayName || "Administrateur"}</b>
+                  <small>Mon profil</small>
+                </span>
+                <Icon name="arrow" width={14} height={14} />
+              </Link>
             </div>
           </header>
           <section className="admin-content">{children}</section>

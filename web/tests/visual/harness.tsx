@@ -1,3 +1,4 @@
+import { AdminProfileEditor } from "../../components/admin-profile";
 import { AdminTechnologies } from "../../components/admin-technologies";
 import { studioFixtures } from "./studio-fixtures";
 import { communicationFixtures } from "./project-communication-fixtures";
@@ -81,6 +82,7 @@ const pages: Record<string, React.ReactNode> = {
     </main>
   ),
   technologies: <AdminTechnologies />,
+  profile: <AdminProfileEditor />,
   "site-content": <AdminSitePages />,
   services: <AdminServices />,
   "": <Dashboard />,

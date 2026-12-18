@@ -1389,6 +1389,61 @@ assert.equal(
 checks.push(
   "Technology icons: bounded keys only; public persisted icon, rename and generic/automatic changes preserve existing project associations; external URLs rejected",
 );
+const profileAvatar = (
+  await db.query(
+    "insert into media_assets(storage_key,file_name,mime_type,file_size,uploaded_by)values('uploads/private-profile-test','avatar.png','image/png',1024,$1) returning id",
+    [admin],
+  )
+).rows[0].id;
+await db.query(
+  "update admin_users set avatar_media_id=$1,display_name='Profil renommé',job_title='Développeur',bio='Présentation privée' where id=$2",
+  [profileAvatar, admin],
+);
+await db.exec("set role anon");
+assert.equal(
+  (await db.query("select * from media_assets where id=$1", [profileAvatar]))
+    .rows.length,
+  0,
+);
+await assert.rejects(
+  db.query("select * from admin_users where id=$1", [admin]),
+);
+await db.exec("reset role;set role authenticated");
+assert.equal(
+  (
+    await db.query(
+      "select display_name,avatar_media_id from admin_users where id=$1",
+      [admin],
+    )
+  ).rows[0].avatar_media_id,
+  profileAvatar,
+);
+await assert.rejects(
+  db.query("update admin_users set is_active=false where id=$1", [admin]),
+);
+await db.exec("reset role");
+await assert.rejects(
+  db.query("select cms_remove_media($1,$2)", [profileAvatar, admin]),
+);
+await assert.rejects(
+  db.query("update admin_users set bio=$1 where id=$2", [
+    "x".repeat(501),
+    admin,
+  ]),
+);
+const account = (
+  await db.query("select * from admin_users where id=$1", [admin])
+).rows[0];
+assert.equal(account.is_active, true);
+assert.equal(account.auth_user_id, "10000000-0000-4000-8000-000000000001");
+assert.equal(account.bio, "Présentation privée");
+await db.query("update admin_users set avatar_media_id=null where id=$1", [
+  admin,
+]);
+await db.query("select cms_remove_media($1,$2)", [profileAvatar, admin]);
+checks.push(
+  "Private administrator profile: avatar/name/function/bio persistence, no public avatar media or anonymous profile, no authenticated role/account mutation, in-use avatar deletion blocked, unlink then delete and bounded fields",
+);
 fs.mkdirSync("../docs/validation-cms", { recursive: true });
 fs.writeFileSync(
   "../docs/validation-cms/database-check.json",

@@ -156,10 +156,13 @@ export function SiteHeader({
           <img className="brand__crest" src={identity.logoUrl} alt="" />
         )}
         {!identity.hideName && (
-          <span className="brand__name">
+          <span
+            className={`brand__name${identity.name === defaultIdentity.name ? " brand__name--signature" : ""}`}
+          >
             {identity.name === defaultIdentity.name ? (
               <>
-                LE STUDIO<span>VIRAL</span>
+                <span className="brand__signature-top">Le Studio</span>
+                <strong className="brand__signature-main">Viral</strong>
               </>
             ) : (
               identity.name

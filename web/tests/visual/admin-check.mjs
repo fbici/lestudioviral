@@ -174,15 +174,29 @@ await page.route("**/api/admin/**", async (route) => {
     });
     return route.fulfill({ json: { ok: true, id: id(999) } });
   }
-  const result = url.pathname.endsWith("/workspace")
-    ? { items: resources[url.searchParams.get("resource")] ?? [] }
-    : url.pathname.endsWith("/catalog")
-      ? { items: catalog }
-      : url.pathname.endsWith("/messages")
-        ? { messages }
-        : url.pathname.endsWith("/blog")
-          ? { posts }
-          : media;
+  const result = url.pathname.endsWith("/profile")
+    ? {
+        profile: {
+          displayName: "Compte de test",
+          jobTitle: "Administrateur",
+          bio: "Profil fictif",
+          avatarMediaId: null,
+          avatarUrl: "",
+          createdAt: date,
+        },
+        editable: true,
+      }
+    : url.pathname.endsWith("/catalog/stats")
+      ? { stats: { products: 3, projects: 3, studio: 0 } }
+      : url.pathname.endsWith("/workspace")
+        ? { items: resources[url.searchParams.get("resource")] ?? [] }
+        : url.pathname.endsWith("/catalog")
+          ? { items: catalog }
+          : url.pathname.endsWith("/messages")
+            ? { messages }
+            : url.pathname.endsWith("/blog")
+              ? { posts }
+              : media;
   await route.fulfill({ json: result });
 });
 async function go(view) {
@@ -215,6 +229,7 @@ for (const width of (process.env.WIDTHS || "1376,390").split(",").map(Number)) {
     "media",
     "editor",
     "catalog",
+    "profile",
     "audit",
     "catalog-new",
     "catalog-edit",
